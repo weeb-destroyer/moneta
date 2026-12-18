@@ -1,0 +1,43 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_catches_without_on_clauses
+    - avoid_catching_errors
+    - avoid_dynamic_calls
+    - avoid_void_async
+    - await_only_futures
+    - cancel_subscriptions
+    - cast_nullable_to_non_nullable
+    - close_sinks
+    - comment_references
+    - directives_ordering
+    - discarded_futures
+    - library_private_types_in_public_api
+    - no_leading_underscores_for_library_prefixes
+    - only_throw_errors
+    - prefer_const_constructors
+    - prefer_final_fields
+    - prefer_final_in_for_each
+    - prefer_final_locals
+    - prefer_relative_imports
+    - prefer_single_quotes
+    - prefer_void_to_null
+
+plugins:
+  app_lints:
+    path: packages/app_lints
+    
+formatter:
+  page_width: 120
+analyzer:
+  exclude:
+    - '**/generated/**'
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
+    - '**/*.config.dart'
+    - '**/*.gr.dart'
+    - '**/*.mocks.dart'
+  errors:
+    invalid_annotation_target: ignore

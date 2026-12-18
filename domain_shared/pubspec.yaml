@@ -1,0 +1,10 @@
+name: domain_shared
+
+environment:
+  sdk: ^3.10.7
+
+resolution: workspace
+
+dependencies:
+  get_it: any
+  injectable: any

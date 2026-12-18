@@ -1,0 +1,133 @@
+{
+  "app_error_sessionExpired": "Your session has expired. Please sign in again.",
+  "app_name": "Moneta",
+  "app_version": "Version {version}",
+  "appearance_dark": "Dark",
+  "appearance_light": "Light",
+  "appearance_switchToDark": "Switch to dark mode",
+  "appearance_switchToLight": "Switch to light mode",
+  "appearance_system": "System default",
+  "appearance_title": "Appearance",
+  "common_accept": "Accept",
+  "common_all": "All",
+  "common_apply": "Apply",
+  "common_cancel": "Cancel",
+  "common_clear": "Clear",
+  "common_clearAll": "Clear all",
+  "common_clearFilter": "Clear filter",
+  "common_confirm": "Confirm",
+  "common_confirm_submit": "Are you sure? This data will be saved and submitted.",
+  "common_delete": "Delete",
+  "common_discard": "Discard",
+  "common_emptyList": "The list is empty",
+  "common_emptyValue": "-",
+  "common_error_network": "Network error. Check your connection and try again.",
+  "common_error_required": "This field is required.",
+  "common_error_unknown": "Something went wrong. Please try again.",
+  "common_filter": "Filters",
+  "common_filterApply": "Apply ({count})",
+  "@common_filterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "common_filterReset": "Reset",
+  "common_next": "Next",
+  "common_no": "No",
+  "common_noSearchResults": "No matching results",
+  "common_note": "Notes",
+  "common_noteHint": "Enter a note",
+  "common_notice": "Notice",
+  "common_ok": "OK",
+  "common_reject": "Reject",
+  "common_rejectionReason": "Rejection reason",
+  "common_retry": "Try again",
+  "common_search": "Search",
+  "common_selectAll": "Select all",
+  "common_selectedCount": "Selected {count}",
+  "@common_selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "common_selectMonth": "Select month",
+  "common_showLess": "Show less",
+  "common_status": "Status",
+  "common_status_approved": "Approved",
+  "common_status_draft": "Draft",
+  "common_status_pendingApproval": "Pending approval",
+  "common_status_rejected": "Rejected",
+  "common_submit": "Submit",
+  "common_understood": "Got it",
+  "common_yes": "Yes",
+  "home_accountSectionTitle": "Signed-in account",
+  "home_defaultUserName": "Moneta User",
+  "home_signOut": "Sign out",
+  "home_signOutError": "Unable to sign out. Please try again.",
+  "home_signingOut": "Signing out...",
+  "home_welcomeSubtitle": "Your Firebase session is active. Ledgers, budgets, and loans will appear here.",
+  "home_welcomeTitle": "Welcome back",
+  "language_english": "English",
+  "language_system": "Follow device",
+  "language_title": "Language",
+  "language_vietnamese": "Tiếng Việt",
+  "login_continueWithGoogle": "Continue with Google",
+  "login_error_accountExistsWithDifferentCredential": "An account already exists with a different sign-in method.",
+  "login_error_failed": "Login failed.",
+  "login_error_popupBlocked": "The sign-in popup was blocked by your browser. Please allow popups and try again.",
+  "login_error_userDisabled": "Your account has been disabled. Please contact an administrator.",
+  "login_feature_budgetsDescription": "Monitor monthly spending ceilings, daily safe spend, and early threshold alerts.",
+  "login_feature_budgetsTitle": "Live Category Budgets",
+  "login_feature_loansDescription": "Track borrowed liabilities and receivables with one-click ledger reconciliation.",
+  "login_feature_loansTitle": "Loans & Repayment Sync",
+  "login_feature_multiLedgerDescription": "Separate personal, studio, and travel accounts with automatic base-currency conversion.",
+  "login_feature_multiLedgerTitle": "Multi-Ledger Bookkeeping",
+  "login_footerWorkspace": "Moneta · Personal Finance Workspace",
+  "login_googleCardDescription": "Continue with your Google account to access your multi-currency ledgers, budgets, and loans.",
+  "login_googleCardTitle": "Sign in to Moneta",
+  "login_heroSubtitle": "Track accounts, budgets, loans, and receipts across currencies in one calm workspace.",
+  "login_heroTitle": "Multi-currency personal finance, built for clarity.",
+  "login_preview_checkingAccount": "USD · Primary Checking",
+  "login_preview_checkingAmount": "$24,850.00",
+  "login_preview_checkingShare": "51%",
+  "login_preview_expenseDelta": "-$2,890.00",
+  "login_preview_incomeDelta": "+$6,420.00",
+  "login_preview_netWorthLabel": "Consolidated Net Worth",
+  "login_preview_netWorthValue": "$48,620.00",
+  "login_preview_spendingAccount": "VND · Daily Spending",
+  "login_preview_spendingAmount": "₫312,000,000",
+  "login_preview_spendingShare": "25%",
+  "login_preview_travelAccount": "EUR · Travel Reserve",
+  "login_preview_travelAmount": "€10,640.00",
+  "login_preview_travelShare": "24%",
+  "login_securityNote": "Secured with Google OAuth · No password stored",
+  "login_status_loading": "Logging in...",
+  "photo_count": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@photo_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_error": "Unable to save or load settings. Please try again.",
+  "settings_monthYear": "MM/yyyy",
+  "settings_shortDate": "MM/dd/yyyy",
+  "settings_shortTime": "HH:mm",
+  "settings_title": "Settings",
+  "stepProgress_progress": "Step {step} of {total}",
+  "@stepProgress_progress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+name: dependency_injection
+
+environment:
+  sdk: ^3.10.7
+
+resolution: workspace
+
+dependencies:
+  data: any
+  domain: any

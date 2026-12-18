@@ -1,0 +1,25 @@
+# Dart & Flutter
+**/.dart_tool/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+coverage/
+.fvm/
+
+# Environment & secrets
+.env
+.env.*
+
+# IDE & Editor
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

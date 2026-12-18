@@ -1,0 +1,133 @@
+{
+  "app_error_sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "app_name": "Moneta",
+  "app_version": "Phiên bản {version}",
+  "appearance_dark": "Tối",
+  "appearance_light": "Sáng",
+  "appearance_switchToDark": "Chuyển sang chế độ tối",
+  "appearance_switchToLight": "Chuyển sang chế độ sáng",
+  "appearance_system": "Theo hệ thống",
+  "appearance_title": "Giao diện",
+  "common_accept": "Tiếp nhận",
+  "common_all": "Tất cả",
+  "common_apply": "Áp dụng",
+  "common_cancel": "Hủy",
+  "common_clear": "Xóa",
+  "common_clearAll": "Bỏ chọn tất cả",
+  "common_clearFilter": "Xóa lọc",
+  "common_confirm": "Xác nhận",
+  "common_confirm_submit": "Bạn có chắc chắn không? Dữ liệu này sẽ được lưu và gửi đi.",
+  "common_delete": "Xóa",
+  "common_discard": "Hủy bỏ",
+  "common_emptyList": "Danh sách trống",
+  "common_emptyValue": "-",
+  "common_error_network": "Lỗi kết nối mạng. Vui lòng kiểm tra và thử lại.",
+  "common_error_required": "Vui lòng nhập trường này.",
+  "common_error_unknown": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "common_filter": "Bộ lọc",
+  "common_filterApply": "Áp dụng ({count})",
+  "@common_filterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "common_filterReset": "Đặt lại",
+  "common_next": "Tiếp theo",
+  "common_no": "Không",
+  "common_noSearchResults": "Không tìm thấy kết quả phù hợp",
+  "common_note": "Ghi chú",
+  "common_noteHint": "Nhập ghi chú",
+  "common_notice": "Thông báo",
+  "common_ok": "Đồng ý",
+  "common_reject": "Từ chối",
+  "common_rejectionReason": "Lý do từ chối",
+  "common_retry": "Thử lại",
+  "common_search": "Tìm kiếm",
+  "common_selectAll": "Chọn tất cả",
+  "common_selectedCount": "Đã chọn {count}",
+  "@common_selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "common_selectMonth": "Chọn tháng",
+  "common_showLess": "Thu gọn",
+  "common_status": "Trạng thái",
+  "common_status_approved": "Đã phê duyệt",
+  "common_status_draft": "Nháp",
+  "common_status_pendingApproval": "Chờ phê duyệt",
+  "common_status_rejected": "Không phê duyệt",
+  "common_submit": "Gửi",
+  "common_understood": "Đã hiểu",
+  "common_yes": "Có",
+  "home_accountSectionTitle": "Tài khoản đang đăng nhập",
+  "home_defaultUserName": "Người dùng Moneta",
+  "home_signOut": "Đăng xuất",
+  "home_signOutError": "Không thể đăng xuất. Vui lòng thử lại.",
+  "home_signingOut": "Đang đăng xuất...",
+  "home_welcomeSubtitle": "Phiên đăng nhập Firebase của bạn đang hoạt động. Sổ cái, ngân sách và khoản vay sẽ hiển thị tại đây.",
+  "home_welcomeTitle": "Chào mừng trở lại",
+  "language_english": "English",
+  "language_system": "Theo thiết bị",
+  "language_title": "Ngôn ngữ",
+  "language_vietnamese": "Tiếng Việt",
+  "login_continueWithGoogle": "Tiếp tục với Google",
+  "login_error_accountExistsWithDifferentCredential": "Email này đã được liên kết với phương thức đăng nhập khác.",
+  "login_error_failed": "Đăng nhập thất bại.",
+  "login_error_popupBlocked": "Cửa sổ đăng nhập đã bị trình duyệt chặn. Vui lòng cho phép cửa sổ bật lên và thử lại.",
+  "login_error_userDisabled": "Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.",
+  "login_feature_budgetsDescription": "Theo dõi hạn mức tháng, định mức chi mỗi ngày và cảnh báo sớm khi sắp chạm trần.",
+  "login_feature_budgetsTitle": "Ngân sách theo danh mục",
+  "login_feature_loansDescription": "Quản lý nợ vay và khoản cho vay, đồng bộ trực tiếp từng đợt thanh toán vào sổ cái.",
+  "login_feature_loansTitle": "Khoản vay & Lịch trả nợ",
+  "login_feature_multiLedgerDescription": "Tách biệt sổ cá nhân, công việc và du lịch với quy đổi tự động sang đồng tiền cơ sở.",
+  "login_feature_multiLedgerTitle": "Quản lý nhiều sổ cái",
+  "login_footerWorkspace": "Moneta · Personal Finance Workspace",
+  "login_googleCardDescription": "Tiếp tục bằng tài khoản Google để truy cập sổ cái đa tiền tệ, ngân sách và khoản vay của bạn.",
+  "login_googleCardTitle": "Đăng nhập vào Moneta",
+  "login_heroSubtitle": "Theo dõi tài khoản, ngân sách, khoản vay và hóa đơn trên nhiều loại tiền tệ trong một không gian gọn gàng.",
+  "login_heroTitle": "Quản lý tài chính đa tiền tệ, rõ ràng từng con số.",
+  "login_preview_checkingAccount": "USD · Primary Checking",
+  "login_preview_checkingAmount": "$24,850.00",
+  "login_preview_checkingShare": "51%",
+  "login_preview_expenseDelta": "-$2,890.00",
+  "login_preview_incomeDelta": "+$6,420.00",
+  "login_preview_netWorthLabel": "Tài sản ròng hợp nhất",
+  "login_preview_netWorthValue": "$48,620.00",
+  "login_preview_spendingAccount": "VND · Daily Spending",
+  "login_preview_spendingAmount": "₫312,000,000",
+  "login_preview_spendingShare": "25%",
+  "login_preview_travelAccount": "EUR · Travel Reserve",
+  "login_preview_travelAmount": "€10,640.00",
+  "login_preview_travelShare": "24%",
+  "login_securityNote": "Xác thực qua Google OAuth · Không lưu mật khẩu",
+  "login_status_loading": "Đang đăng nhập...",
+  "photo_count": "{count} ảnh",
+  "@photo_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_error": "Không thể lưu hoặc tải cài đặt. Vui lòng thử lại.",
+  "settings_monthYear": "MM/yyyy",
+  "settings_shortDate": "dd/MM/yyyy",
+  "settings_shortTime": "HH:mm",
+  "settings_title": "Cài đặt",
+  "stepProgress_progress": "Bước {step} trên {total}",
+  "@stepProgress_progress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

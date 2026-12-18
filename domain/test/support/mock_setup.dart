@@ -1,0 +1,25 @@
+import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
+
+export 'mock_setup.mocks.dart';
+
+/// Registers fallback values used while Mockito matches unstubbed calls.
+///
+/// Call with `setUpAll(setUpTestMocks)`. Create fresh mock instances in each
+/// test's `setUp` and explicitly stub the operations exercised by that test.
+@GenerateNiceMocks([MockSpec<SessionRepository>(), MockSpec<UserRepository>()])
+void setUpTestMocks() {
+  _registerTask<SessionFailure, Unit>(const SessionDefaultFailure());
+  _registerTask<UserFailure, Unit>(const UserUnknownFailure());
+  _registerTask<SessionFailure, Session>(const SessionDefaultFailure());
+  _registerTask<UserFailure, User>(const UserUnknownFailure());
+  provideDummyBuilder<Stream<Either<SessionFailure, SessionStatus>>>((_, _) => const Stream.empty());
+}
+
+/// Supplies a lazy failure only for Mockito's dummy return-value machinery.
+void _registerTask<F extends BaseFailure, T>(F failure) {
+  provideDummyBuilder<TaskEither<F, T>>((_, _) => TaskEither.left(failure));
+}

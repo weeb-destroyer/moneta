@@ -1,0 +1,72 @@
+name: app
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+resolution: workspace
+
+dependencies:
+  auto_route: ^11.1.0
+  collection: any
+  dependency_injection: any
+  domain_shared: any
+  domain: any
+  firebase_core: ^4.15.0
+  flutter_bloc: ^9.1.1
+  flutter_secure_storage: ^10.3.4
+  flutter_localizations:
+    sdk: flutter
+  flutter:
+    sdk: flutter
+  fpdart: any
+  freezed_annotation: any
+  get_it: any
+  injectable: any
+  intl: ^0.20.2
+  lucide_icons_flutter: ^4.0.2
+  package_info_plus: ^10.2.1
+  shared: any
+  toastification: ^3.2.2
+
+dev_dependencies:
+  auto_route_generator: ^10.5.0
+  bloc_test: ^10.0.0
+  build_runner: any
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  freezed: any
+  injectable_generator: any
+  mockito: any
+
+flutter:
+  generate: true
+  uses-material-design: true
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+    - family: PublicSans
+      fonts:
+        - asset: assets/fonts/PublicSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PublicSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PublicSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PublicSans-Bold.ttf
+          weight: 700
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
+          weight: 600
