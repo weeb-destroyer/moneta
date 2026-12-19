@@ -1,12 +1,11 @@
 /// Configures and initializes Moneta's data-layer services.
 library;
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
-import 'package:supabase/supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data.config.dart';
 
@@ -19,29 +18,20 @@ abstract class DataModule {
   /// Supabase anonymous/publishable key supplied at compile time through `--dart-define=SUPABASE_ANON_KEY`.
   static const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
-  /// Supabase project URL selected before generated providers construct the client.
-  static String? _configuredSupabaseUrl;
-
-  /// Supabase anonymous/publishable key selected before generated providers construct the client.
-  static String? _configuredSupabaseAnonKey;
+  /// Whether [Supabase.initialize] has completed for this process.
+  static bool _supabaseInitialized = false;
 
   /// The secure key-value store used for local preferences and cached data.
   @singleton
   FlutterSecureStorage secureStorage() => const FlutterSecureStorage();
 
-  /// Firebase Authentication instance driving session lifecycle and sign-in.
-  @lazySingleton
-  FirebaseAuth firebaseAuth() => FirebaseAuth.instance;
-
-  /// Creates the shared [SupabaseClient] authenticated via Firebase Auth ID tokens.
+  /// Returns the shared [SupabaseClient] managed by [Supabase.instance].
   ///
   /// Throws a [StateError] when `SUPABASE_URL` or `SUPABASE_ANON_KEY` was not
   /// supplied at compile time or via [Data.init].
   @lazySingleton
-  SupabaseClient supabaseClient(FirebaseAuth firebaseAuth) {
-    final effectiveUrl = (_configuredSupabaseUrl ?? _supabaseUrl).trim();
-    final effectiveAnonKey = (_configuredSupabaseAnonKey ?? _supabaseAnonKey).trim();
-    if (effectiveUrl.isEmpty || effectiveAnonKey.isEmpty) {
+  SupabaseClient supabaseClient() {
+    if (!_supabaseInitialized) {
       throw StateError(
         'SUPABASE_URL and SUPABASE_ANON_KEY must be configured. '
         'Provide them with --dart-define=SUPABASE_URL=https://example.supabase.co '
@@ -49,12 +39,12 @@ abstract class DataModule {
       );
     }
 
-    return SupabaseClient(
-      _normalizeSupabaseUrl(effectiveUrl),
-      effectiveAnonKey,
-      accessToken: () async => firebaseAuth.currentUser?.getIdToken(),
-    );
+    return Supabase.instance.client;
   }
+
+  /// Supabase GoTrue authentication client driving Google OAuth and session lifecycle.
+  @lazySingleton
+  GoTrueClient goTrueClient(SupabaseClient client) => client.auth;
 }
 
 /// Validates and normalizes a Supabase project URL without a trailing slash.
@@ -71,17 +61,19 @@ Future<void> config() async {
 
 /// Entry point for configuring and restoring data-layer state.
 class Data {
-  /// Registers data services and configures optional Supabase credentials.
+  /// Registers data services and initializes Supabase Auth when credentials are provided.
   ///
   /// When [supabaseUrl]/[supabaseAnonKey] and their `--dart-define` values are
-  /// omitted, Firebase Auth and local storage initialize without requiring
-  /// Supabase configuration until a remote client is resolved.
+  /// omitted, local storage initializes without requiring Supabase configuration
+  /// until a Supabase-backed service is resolved.
   Future<void> init({String? supabaseUrl, String? supabaseAnonKey}) async {
     final rawUrl = (supabaseUrl ?? DataModule._supabaseUrl).trim();
     final rawAnonKey = (supabaseAnonKey ?? DataModule._supabaseAnonKey).trim();
 
-    DataModule._configuredSupabaseUrl = rawUrl.isEmpty ? null : _normalizeSupabaseUrl(rawUrl);
-    DataModule._configuredSupabaseAnonKey = rawAnonKey.isEmpty ? null : rawAnonKey;
+    if (rawUrl.isNotEmpty && rawAnonKey.isNotEmpty && !DataModule._supabaseInitialized) {
+      await Supabase.initialize(url: _normalizeSupabaseUrl(rawUrl), publishableKey: rawAnonKey);
+      DataModule._supabaseInitialized = true;
+    }
 
     if (!GetIt.instance.isRegistered<FlutterSecureStorage>()) {
       await config();

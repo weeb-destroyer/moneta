@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:data/src/session/session_repository.dart';
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:fpdart/fpdart.dart';
 import 'package:mockito/mockito.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:test/test.dart';
 
 import '../support/mock_setup.dart';
@@ -13,30 +13,56 @@ import '../support/mock_setup.dart';
 void main() {
   setUpAll(setUpTestMocks);
 
-  late MockFirebaseAuth firebaseAuth;
-  late MockFirebaseUserCredential credential;
-  late MockFirebaseUser firebaseUser;
-  late SessionRepositoryImpl webRepository;
-  late SessionRepositoryImpl nativeRepository;
+  late MockGoTrueClient goTrueClient;
+  late MockSupabaseSession supabaseSession;
+
+  const sampleUser = supabase.User(
+    id: 'uid-123',
+    appMetadata: <String, dynamic>{},
+    userMetadata: <String, dynamic>{
+      'full_name': '  Alice Nguyen  ',
+      'avatar_url': '  https://example.com/avatar.png  ',
+    },
+    aud: 'authenticated',
+    email: '  alice@moneta.app  ',
+    createdAt: '2026-12-19T00:00:00Z',
+  );
+
+  const minimalUser = supabase.User(
+    id: 'uid-456',
+    appMetadata: <String, dynamic>{},
+    userMetadata: <String, dynamic>{'name': '   ', 'picture': ''},
+    aud: 'authenticated',
+    email: '   ',
+    createdAt: '2026-12-19T00:00:00Z',
+  );
 
   setUp(() {
-    firebaseAuth = MockFirebaseAuth();
-    credential = MockFirebaseUserCredential();
-    firebaseUser = MockFirebaseUser();
-    webRepository = SessionRepositoryImpl.forPlatform(firebaseAuth, isWeb: true);
-    nativeRepository = SessionRepositoryImpl.forPlatform(firebaseAuth, isWeb: false);
+    goTrueClient = MockGoTrueClient();
+    supabaseSession = MockSupabaseSession();
   });
 
   group('signInWithGoogle', () {
-    test('uses signInWithPopup on web and maps normalized Firebase user fields', () async {
-      when(firebaseUser.uid).thenReturn('uid-123');
-      when(firebaseUser.email).thenReturn('  alice@moneta.app  ');
-      when(firebaseUser.displayName).thenReturn('  Alice Nguyen  ');
-      when(firebaseUser.photoURL).thenReturn('  https://example.com/avatar.png  ');
-      when(credential.user).thenReturn(firebaseUser);
-      when(firebaseAuth.signInWithPopup(any)).thenAnswer((_) async => credential);
+    test('launches Google OAuth with platformDefault on web and maps current user when present', () async {
+      supabase.OAuthProvider? capturedProvider;
+      String? capturedRedirectTo;
+      supabase.LaunchMode? capturedMode;
+      Map<String, String>? capturedParams;
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: true,
+        webRedirectOrigin: 'http://localhost:8080',
+        launchOAuth: (provider, {redirectTo, required authScreenLaunchMode, required queryParams}) async {
+          capturedProvider = provider;
+          capturedRedirectTo = redirectTo;
+          capturedMode = authScreenLaunchMode;
+          capturedParams = queryParams;
+          return true;
+        },
+      );
+      when(goTrueClient.currentUser).thenReturn(sampleUser);
 
-      final result = await webRepository.signInWithGoogle().run();
+      final result = await repository.signInWithGoogle().run();
 
       result.match((failure) => fail('Expected a session, got $failure.'), (session) {
         expect(
@@ -49,77 +75,94 @@ void main() {
           ),
         );
       });
-      final provider = verify(firebaseAuth.signInWithPopup(captureAny)).captured.single;
-      expect(provider, isA<firebase_auth.GoogleAuthProvider>());
-      expect((provider as firebase_auth.GoogleAuthProvider).parameters['prompt'], 'select_account');
-      verifyNever(firebaseAuth.signInWithProvider(any));
+      expect(capturedProvider, supabase.OAuthProvider.google);
+      expect(capturedRedirectTo, 'http://localhost:8080');
+      expect(capturedMode, supabase.LaunchMode.platformDefault);
+      expect(capturedParams, const {'prompt': 'select_account'});
     });
 
-    test('uses signInWithProvider on non-web platforms and omits blank profile fields', () async {
-      when(firebaseUser.uid).thenReturn('uid-456');
-      when(firebaseUser.email).thenReturn('   ');
-      when(firebaseUser.displayName).thenReturn('');
-      when(firebaseUser.photoURL).thenReturn(null);
-      when(credential.user).thenReturn(firebaseUser);
-      when(firebaseAuth.signInWithProvider(any)).thenAnswer((_) async => credential);
+    test('launches Google OAuth with externalApplication on non-web and returns pending session', () async {
+      String? capturedRedirectTo;
+      supabase.LaunchMode? capturedMode;
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: false,
+        launchOAuth: (provider, {redirectTo, required authScreenLaunchMode, required queryParams}) async {
+          capturedRedirectTo = redirectTo;
+          capturedMode = authScreenLaunchMode;
+          return true;
+        },
+      );
+      when(goTrueClient.currentUser).thenReturn(null);
 
-      final result = await nativeRepository.signInWithGoogle().run();
+      final result = await repository.signInWithGoogle().run();
 
-      result.match((failure) => fail('Expected a session, got $failure.'), (session) {
-        expect(session, const Session(userId: 'uid-456'));
-      });
-      verify(firebaseAuth.signInWithProvider(any)).called(1);
-      verifyNever(firebaseAuth.signInWithPopup(any));
+      result.match(
+        (failure) => fail('Expected a session, got $failure.'),
+        (session) => expect(session, const Session(userId: '')),
+      );
+      expect(capturedRedirectTo, isNull);
+      expect(capturedMode, supabase.LaunchMode.externalApplication);
     });
 
-    test('fails with default failure when credential contains no user', () async {
-      when(credential.user).thenReturn(null);
-      when(firebaseAuth.signInWithPopup(any)).thenAnswer((_) async => credential);
+    test('maps launched=false to SessionSignInCancelledFailure', () async {
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: true,
+        launchOAuth: (_, {redirectTo, required authScreenLaunchMode, required queryParams}) async => false,
+      );
 
-      final result = await webRepository.signInWithGoogle().run();
+      final result = await repository.signInWithGoogle().run();
+
+      result.match(
+        (failure) => expect(failure, isA<SessionSignInCancelledFailure>()),
+        (_) => fail('Expected cancellation failure.'),
+      );
+    });
+
+    test('maps user_banned AuthException to SessionUserDisabledFailure', () async {
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: true,
+        launchOAuth: (_, {redirectTo, required authScreenLaunchMode, required queryParams}) async =>
+            throw const supabase.AuthException('User is banned', code: 'user_banned'),
+      );
+
+      final result = await repository.signInWithGoogle().run();
 
       result.match((failure) {
-        expect(failure, isA<SessionDefaultFailure>());
-        expect(failure.type, FailureType.unknown);
-      }, (_) => fail('Expected sign-in failure when user is null.'));
+        expect(failure, isA<SessionUserDisabledFailure>());
+        expect(failure.type, FailureType.custom);
+      }, (_) => fail('Expected disabled-account failure.'));
     });
 
-    for (final code in ['popup-closed-by-user', 'cancelled-popup-request', 'web-context-cancelled']) {
-      test('maps Firebase error code $code to SessionSignInCancelledFailure', () async {
-        when(firebaseAuth.signInWithPopup(any)).thenThrow(firebase_auth.FirebaseAuthException(code: code));
-
-        final result = await webRepository.signInWithGoogle().run();
-
-        result.match(
-          (failure) => expect(failure, isA<SessionSignInCancelledFailure>()),
-          (_) => fail('Expected cancellation failure.'),
+    for (final code in ['identity_already_exists', 'email_exists']) {
+      test('maps $code AuthException to SessionAccountExistsWithDifferentCredentialFailure', () async {
+        final repository = SessionRepositoryImpl.forPlatform(
+          goTrueClient,
+          isWeb: true,
+          launchOAuth: (_, {redirectTo, required authScreenLaunchMode, required queryParams}) async =>
+              throw supabase.AuthException('Conflict', code: code),
         );
-      });
-    }
 
-    for (final (code, expectedType) in <(String, Type)>[
-      ('popup-blocked', SessionPopupBlockedFailure),
-      ('user-disabled', SessionUserDisabledFailure),
-      ('account-exists-with-different-credential', SessionAccountExistsWithDifferentCredentialFailure),
-    ]) {
-      test('maps Firebase error code $code to $expectedType', () async {
-        when(firebaseAuth.signInWithPopup(any)).thenThrow(firebase_auth.FirebaseAuthException(code: code));
-
-        final result = await webRepository.signInWithGoogle().run();
+        final result = await repository.signInWithGoogle().run();
 
         result.match((failure) {
-          expect(failure.runtimeType, expectedType);
+          expect(failure, isA<SessionAccountExistsWithDifferentCredentialFailure>());
           expect(failure.type, FailureType.custom);
-        }, (_) => fail('Expected mapped Firebase failure.'));
+        }, (_) => fail('Expected provider-conflict failure.'));
       });
     }
 
-    test('maps network-request-failed to a network SessionDefaultFailure', () async {
-      when(
-        firebaseAuth.signInWithPopup(any),
-      ).thenThrow(firebase_auth.FirebaseAuthException(code: 'network-request-failed', message: 'Offline'));
+    test('maps AuthRetryableFetchException to a network SessionDefaultFailure', () async {
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: true,
+        launchOAuth: (_, {redirectTo, required authScreenLaunchMode, required queryParams}) async =>
+            throw supabase.AuthRetryableFetchException(message: 'Offline'),
+      );
 
-      final result = await webRepository.signInWithGoogle().run();
+      final result = await repository.signInWithGoogle().run();
 
       result.match((failure) {
         expect(failure, isA<SessionDefaultFailure>());
@@ -127,63 +170,63 @@ void main() {
       }, (_) => fail('Expected network failure.'));
     });
 
-    test('maps unmapped FirebaseAuthException to unknown SessionDefaultFailure', () async {
-      when(
-        firebaseAuth.signInWithPopup(any),
-      ).thenThrow(firebase_auth.FirebaseAuthException(code: 'internal-error', message: 'Unexpected'));
+    test('maps unmapped AuthException to unknown SessionDefaultFailure', () async {
+      final repository = SessionRepositoryImpl.forPlatform(
+        goTrueClient,
+        isWeb: true,
+        launchOAuth: (_, {redirectTo, required authScreenLaunchMode, required queryParams}) async =>
+            throw const supabase.AuthException('Unexpected', code: 'unexpected_failure'),
+      );
 
-      final result = await webRepository.signInWithGoogle().run();
+      final result = await repository.signInWithGoogle().run();
 
       result.match((failure) {
         expect(failure, isA<SessionDefaultFailure>());
         expect(failure.type, FailureType.unknown);
-        expect(failure.debugMessage, contains('internal-error'));
+        expect(failure.debugMessage, contains('unexpected_failure'));
       }, (_) => fail('Expected default failure.'));
     });
   });
 
   group('getCurrent', () {
-    test('returns null when no Firebase user is signed in', () async {
-      when(firebaseAuth.currentUser).thenReturn(null);
+    test('returns null when no Supabase user is signed in', () async {
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      when(goTrueClient.currentUser).thenReturn(null);
 
-      final result = await webRepository.getCurrent().run();
+      final result = await repository.getCurrent().run();
 
       result.match((failure) => fail('Expected null session, got $failure.'), (session) => expect(session, isNull));
     });
 
-    test('returns mapped Session when a Firebase user is signed in', () async {
-      when(firebaseUser.uid).thenReturn('uid-789');
-      when(firebaseUser.email).thenReturn('user@moneta.app');
-      when(firebaseUser.displayName).thenReturn('Moneta Member');
-      when(firebaseUser.photoURL).thenReturn(null);
-      when(firebaseAuth.currentUser).thenReturn(firebaseUser);
+    test('returns mapped Session and omits blank metadata fields', () async {
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      when(goTrueClient.currentUser).thenReturn(minimalUser);
 
-      final result = await webRepository.getCurrent().run();
+      final result = await repository.getCurrent().run();
 
       result.match(
         (failure) => fail('Expected current session, got $failure.'),
-        (session) =>
-            expect(session, const Session(userId: 'uid-789', email: 'user@moneta.app', displayName: 'Moneta Member')),
+        (session) => expect(session, const Session(userId: 'uid-456')),
       );
     });
   });
 
   group('revoke', () {
-    test('signs out of Firebase Auth and returns unit', () async {
-      when(firebaseAuth.signOut()).thenAnswer((_) async {});
+    test('signs out of Supabase Auth and returns unit', () async {
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      when(goTrueClient.signOut()).thenAnswer((_) async {});
 
-      final result = await webRepository.revoke().run();
+      final result = await repository.revoke().run();
 
       result.match((failure) => fail('Expected sign-out success, got $failure.'), (value) => expect(value, unit));
-      verify(firebaseAuth.signOut()).called(1);
+      verify(goTrueClient.signOut()).called(1);
     });
 
-    test('maps Firebase sign-out network error to network failure', () async {
-      when(
-        firebaseAuth.signOut(),
-      ).thenThrow(firebase_auth.FirebaseAuthException(code: 'network-request-failed', message: 'Offline'));
+    test('maps Supabase sign-out network error to network failure', () async {
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      when(goTrueClient.signOut()).thenThrow(supabase.AuthRetryableFetchException(message: 'Offline'));
 
-      final result = await webRepository.revoke().run();
+      final result = await repository.revoke().run();
 
       result.match((failure) {
         expect(failure, isA<SessionDefaultFailure>());
@@ -193,12 +236,16 @@ void main() {
   });
 
   group('watchStatus', () {
-    test('maps authStateChanges users to authenticated and unauthenticated statuses', () async {
-      when(
-        firebaseAuth.authStateChanges(),
-      ).thenAnswer((_) => Stream<firebase_auth.User?>.fromIterable([firebaseUser, null]));
+    test('maps onAuthStateChange events to authenticated and unauthenticated statuses', () async {
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      when(goTrueClient.onAuthStateChange).thenAnswer(
+        (_) => Stream<supabase.AuthState>.fromIterable([
+          supabase.AuthState(supabase.AuthChangeEvent.signedIn, supabaseSession),
+          const supabase.AuthState(supabase.AuthChangeEvent.signedOut, null),
+        ]),
+      );
 
-      final events = await webRepository.watchStatus().toList();
+      final events = await repository.watchStatus().toList();
 
       expect(events, hasLength(2));
       expect(events[0].getOrElse((_) => SessionStatus.unauthenticated), SessionStatus.authenticated);
@@ -206,14 +253,15 @@ void main() {
     });
 
     test('maps stream errors to Left and continues emitting subsequent auth states', () async {
-      final controller = StreamController<firebase_auth.User?>();
+      final repository = SessionRepositoryImpl.forPlatform(goTrueClient, isWeb: true);
+      final controller = StreamController<supabase.AuthState>();
       addTearDown(controller.close);
-      when(firebaseAuth.authStateChanges()).thenAnswer((_) => controller.stream);
-      final eventsFuture = webRepository.watchStatus().take(2).toList();
+      when(goTrueClient.onAuthStateChange).thenAnswer((_) => controller.stream);
+      final eventsFuture = repository.watchStatus().take(2).toList();
 
       controller
-        ..addError(firebase_auth.FirebaseAuthException(code: 'network-request-failed', message: 'Stream error'))
-        ..add(firebaseUser);
+        ..addError(supabase.AuthRetryableFetchException(message: 'Stream error'))
+        ..add(supabase.AuthState(supabase.AuthChangeEvent.signedIn, supabaseSession));
       final events = await eventsFuture;
 
       events[0].match((failure) {

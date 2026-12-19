@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dependency_injection/dependency_injection.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +9,6 @@ import 'package:shared/shared.dart';
 import 'app/app.dart';
 import 'app/bloc_observer.dart';
 import 'di/injection.dart';
-import 'firebase_options.dart';
 
 /// Initializes app services before starting the application.
 Future<void> main() async {
@@ -19,7 +17,6 @@ Future<void> main() async {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
       await config();
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
       await DependencyInjection().init();
 
       FlutterError.onError = (FlutterErrorDetails details) {

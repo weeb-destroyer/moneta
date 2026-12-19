@@ -9,7 +9,6 @@ dependencies:
   connectivity_plus: ^7.3.1
   domain: any
   domain_shared: any
-  firebase_auth: ^6.7.1
   flutter:
     sdk: flutter
   flutter_secure_storage: any
@@ -20,7 +19,7 @@ dependencies:
   injectable: any
   json_annotation: ^4.12.0
   shared: any
-  supabase: ^2.7.0
+  supabase_flutter: ^2.9.0
 
 dev_dependencies:
   build_runner: any

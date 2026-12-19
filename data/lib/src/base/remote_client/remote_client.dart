@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared/shared.dart';
-import 'package:supabase/supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'paginated_result_dto.dart';
 import 'pagination_input_dto.dart';

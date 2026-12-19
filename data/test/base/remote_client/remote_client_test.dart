@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:data/src/base/base.dart';
 import 'package:domain/domain.dart';
 import 'package:http/http.dart' as http;
-import 'package:supabase/supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:test/test.dart';
 
 class _TestRemoteClient extends RemoteClient {

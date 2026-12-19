@@ -6,17 +6,14 @@
 import 'dart:async' as _i4;
 
 import 'package:data/src/base/base.dart' as _i5;
-import 'package:data/src/user/local_storage/user_manager.dart' as _i11;
-import 'package:data/src/user/local_storage/user_orm.dart' as _i12;
+import 'package:data/src/user/local_storage/user_manager.dart' as _i8;
+import 'package:data/src/user/local_storage/user_orm.dart' as _i9;
 import 'package:data/src/user/remote_client/user_api_client.dart' as _i3;
-import 'package:firebase_auth/firebase_auth.dart' as _i9;
-import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart' as _i8;
-import 'package:firebase_core/firebase_core.dart' as _i7;
-import 'package:flutter/foundation.dart' as _i13;
+import 'package:flutter/foundation.dart' as _i10;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i6;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i10;
-import 'package:supabase/supabase.dart' as _i2;
+import 'package:mockito/src/dummies.dart' as _i7;
+import 'package:supabase_flutter/supabase_flutter.dart' as _i2;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -73,40 +70,56 @@ class _FakeAppleOptions_9 extends _i1.SmartFake implements _i6.AppleOptions {
   _FakeAppleOptions_9(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeFirebaseApp_10 extends _i1.SmartFake implements _i7.FirebaseApp {
-  _FakeFirebaseApp_10(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeGoTrueAdminApi_10 extends _i1.SmartFake implements _i2.GoTrueAdminApi {
+  _FakeGoTrueAdminApi_10(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeActionCodeInfo_11 extends _i1.SmartFake implements _i8.ActionCodeInfo {
-  _FakeActionCodeInfo_11(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeGoTrueMFAApi_11 extends _i1.SmartFake implements _i2.GoTrueMFAApi {
+  _FakeGoTrueMFAApi_11(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeUserCredential_12 extends _i1.SmartFake implements _i9.UserCredential {
-  _FakeUserCredential_12(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeGoTrueOAuthApi_12 extends _i1.SmartFake implements _i2.GoTrueOAuthApi {
+  _FakeGoTrueOAuthApi_12(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeConfirmationResult_13 extends _i1.SmartFake implements _i9.ConfirmationResult {
-  _FakeConfirmationResult_13(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeGoTruePasskeyApi_13 extends _i1.SmartFake implements _i2.GoTruePasskeyApi {
+  _FakeGoTruePasskeyApi_13(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakePasswordValidationStatus_14 extends _i1.SmartFake implements _i8.PasswordValidationStatus {
-  _FakePasswordValidationStatus_14(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeAuthResponse_14 extends _i1.SmartFake implements _i2.AuthResponse {
+  _FakeAuthResponse_14(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeUserMetadata_15 extends _i1.SmartFake implements _i8.UserMetadata {
-  _FakeUserMetadata_15(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeOAuthResponse_15 extends _i1.SmartFake implements _i2.OAuthResponse {
+  _FakeOAuthResponse_15(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeMultiFactor_16 extends _i1.SmartFake implements _i9.MultiFactor {
-  _FakeMultiFactor_16(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeAuthSessionUrlResponse_16 extends _i1.SmartFake implements _i2.AuthSessionUrlResponse {
+  _FakeAuthSessionUrlResponse_16(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeIdTokenResult_17 extends _i1.SmartFake implements _i8.IdTokenResult {
-  _FakeIdTokenResult_17(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeResendResponse_17 extends _i1.SmartFake implements _i2.ResendResponse {
+  _FakeResendResponse_17(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
-class _FakeUser_18 extends _i1.SmartFake implements _i9.User {
-  _FakeUser_18(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeUserResponse_18 extends _i1.SmartFake implements _i2.UserResponse {
+  _FakeUserResponse_18(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+}
+
+class _FakeObject_19 extends _i1.SmartFake implements Object {
+  _FakeObject_19(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+}
+
+class _FakeGetClaimsResponse_20 extends _i1.SmartFake implements _i2.GetClaimsResponse {
+  _FakeGetClaimsResponse_20(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+}
+
+class _FakeUser_21 extends _i1.SmartFake implements _i2.User {
+  _FakeUser_21(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+}
+
+class _FakeSession_22 extends _i1.SmartFake implements _i2.Session {
+  _FakeSession_22(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
 }
 
 /// A class which mocks [UserApiClient].
@@ -136,14 +149,14 @@ class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
       (super.noSuchMethod(
             Invocation.method(#run, [action]),
             returnValue:
-                _i10.ifNotNull(
-                  _i10.dummyValueOrNull<T>(this, Invocation.method(#run, [action])),
+                _i7.ifNotNull(
+                  _i7.dummyValueOrNull<T>(this, Invocation.method(#run, [action])),
                   (T v) => _i4.Future<T>.value(v),
                 ) ??
                 _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
             returnValueForMissingStub:
-                _i10.ifNotNull(
-                  _i10.dummyValueOrNull<T>(this, Invocation.method(#run, [action])),
+                _i7.ifNotNull(
+                  _i7.dummyValueOrNull<T>(this, Invocation.method(#run, [action])),
                   (T v) => _i4.Future<T>.value(v),
                 ) ??
                 _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
@@ -178,18 +191,18 @@ class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
 /// A class which mocks [UserManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserManager extends _i1.Mock implements _i11.UserManager {
+class MockUserManager extends _i1.Mock implements _i8.UserManager {
   @override
-  _i4.Future<_i12.UserOrm?> getCurrent() =>
+  _i4.Future<_i9.UserOrm?> getCurrent() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrent, []),
-            returnValue: _i4.Future<_i12.UserOrm?>.value(),
-            returnValueForMissingStub: _i4.Future<_i12.UserOrm?>.value(),
+            returnValue: _i4.Future<_i9.UserOrm?>.value(),
+            returnValueForMissingStub: _i4.Future<_i9.UserOrm?>.value(),
           )
-          as _i4.Future<_i12.UserOrm?>);
+          as _i4.Future<_i9.UserOrm?>);
 
   @override
-  _i4.Future<void> save(_i12.UserOrm? user) =>
+  _i4.Future<void> save(_i9.UserOrm? user) =>
       (super.noSuchMethod(
             Invocation.method(#save, [user]),
             returnValue: _i4.Future<void>.value(),
@@ -266,22 +279,22 @@ class MockFlutterSecureStorage extends _i1.Mock implements _i6.FlutterSecureStor
           as _i6.AppleOptions);
 
   @override
-  Map<String, List<_i13.ValueChanged<String?>>> get getListeners =>
+  Map<String, List<_i10.ValueChanged<String?>>> get getListeners =>
       (super.noSuchMethod(
             Invocation.getter(#getListeners),
-            returnValue: <String, List<_i13.ValueChanged<String?>>>{},
-            returnValueForMissingStub: <String, List<_i13.ValueChanged<String?>>>{},
+            returnValue: <String, List<_i10.ValueChanged<String?>>>{},
+            returnValueForMissingStub: <String, List<_i10.ValueChanged<String?>>>{},
           )
-          as Map<String, List<_i13.ValueChanged<String?>>>);
+          as Map<String, List<_i10.ValueChanged<String?>>>);
 
   @override
-  void registerListener({required String? key, required _i13.ValueChanged<String?>? listener}) => super.noSuchMethod(
+  void registerListener({required String? key, required _i10.ValueChanged<String?>? listener}) => super.noSuchMethod(
     Invocation.method(#registerListener, [], {#key: key, #listener: listener}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void unregisterListener({required String? key, required _i13.ValueChanged<String?>? listener}) => super.noSuchMethod(
+  void unregisterListener({required String? key, required _i10.ValueChanged<String?>? listener}) => super.noSuchMethod(
     Invocation.method(#unregisterListener, [], {#key: key, #listener: listener}),
     returnValueForMissingStub: null,
   );
@@ -454,704 +467,870 @@ class MockFlutterSecureStorage extends _i1.Mock implements _i6.FlutterSecureStor
           as _i4.Future<bool?>);
 }
 
-/// A class which mocks [FirebaseAuth].
+/// A class which mocks [GoTrueClient].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFirebaseAuth extends _i1.Mock implements _i9.FirebaseAuth {
+class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   @override
-  _i7.FirebaseApp get app =>
+  _i2.GoTrueAdminApi get admin =>
       (super.noSuchMethod(
-            Invocation.getter(#app),
-            returnValue: _FakeFirebaseApp_10(this, Invocation.getter(#app)),
-            returnValueForMissingStub: _FakeFirebaseApp_10(this, Invocation.getter(#app)),
+            Invocation.getter(#admin),
+            returnValue: _FakeGoTrueAdminApi_10(this, Invocation.getter(#admin)),
+            returnValueForMissingStub: _FakeGoTrueAdminApi_10(this, Invocation.getter(#admin)),
           )
-          as _i7.FirebaseApp);
+          as _i2.GoTrueAdminApi);
 
   @override
-  set app(_i7.FirebaseApp? value) =>
-      super.noSuchMethod(Invocation.setter(#app, value), returnValueForMissingStub: null);
-
-  @override
-  set tenantId(String? tenantId) =>
-      super.noSuchMethod(Invocation.setter(#tenantId, tenantId), returnValueForMissingStub: null);
-
-  @override
-  set customAuthDomain(String? customAuthDomain) =>
-      super.noSuchMethod(Invocation.setter(#customAuthDomain, customAuthDomain), returnValueForMissingStub: null);
-
-  @override
-  Map<dynamic, dynamic> get pluginConstants =>
+  _i2.GoTrueMFAApi get mfa =>
       (super.noSuchMethod(
-            Invocation.getter(#pluginConstants),
-            returnValue: <dynamic, dynamic>{},
-            returnValueForMissingStub: <dynamic, dynamic>{},
+            Invocation.getter(#mfa),
+            returnValue: _FakeGoTrueMFAApi_11(this, Invocation.getter(#mfa)),
+            returnValueForMissingStub: _FakeGoTrueMFAApi_11(this, Invocation.getter(#mfa)),
           )
-          as Map<dynamic, dynamic>);
+          as _i2.GoTrueMFAApi);
 
   @override
-  _i4.Future<void> useAuthEmulator(String? host, int? port, {bool? automaticHostMapping = true}) =>
+  _i2.GoTrueOAuthApi get oauth =>
       (super.noSuchMethod(
-            Invocation.method(#useAuthEmulator, [host, port], {#automaticHostMapping: automaticHostMapping}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            Invocation.getter(#oauth),
+            returnValue: _FakeGoTrueOAuthApi_12(this, Invocation.getter(#oauth)),
+            returnValueForMissingStub: _FakeGoTrueOAuthApi_12(this, Invocation.getter(#oauth)),
           )
-          as _i4.Future<void>);
+          as _i2.GoTrueOAuthApi);
 
   @override
-  _i4.Future<void> applyActionCode(String? code) =>
+  _i2.GoTruePasskeyApi get passkey =>
       (super.noSuchMethod(
-            Invocation.method(#applyActionCode, [code]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            Invocation.getter(#passkey),
+            returnValue: _FakeGoTruePasskeyApi_13(this, Invocation.getter(#passkey)),
+            returnValueForMissingStub: _FakeGoTruePasskeyApi_13(this, Invocation.getter(#passkey)),
           )
-          as _i4.Future<void>);
+          as _i2.GoTruePasskeyApi);
 
   @override
-  _i4.Future<_i8.ActionCodeInfo> checkActionCode(String? code) =>
+  _i4.Stream<_i2.AuthState> get onAuthStateChange =>
       (super.noSuchMethod(
-            Invocation.method(#checkActionCode, [code]),
-            returnValue: _i4.Future<_i8.ActionCodeInfo>.value(
-              _FakeActionCodeInfo_11(this, Invocation.method(#checkActionCode, [code])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i8.ActionCodeInfo>.value(
-              _FakeActionCodeInfo_11(this, Invocation.method(#checkActionCode, [code])),
-            ),
+            Invocation.getter(#onAuthStateChange),
+            returnValue: _i4.Stream<_i2.AuthState>.empty(),
+            returnValueForMissingStub: _i4.Stream<_i2.AuthState>.empty(),
           )
-          as _i4.Future<_i8.ActionCodeInfo>);
+          as _i4.Stream<_i2.AuthState>);
 
   @override
-  _i4.Future<void> confirmPasswordReset({required String? code, required String? newPassword}) =>
+  _i4.Stream<_i2.AuthState> get onAuthStateChangeSync =>
       (super.noSuchMethod(
-            Invocation.method(#confirmPasswordReset, [], {#code: code, #newPassword: newPassword}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            Invocation.getter(#onAuthStateChangeSync),
+            returnValue: _i4.Stream<_i2.AuthState>.empty(),
+            returnValueForMissingStub: _i4.Stream<_i2.AuthState>.empty(),
           )
-          as _i4.Future<void>);
+          as _i4.Stream<_i2.AuthState>);
 
   @override
-  _i4.Future<_i9.UserCredential> createUserWithEmailAndPassword({required String? email, required String? password}) =>
+  Map<String, String> get headers =>
       (super.noSuchMethod(
-            Invocation.method(#createUserWithEmailAndPassword, [], {#email: email, #password: password}),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
+            Invocation.getter(#headers),
+            returnValue: <String, String>{},
+            returnValueForMissingStub: <String, String>{},
+          )
+          as Map<String, String>);
+
+  @override
+  set admin(_i2.GoTrueAdminApi? value) =>
+      super.noSuchMethod(Invocation.setter(#admin, value), returnValueForMissingStub: null);
+
+  @override
+  set mfa(_i2.GoTrueMFAApi? value) =>
+      super.noSuchMethod(Invocation.setter(#mfa, value), returnValueForMissingStub: null);
+
+  @override
+  set oauth(_i2.GoTrueOAuthApi? value) =>
+      super.noSuchMethod(Invocation.setter(#oauth, value), returnValueForMissingStub: null);
+
+  @override
+  set passkey(_i2.GoTruePasskeyApi? value) =>
+      super.noSuchMethod(Invocation.setter(#passkey, value), returnValueForMissingStub: null);
+
+  @override
+  _i4.Future<_i2.Session?> getSession() =>
+      (super.noSuchMethod(
+            Invocation.method(#getSession, []),
+            returnValue: _i4.Future<_i2.Session?>.value(),
+            returnValueForMissingStub: _i4.Future<_i2.Session?>.value(),
+          )
+          as _i4.Future<_i2.Session?>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> signInAnonymously({Map<String, dynamic>? data, String? captchaToken}) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInAnonymously, [], {#data: data, #captchaToken: captchaToken}),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
                 this,
-                Invocation.method(#createUserWithEmailAndPassword, [], {#email: email, #password: password}),
+                Invocation.method(#signInAnonymously, [], {#data: data, #captchaToken: captchaToken}),
               ),
             ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
                 this,
-                Invocation.method(#createUserWithEmailAndPassword, [], {#email: email, #password: password}),
+                Invocation.method(#signInAnonymously, [], {#data: data, #captchaToken: captchaToken}),
               ),
             ),
           )
-          as _i4.Future<_i9.UserCredential>);
+          as _i4.Future<_i2.AuthResponse>);
 
   @override
-  _i4.Future<_i9.UserCredential> getRedirectResult() =>
+  _i4.Future<_i2.AuthResponse> signUp({
+    String? email,
+    String? phone,
+    required String? password,
+    String? emailRedirectTo,
+    Map<String, dynamic>? data,
+    String? captchaToken,
+    _i2.OtpChannel? channel = _i2.OtpChannel.sms,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#getRedirectResult, []),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#getRedirectResult, [])),
+            Invocation.method(#signUp, [], {
+              #email: email,
+              #phone: phone,
+              #password: password,
+              #emailRedirectTo: emailRedirectTo,
+              #data: data,
+              #captchaToken: captchaToken,
+              #channel: channel,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signUp, [], {
+                  #email: email,
+                  #phone: phone,
+                  #password: password,
+                  #emailRedirectTo: emailRedirectTo,
+                  #data: data,
+                  #captchaToken: captchaToken,
+                  #channel: channel,
+                }),
+              ),
             ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#getRedirectResult, [])),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signUp, [], {
+                  #email: email,
+                  #phone: phone,
+                  #password: password,
+                  #emailRedirectTo: emailRedirectTo,
+                  #data: data,
+                  #captchaToken: captchaToken,
+                  #channel: channel,
+                }),
+              ),
             ),
           )
-          as _i4.Future<_i9.UserCredential>);
+          as _i4.Future<_i2.AuthResponse>);
 
   @override
-  bool isSignInWithEmailLink(String? emailLink) =>
+  _i4.Future<_i2.AuthResponse> signInWithPassword({
+    String? email,
+    String? phone,
+    required String? password,
+    String? captchaToken,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#isSignInWithEmailLink, [emailLink]),
+            Invocation.method(#signInWithPassword, [], {
+              #email: email,
+              #phone: phone,
+              #password: password,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithPassword, [], {
+                  #email: email,
+                  #phone: phone,
+                  #password: password,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithPassword, [], {
+                  #email: email,
+                  #phone: phone,
+                  #password: password,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<_i2.OAuthResponse> getOAuthSignInUrl({
+    required _i2.OAuthProvider? provider,
+    String? redirectTo,
+    String? scopes,
+    Map<String, String>? queryParams,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#getOAuthSignInUrl, [], {
+              #provider: provider,
+              #redirectTo: redirectTo,
+              #scopes: scopes,
+              #queryParams: queryParams,
+            }),
+            returnValue: _i4.Future<_i2.OAuthResponse>.value(
+              _FakeOAuthResponse_15(
+                this,
+                Invocation.method(#getOAuthSignInUrl, [], {
+                  #provider: provider,
+                  #redirectTo: redirectTo,
+                  #scopes: scopes,
+                  #queryParams: queryParams,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.OAuthResponse>.value(
+              _FakeOAuthResponse_15(
+                this,
+                Invocation.method(#getOAuthSignInUrl, [], {
+                  #provider: provider,
+                  #redirectTo: redirectTo,
+                  #scopes: scopes,
+                  #queryParams: queryParams,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.OAuthResponse>);
+
+  @override
+  _i4.Future<_i2.AuthSessionUrlResponse> exchangeCodeForSession(String? authCode) =>
+      (super.noSuchMethod(
+            Invocation.method(#exchangeCodeForSession, [authCode]),
+            returnValue: _i4.Future<_i2.AuthSessionUrlResponse>.value(
+              _FakeAuthSessionUrlResponse_16(this, Invocation.method(#exchangeCodeForSession, [authCode])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthSessionUrlResponse>.value(
+              _FakeAuthSessionUrlResponse_16(this, Invocation.method(#exchangeCodeForSession, [authCode])),
+            ),
+          )
+          as _i4.Future<_i2.AuthSessionUrlResponse>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> signInWithIdToken({
+    required _i2.OAuthProvider? provider,
+    required String? idToken,
+    String? accessToken,
+    String? nonce,
+    String? captchaToken,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithIdToken, [], {
+              #provider: provider,
+              #idToken: idToken,
+              #accessToken: accessToken,
+              #nonce: nonce,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithIdToken, [], {
+                  #provider: provider,
+                  #idToken: idToken,
+                  #accessToken: accessToken,
+                  #nonce: nonce,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithIdToken, [], {
+                  #provider: provider,
+                  #idToken: idToken,
+                  #accessToken: accessToken,
+                  #nonce: nonce,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> signInWithWeb3({
+    required _i2.Web3Chain? chain,
+    required String? message,
+    required String? signature,
+    String? captchaToken,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithWeb3, [], {
+              #chain: chain,
+              #message: message,
+              #signature: signature,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithWeb3, [], {
+                  #chain: chain,
+                  #message: message,
+                  #signature: signature,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#signInWithWeb3, [], {
+                  #chain: chain,
+                  #message: message,
+                  #signature: signature,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<void> signInWithOtp({
+    String? email,
+    String? phone,
+    String? emailRedirectTo,
+    bool? shouldCreateUser,
+    Map<String, dynamic>? data,
+    String? captchaToken,
+    _i2.OtpChannel? channel = _i2.OtpChannel.sms,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithOtp, [], {
+              #email: email,
+              #phone: phone,
+              #emailRedirectTo: emailRedirectTo,
+              #shouldCreateUser: shouldCreateUser,
+              #data: data,
+              #captchaToken: captchaToken,
+              #channel: channel,
+            }),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> verifyOTP({
+    String? email,
+    String? phone,
+    String? token,
+    required _i2.OtpType? type,
+    String? redirectTo,
+    String? captchaToken,
+    String? tokenHash,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#verifyOTP, [], {
+              #email: email,
+              #phone: phone,
+              #token: token,
+              #type: type,
+              #redirectTo: redirectTo,
+              #captchaToken: captchaToken,
+              #tokenHash: tokenHash,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#verifyOTP, [], {
+                  #email: email,
+                  #phone: phone,
+                  #token: token,
+                  #type: type,
+                  #redirectTo: redirectTo,
+                  #captchaToken: captchaToken,
+                  #tokenHash: tokenHash,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#verifyOTP, [], {
+                  #email: email,
+                  #phone: phone,
+                  #token: token,
+                  #type: type,
+                  #redirectTo: redirectTo,
+                  #captchaToken: captchaToken,
+                  #tokenHash: tokenHash,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<String> getSSOSignInUrl({String? providerId, String? domain, String? redirectTo, String? captchaToken}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getSSOSignInUrl, [], {
+              #providerId: providerId,
+              #domain: domain,
+              #redirectTo: redirectTo,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<String>.value(
+              _i7.dummyValue<String>(
+                this,
+                Invocation.method(#getSSOSignInUrl, [], {
+                  #providerId: providerId,
+                  #domain: domain,
+                  #redirectTo: redirectTo,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<String>.value(
+              _i7.dummyValue<String>(
+                this,
+                Invocation.method(#getSSOSignInUrl, [], {
+                  #providerId: providerId,
+                  #domain: domain,
+                  #redirectTo: redirectTo,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<String>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> refreshSession([String? refreshToken]) =>
+      (super.noSuchMethod(
+            Invocation.method(#refreshSession, [refreshToken]),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#refreshSession, [refreshToken])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#refreshSession, [refreshToken])),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<void> reauthenticate() =>
+      (super.noSuchMethod(
+            Invocation.method(#reauthenticate, []),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<_i2.ResendResponse> resend({
+    String? email,
+    String? phone,
+    required _i2.OtpType? type,
+    String? emailRedirectTo,
+    String? captchaToken,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#resend, [], {
+              #email: email,
+              #phone: phone,
+              #type: type,
+              #emailRedirectTo: emailRedirectTo,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<_i2.ResendResponse>.value(
+              _FakeResendResponse_17(
+                this,
+                Invocation.method(#resend, [], {
+                  #email: email,
+                  #phone: phone,
+                  #type: type,
+                  #emailRedirectTo: emailRedirectTo,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.ResendResponse>.value(
+              _FakeResendResponse_17(
+                this,
+                Invocation.method(#resend, [], {
+                  #email: email,
+                  #phone: phone,
+                  #type: type,
+                  #emailRedirectTo: emailRedirectTo,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.ResendResponse>);
+
+  @override
+  _i4.Future<_i2.UserResponse> getUser([String? jwt]) =>
+      (super.noSuchMethod(
+            Invocation.method(#getUser, [jwt]),
+            returnValue: _i4.Future<_i2.UserResponse>.value(
+              _FakeUserResponse_18(this, Invocation.method(#getUser, [jwt])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.UserResponse>.value(
+              _FakeUserResponse_18(this, Invocation.method(#getUser, [jwt])),
+            ),
+          )
+          as _i4.Future<_i2.UserResponse>);
+
+  @override
+  _i4.Future<_i2.UserResponse> updateUser(_i2.UserAttributes? attributes, {String? emailRedirectTo}) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateUser, [attributes], {#emailRedirectTo: emailRedirectTo}),
+            returnValue: _i4.Future<_i2.UserResponse>.value(
+              _FakeUserResponse_18(
+                this,
+                Invocation.method(#updateUser, [attributes], {#emailRedirectTo: emailRedirectTo}),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.UserResponse>.value(
+              _FakeUserResponse_18(
+                this,
+                Invocation.method(#updateUser, [attributes], {#emailRedirectTo: emailRedirectTo}),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.UserResponse>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> setSession(String? refreshToken, {String? accessToken}) =>
+      (super.noSuchMethod(
+            Invocation.method(#setSession, [refreshToken], {#accessToken: accessToken}),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#setSession, [refreshToken], {#accessToken: accessToken})),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#setSession, [refreshToken], {#accessToken: accessToken})),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<_i2.AuthSessionUrlResponse> getSessionFromUrl(Uri? originUrl, {bool? storeSession = true}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getSessionFromUrl, [originUrl], {#storeSession: storeSession}),
+            returnValue: _i4.Future<_i2.AuthSessionUrlResponse>.value(
+              _FakeAuthSessionUrlResponse_16(
+                this,
+                Invocation.method(#getSessionFromUrl, [originUrl], {#storeSession: storeSession}),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthSessionUrlResponse>.value(
+              _FakeAuthSessionUrlResponse_16(
+                this,
+                Invocation.method(#getSessionFromUrl, [originUrl], {#storeSession: storeSession}),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthSessionUrlResponse>);
+
+  @override
+  _i4.Future<void> signOut({_i2.SignOutScope? scope = _i2.SignOutScope.local}) =>
+      (super.noSuchMethod(
+            Invocation.method(#signOut, [], {#scope: scope}),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> resetPasswordForEmail(String? email, {String? redirectTo, String? captchaToken}) =>
+      (super.noSuchMethod(
+            Invocation.method(#resetPasswordForEmail, [email], {#redirectTo: redirectTo, #captchaToken: captchaToken}),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<List<_i2.UserIdentity>> getUserIdentities() =>
+      (super.noSuchMethod(
+            Invocation.method(#getUserIdentities, []),
+            returnValue: _i4.Future<List<_i2.UserIdentity>>.value(<_i2.UserIdentity>[]),
+            returnValueForMissingStub: _i4.Future<List<_i2.UserIdentity>>.value(<_i2.UserIdentity>[]),
+          )
+          as _i4.Future<List<_i2.UserIdentity>>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> linkIdentityWithIdToken({
+    required _i2.OAuthProvider? provider,
+    required String? idToken,
+    String? accessToken,
+    String? nonce,
+    String? captchaToken,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#linkIdentityWithIdToken, [], {
+              #provider: provider,
+              #idToken: idToken,
+              #accessToken: accessToken,
+              #nonce: nonce,
+              #captchaToken: captchaToken,
+            }),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#linkIdentityWithIdToken, [], {
+                  #provider: provider,
+                  #idToken: idToken,
+                  #accessToken: accessToken,
+                  #nonce: nonce,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(
+                this,
+                Invocation.method(#linkIdentityWithIdToken, [], {
+                  #provider: provider,
+                  #idToken: idToken,
+                  #accessToken: accessToken,
+                  #nonce: nonce,
+                  #captchaToken: captchaToken,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  _i4.Future<_i2.OAuthResponse> getLinkIdentityUrl(
+    _i2.OAuthProvider? provider, {
+    String? redirectTo,
+    String? scopes,
+    Map<String, String>? queryParams,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(
+              #getLinkIdentityUrl,
+              [provider],
+              {#redirectTo: redirectTo, #scopes: scopes, #queryParams: queryParams},
+            ),
+            returnValue: _i4.Future<_i2.OAuthResponse>.value(
+              _FakeOAuthResponse_15(
+                this,
+                Invocation.method(
+                  #getLinkIdentityUrl,
+                  [provider],
+                  {#redirectTo: redirectTo, #scopes: scopes, #queryParams: queryParams},
+                ),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.OAuthResponse>.value(
+              _FakeOAuthResponse_15(
+                this,
+                Invocation.method(
+                  #getLinkIdentityUrl,
+                  [provider],
+                  {#redirectTo: redirectTo, #scopes: scopes, #queryParams: queryParams},
+                ),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.OAuthResponse>);
+
+  @override
+  _i4.Future<void> unlinkIdentity(_i2.UserIdentity? identity) =>
+      (super.noSuchMethod(
+            Invocation.method(#unlinkIdentity, [identity]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> setInitialSession(String? jsonStr) =>
+      (super.noSuchMethod(
+            Invocation.method(#setInitialSession, [jsonStr]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<_i2.AuthResponse> recoverSession(String? jsonStr) =>
+      (super.noSuchMethod(
+            Invocation.method(#recoverSession, [jsonStr]),
+            returnValue: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#recoverSession, [jsonStr])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
+              _FakeAuthResponse_14(this, Invocation.method(#recoverSession, [jsonStr])),
+            ),
+          )
+          as _i4.Future<_i2.AuthResponse>);
+
+  @override
+  void startAutoRefresh() =>
+      super.noSuchMethod(Invocation.method(#startAutoRefresh, []), returnValueForMissingStub: null);
+
+  @override
+  void stopAutoRefresh() =>
+      super.noSuchMethod(Invocation.method(#stopAutoRefresh, []), returnValueForMissingStub: null);
+
+  @override
+  void dispose() => super.noSuchMethod(Invocation.method(#dispose, []), returnValueForMissingStub: null);
+
+  @override
+  void notifyAllSubscribers(
+    _i2.AuthChangeEvent? event, {
+    _i2.Session? session,
+    bool? broadcast = true,
+    _i2.SignOutReason? signOutReason,
+  }) => super.noSuchMethod(
+    Invocation.method(
+      #notifyAllSubscribers,
+      [event],
+      {#session: session, #broadcast: broadcast, #signOutReason: signOutReason},
+    ),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  Object notifyException(Object? exception, [StackTrace? stackTrace]) =>
+      (super.noSuchMethod(
+            Invocation.method(#notifyException, [exception, stackTrace]),
+            returnValue: _FakeObject_19(this, Invocation.method(#notifyException, [exception, stackTrace])),
+            returnValueForMissingStub: _FakeObject_19(
+              this,
+              Invocation.method(#notifyException, [exception, stackTrace]),
+            ),
+          )
+          as Object);
+
+  @override
+  _i4.Future<_i2.GetClaimsResponse> getClaims([String? jwt, _i2.GetClaimsOptions? options]) =>
+      (super.noSuchMethod(
+            Invocation.method(#getClaims, [jwt, options]),
+            returnValue: _i4.Future<_i2.GetClaimsResponse>.value(
+              _FakeGetClaimsResponse_20(this, Invocation.method(#getClaims, [jwt, options])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i2.GetClaimsResponse>.value(
+              _FakeGetClaimsResponse_20(this, Invocation.method(#getClaims, [jwt, options])),
+            ),
+          )
+          as _i4.Future<_i2.GetClaimsResponse>);
+}
+
+/// A class which mocks [Session].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSupabaseSession extends _i1.Mock implements _i2.Session {
+  @override
+  String get accessToken =>
+      (super.noSuchMethod(
+            Invocation.getter(#accessToken),
+            returnValue: _i7.dummyValue<String>(this, Invocation.getter(#accessToken)),
+            returnValueForMissingStub: _i7.dummyValue<String>(this, Invocation.getter(#accessToken)),
+          )
+          as String);
+
+  @override
+  String get tokenType =>
+      (super.noSuchMethod(
+            Invocation.getter(#tokenType),
+            returnValue: _i7.dummyValue<String>(this, Invocation.getter(#tokenType)),
+            returnValueForMissingStub: _i7.dummyValue<String>(this, Invocation.getter(#tokenType)),
+          )
+          as String);
+
+  @override
+  _i2.User get user =>
+      (super.noSuchMethod(
+            Invocation.getter(#user),
+            returnValue: _FakeUser_21(this, Invocation.getter(#user)),
+            returnValueForMissingStub: _FakeUser_21(this, Invocation.getter(#user)),
+          )
+          as _i2.User);
+
+  @override
+  bool get isExpired =>
+      (super.noSuchMethod(Invocation.getter(#isExpired), returnValue: false, returnValueForMissingStub: false) as bool);
+
+  @override
+  bool get isExpiredWithoutMargin =>
+      (super.noSuchMethod(
+            Invocation.getter(#isExpiredWithoutMargin),
             returnValue: false,
             returnValueForMissingStub: false,
           )
           as bool);
 
   @override
-  _i4.Stream<_i9.User?> authStateChanges() =>
-      (super.noSuchMethod(
-            Invocation.method(#authStateChanges, []),
-            returnValue: _i4.Stream<_i9.User?>.empty(),
-            returnValueForMissingStub: _i4.Stream<_i9.User?>.empty(),
-          )
-          as _i4.Stream<_i9.User?>);
+  set expiresAt(int? value) =>
+      super.noSuchMethod(Invocation.setter(#expiresAt, value), returnValueForMissingStub: null);
 
   @override
-  _i4.Stream<_i9.User?> idTokenChanges() =>
+  Map<String, dynamic> toJson() =>
       (super.noSuchMethod(
-            Invocation.method(#idTokenChanges, []),
-            returnValue: _i4.Stream<_i9.User?>.empty(),
-            returnValueForMissingStub: _i4.Stream<_i9.User?>.empty(),
+            Invocation.method(#toJson, []),
+            returnValue: <String, dynamic>{},
+            returnValueForMissingStub: <String, dynamic>{},
           )
-          as _i4.Stream<_i9.User?>);
+          as Map<String, dynamic>);
 
   @override
-  _i4.Stream<_i9.User?> userChanges() =>
-      (super.noSuchMethod(
-            Invocation.method(#userChanges, []),
-            returnValue: _i4.Stream<_i9.User?>.empty(),
-            returnValueForMissingStub: _i4.Stream<_i9.User?>.empty(),
-          )
-          as _i4.Stream<_i9.User?>);
-
-  @override
-  _i4.Future<void> sendPasswordResetEmail({required String? email, _i8.ActionCodeSettings? actionCodeSettings}) =>
-      (super.noSuchMethod(
-            Invocation.method(#sendPasswordResetEmail, [], {#email: email, #actionCodeSettings: actionCodeSettings}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> sendSignInLinkToEmail({
-    required String? email,
-    required _i8.ActionCodeSettings? actionCodeSettings,
+  _i2.Session copyWith({
+    String? accessToken,
+    int? expiresIn,
+    String? refreshToken,
+    String? tokenType,
+    String? providerToken,
+    String? providerRefreshToken,
+    _i2.User? user,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#sendSignInLinkToEmail, [], {#email: email, #actionCodeSettings: actionCodeSettings}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> setLanguageCode(String? languageCode) =>
-      (super.noSuchMethod(
-            Invocation.method(#setLanguageCode, [languageCode]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> setSettings({
-    bool? appVerificationDisabledForTesting = false,
-    String? userAccessGroup,
-    bool? migrateCurrentUser = false,
-    String? phoneNumber,
-    String? smsCode,
-    bool? forceRecaptchaFlow,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#setSettings, [], {
-              #appVerificationDisabledForTesting: appVerificationDisabledForTesting,
-              #userAccessGroup: userAccessGroup,
-              #migrateCurrentUser: migrateCurrentUser,
-              #phoneNumber: phoneNumber,
-              #smsCode: smsCode,
-              #forceRecaptchaFlow: forceRecaptchaFlow,
+            Invocation.method(#copyWith, [], {
+              #accessToken: accessToken,
+              #expiresIn: expiresIn,
+              #refreshToken: refreshToken,
+              #tokenType: tokenType,
+              #providerToken: providerToken,
+              #providerRefreshToken: providerRefreshToken,
+              #user: user,
             }),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> setPersistence(_i8.Persistence? persistence) =>
-      (super.noSuchMethod(
-            Invocation.method(#setPersistence, [persistence]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInAnonymously() =>
-      (super.noSuchMethod(
-            Invocation.method(#signInAnonymously, []),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInAnonymously, [])),
+            returnValue: _FakeSession_22(
+              this,
+              Invocation.method(#copyWith, [], {
+                #accessToken: accessToken,
+                #expiresIn: expiresIn,
+                #refreshToken: refreshToken,
+                #tokenType: tokenType,
+                #providerToken: providerToken,
+                #providerRefreshToken: providerRefreshToken,
+                #user: user,
+              }),
             ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInAnonymously, [])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithCredential(_i8.AuthCredential? credential) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithCredential, [credential]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithCredential, [credential])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithCredential, [credential])),
+            returnValueForMissingStub: _FakeSession_22(
+              this,
+              Invocation.method(#copyWith, [], {
+                #accessToken: accessToken,
+                #expiresIn: expiresIn,
+                #refreshToken: refreshToken,
+                #tokenType: tokenType,
+                #providerToken: providerToken,
+                #providerRefreshToken: providerRefreshToken,
+                #user: user,
+              }),
             ),
           )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithCustomToken(String? token) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithCustomToken, [token]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithCustomToken, [token])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithCustomToken, [token])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithEmailAndPassword({required String? email, required String? password}) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithEmailAndPassword, [], {#email: email, #password: password}),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
-                this,
-                Invocation.method(#signInWithEmailAndPassword, [], {#email: email, #password: password}),
-              ),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
-                this,
-                Invocation.method(#signInWithEmailAndPassword, [], {#email: email, #password: password}),
-              ),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithEmailLink({required String? email, required String? emailLink}) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithEmailLink, [], {#email: email, #emailLink: emailLink}),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
-                this,
-                Invocation.method(#signInWithEmailLink, [], {#email: email, #emailLink: emailLink}),
-              ),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(
-                this,
-                Invocation.method(#signInWithEmailLink, [], {#email: email, #emailLink: emailLink}),
-              ),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithProvider(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithProvider, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithProvider, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithProvider, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.ConfirmationResult> signInWithPhoneNumber(String? phoneNumber, [_i9.RecaptchaVerifier? verifier]) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithPhoneNumber, [phoneNumber, verifier]),
-            returnValue: _i4.Future<_i9.ConfirmationResult>.value(
-              _FakeConfirmationResult_13(this, Invocation.method(#signInWithPhoneNumber, [phoneNumber, verifier])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.ConfirmationResult>.value(
-              _FakeConfirmationResult_13(this, Invocation.method(#signInWithPhoneNumber, [phoneNumber, verifier])),
-            ),
-          )
-          as _i4.Future<_i9.ConfirmationResult>);
-
-  @override
-  _i4.Future<_i9.UserCredential> signInWithPopup(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithPopup, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithPopup, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#signInWithPopup, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<void> signInWithRedirect(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#signInWithRedirect, [provider]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<String> verifyPasswordResetCode(String? code) =>
-      (super.noSuchMethod(
-            Invocation.method(#verifyPasswordResetCode, [code]),
-            returnValue: _i4.Future<String>.value(
-              _i10.dummyValue<String>(this, Invocation.method(#verifyPasswordResetCode, [code])),
-            ),
-            returnValueForMissingStub: _i4.Future<String>.value(
-              _i10.dummyValue<String>(this, Invocation.method(#verifyPasswordResetCode, [code])),
-            ),
-          )
-          as _i4.Future<String>);
-
-  @override
-  _i4.Future<void> verifyPhoneNumber({
-    String? phoneNumber,
-    _i8.PhoneMultiFactorInfo? multiFactorInfo,
-    required _i8.PhoneVerificationCompleted? verificationCompleted,
-    required _i8.PhoneVerificationFailed? verificationFailed,
-    required _i8.PhoneCodeSent? codeSent,
-    required _i8.PhoneCodeAutoRetrievalTimeout? codeAutoRetrievalTimeout,
-    String? autoRetrievedSmsCodeForTesting,
-    Duration? timeout = const Duration(seconds: 30),
-    int? forceResendingToken,
-    _i8.MultiFactorSession? multiFactorSession,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#verifyPhoneNumber, [], {
-              #phoneNumber: phoneNumber,
-              #multiFactorInfo: multiFactorInfo,
-              #verificationCompleted: verificationCompleted,
-              #verificationFailed: verificationFailed,
-              #codeSent: codeSent,
-              #codeAutoRetrievalTimeout: codeAutoRetrievalTimeout,
-              #autoRetrievedSmsCodeForTesting: autoRetrievedSmsCodeForTesting,
-              #timeout: timeout,
-              #forceResendingToken: forceResendingToken,
-              #multiFactorSession: multiFactorSession,
-            }),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> revokeTokenWithAuthorizationCode(String? authorizationCode) =>
-      (super.noSuchMethod(
-            Invocation.method(#revokeTokenWithAuthorizationCode, [authorizationCode]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> revokeAccessToken(String? accessToken) =>
-      (super.noSuchMethod(
-            Invocation.method(#revokeAccessToken, [accessToken]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> signOut() =>
-      (super.noSuchMethod(
-            Invocation.method(#signOut, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> initializeRecaptchaConfig() =>
-      (super.noSuchMethod(
-            Invocation.method(#initializeRecaptchaConfig, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<_i8.PasswordValidationStatus> validatePassword(_i9.FirebaseAuth? auth, String? password) =>
-      (super.noSuchMethod(
-            Invocation.method(#validatePassword, [auth, password]),
-            returnValue: _i4.Future<_i8.PasswordValidationStatus>.value(
-              _FakePasswordValidationStatus_14(this, Invocation.method(#validatePassword, [auth, password])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i8.PasswordValidationStatus>.value(
-              _FakePasswordValidationStatus_14(this, Invocation.method(#validatePassword, [auth, password])),
-            ),
-          )
-          as _i4.Future<_i8.PasswordValidationStatus>);
-}
-
-/// A class which mocks [UserCredential].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockFirebaseUserCredential extends _i1.Mock implements _i9.UserCredential {}
-
-/// A class which mocks [User].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockFirebaseUser extends _i1.Mock implements _i9.User {
-  @override
-  bool get emailVerified =>
-      (super.noSuchMethod(Invocation.getter(#emailVerified), returnValue: false, returnValueForMissingStub: false)
-          as bool);
-
-  @override
-  bool get isAnonymous =>
-      (super.noSuchMethod(Invocation.getter(#isAnonymous), returnValue: false, returnValueForMissingStub: false)
-          as bool);
-
-  @override
-  _i8.UserMetadata get metadata =>
-      (super.noSuchMethod(
-            Invocation.getter(#metadata),
-            returnValue: _FakeUserMetadata_15(this, Invocation.getter(#metadata)),
-            returnValueForMissingStub: _FakeUserMetadata_15(this, Invocation.getter(#metadata)),
-          )
-          as _i8.UserMetadata);
-
-  @override
-  List<_i8.UserInfo> get providerData =>
-      (super.noSuchMethod(
-            Invocation.getter(#providerData),
-            returnValue: <_i8.UserInfo>[],
-            returnValueForMissingStub: <_i8.UserInfo>[],
-          )
-          as List<_i8.UserInfo>);
-
-  @override
-  String get uid =>
-      (super.noSuchMethod(
-            Invocation.getter(#uid),
-            returnValue: _i10.dummyValue<String>(this, Invocation.getter(#uid)),
-            returnValueForMissingStub: _i10.dummyValue<String>(this, Invocation.getter(#uid)),
-          )
-          as String);
-
-  @override
-  _i9.MultiFactor get multiFactor =>
-      (super.noSuchMethod(
-            Invocation.getter(#multiFactor),
-            returnValue: _FakeMultiFactor_16(this, Invocation.getter(#multiFactor)),
-            returnValueForMissingStub: _FakeMultiFactor_16(this, Invocation.getter(#multiFactor)),
-          )
-          as _i9.MultiFactor);
-
-  @override
-  _i4.Future<void> delete() =>
-      (super.noSuchMethod(
-            Invocation.method(#delete, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<String?> getIdToken([bool? forceRefresh = false]) =>
-      (super.noSuchMethod(
-            Invocation.method(#getIdToken, [forceRefresh]),
-            returnValue: _i4.Future<String?>.value(),
-            returnValueForMissingStub: _i4.Future<String?>.value(),
-          )
-          as _i4.Future<String?>);
-
-  @override
-  _i4.Future<_i8.IdTokenResult> getIdTokenResult([bool? forceRefresh = false]) =>
-      (super.noSuchMethod(
-            Invocation.method(#getIdTokenResult, [forceRefresh]),
-            returnValue: _i4.Future<_i8.IdTokenResult>.value(
-              _FakeIdTokenResult_17(this, Invocation.method(#getIdTokenResult, [forceRefresh])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i8.IdTokenResult>.value(
-              _FakeIdTokenResult_17(this, Invocation.method(#getIdTokenResult, [forceRefresh])),
-            ),
-          )
-          as _i4.Future<_i8.IdTokenResult>);
-
-  @override
-  _i4.Future<_i9.UserCredential> linkWithCredential(_i8.AuthCredential? credential) =>
-      (super.noSuchMethod(
-            Invocation.method(#linkWithCredential, [credential]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithCredential, [credential])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithCredential, [credential])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> linkWithProvider(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#linkWithProvider, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithProvider, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithProvider, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> reauthenticateWithProvider(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#reauthenticateWithProvider, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithProvider, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithProvider, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<_i9.UserCredential> reauthenticateWithPopup(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#reauthenticateWithPopup, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithPopup, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithPopup, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<void> reauthenticateWithRedirect(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#reauthenticateWithRedirect, [provider]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<_i9.UserCredential> linkWithPopup(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#linkWithPopup, [provider]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithPopup, [provider])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#linkWithPopup, [provider])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<void> linkWithRedirect(_i8.AuthProvider? provider) =>
-      (super.noSuchMethod(
-            Invocation.method(#linkWithRedirect, [provider]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<_i9.ConfirmationResult> linkWithPhoneNumber(String? phoneNumber, [_i9.RecaptchaVerifier? verifier]) =>
-      (super.noSuchMethod(
-            Invocation.method(#linkWithPhoneNumber, [phoneNumber, verifier]),
-            returnValue: _i4.Future<_i9.ConfirmationResult>.value(
-              _FakeConfirmationResult_13(this, Invocation.method(#linkWithPhoneNumber, [phoneNumber, verifier])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.ConfirmationResult>.value(
-              _FakeConfirmationResult_13(this, Invocation.method(#linkWithPhoneNumber, [phoneNumber, verifier])),
-            ),
-          )
-          as _i4.Future<_i9.ConfirmationResult>);
-
-  @override
-  _i4.Future<_i9.UserCredential> reauthenticateWithCredential(_i8.AuthCredential? credential) =>
-      (super.noSuchMethod(
-            Invocation.method(#reauthenticateWithCredential, [credential]),
-            returnValue: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithCredential, [credential])),
-            ),
-            returnValueForMissingStub: _i4.Future<_i9.UserCredential>.value(
-              _FakeUserCredential_12(this, Invocation.method(#reauthenticateWithCredential, [credential])),
-            ),
-          )
-          as _i4.Future<_i9.UserCredential>);
-
-  @override
-  _i4.Future<void> reload() =>
-      (super.noSuchMethod(
-            Invocation.method(#reload, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> sendEmailVerification([_i8.ActionCodeSettings? actionCodeSettings]) =>
-      (super.noSuchMethod(
-            Invocation.method(#sendEmailVerification, [actionCodeSettings]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<_i9.User> unlink(String? providerId) =>
-      (super.noSuchMethod(
-            Invocation.method(#unlink, [providerId]),
-            returnValue: _i4.Future<_i9.User>.value(_FakeUser_18(this, Invocation.method(#unlink, [providerId]))),
-            returnValueForMissingStub: _i4.Future<_i9.User>.value(
-              _FakeUser_18(this, Invocation.method(#unlink, [providerId])),
-            ),
-          )
-          as _i4.Future<_i9.User>);
-
-  @override
-  _i4.Future<void> updatePassword(String? newPassword) =>
-      (super.noSuchMethod(
-            Invocation.method(#updatePassword, [newPassword]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> updatePhoneNumber(_i8.PhoneAuthCredential? phoneCredential) =>
-      (super.noSuchMethod(
-            Invocation.method(#updatePhoneNumber, [phoneCredential]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> updateDisplayName(String? displayName) =>
-      (super.noSuchMethod(
-            Invocation.method(#updateDisplayName, [displayName]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> updatePhotoURL(String? photoURL) =>
-      (super.noSuchMethod(
-            Invocation.method(#updatePhotoURL, [photoURL]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> updateProfile({String? displayName, String? photoURL}) =>
-      (super.noSuchMethod(
-            Invocation.method(#updateProfile, [], {#displayName: displayName, #photoURL: photoURL}),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> verifyBeforeUpdateEmail(String? newEmail, [_i8.ActionCodeSettings? actionCodeSettings]) =>
-      (super.noSuchMethod(
-            Invocation.method(#verifyBeforeUpdateEmail, [newEmail, actionCodeSettings]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
+          as _i2.Session);
 }
