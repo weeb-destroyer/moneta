@@ -244,6 +244,37 @@ class MockTransactionApiClient extends _i1.Mock
           as _i4.Future<_i3.TransactionDto>);
 
   @override
+  _i4.Future<_i3.TransactionDto> update({
+    required String? id,
+    required _i3.TransactionUpdateRequestDto? request,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#update, [], {#id: id, #request: request}),
+            returnValue: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#update, [], {#id: id, #request: request}),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#update, [], {#id: id, #request: request}),
+              ),
+            ),
+          )
+          as _i4.Future<_i3.TransactionDto>);
+
+  @override
+  _i4.Future<void> delete(String? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#delete, [id]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),

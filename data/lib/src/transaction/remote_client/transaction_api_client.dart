@@ -8,7 +8,7 @@ part 'transaction_api_client.freezed.dart';
 part 'transaction_api_client.g.dart';
 part 'transaction_dto.dart';
 
-/// Remote client for reading and creating ledger transactions in Supabase.
+/// Remote client for reading, creating, updating, and deleting ledger transactions in Supabase.
 class TransactionApiClient extends RemoteClient {
   /// Supabase table storing ledger transactions.
   static const _transactionsTable = 'transactions';
@@ -58,5 +58,16 @@ class TransactionApiClient extends RemoteClient {
   Future<TransactionDto> create(TransactionCreateRequestDto request) => run(() async {
     final row = await client.from(_transactionsTable).insert(request.toJson()).select().single();
     return TransactionDto.fromJson(row);
+  });
+
+  /// Updates an existing transaction row identified by [id] from [request] and returns the updated DTO.
+  Future<TransactionDto> update({required String id, required TransactionUpdateRequestDto request}) => run(() async {
+    final row = await client.from(_transactionsTable).update(request.toJson()).eq(_idColumn, id).select().single();
+    return TransactionDto.fromJson(row);
+  });
+
+  /// Permanently deletes the transaction row identified by [id].
+  Future<void> delete(String id) => run(() async {
+    await client.from(_transactionsTable).delete().eq(_idColumn, id);
   });
 }

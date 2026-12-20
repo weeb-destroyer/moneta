@@ -89,6 +89,18 @@
   "ledger_createSuccess": "Đã tạo giao dịch.",
   "ledger_createTitle": "Tạo giao dịch",
   "ledger_currentMonth": "Tháng này",
+  "ledger_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa giao dịch \"{title}\"? Số dư các tài khoản liên quan sẽ được cập nhật tự động.",
+  "@ledger_deleteConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_deleteError": "Không thể xóa giao dịch. Vui lòng thử lại.",
+  "ledger_deleteTitle": "Xóa giao dịch?",
+  "ledger_editSubmit": "Lưu thay đổi",
+  "ledger_editTitle": "Chỉnh sửa giao dịch",
   "ledger_empty_subtitle": "Ghi lại khoản chi tiêu, thu nhập hoặc chuyển tiền để hiển thị tại đây.",
   "ledger_empty_title": "Chưa có giao dịch nào trong tháng này",
   "ledger_error_archivedCategory": "Danh mục đã chọn đang bị lưu trữ và không thể tạo giao dịch mới.",
@@ -119,6 +131,7 @@
   },
   "ledger_form_incurredDateLabel": "Ngày phát sinh",
   "ledger_form_ledgerLabel": "Sổ cái",
+  "ledger_form_ledgerLockedHint": "Không thể chuyển giao dịch sang sổ cái khác.",
   "ledger_form_needTwoWallets": "Cần ít nhất hai tài khoản đang hoạt động để chuyển tiền.",
   "ledger_form_noCategories": "Chưa có danh mục đang hoạt động cho loại này.",
   "ledger_form_noWallets": "Chưa có tài khoản đang hoạt động.",

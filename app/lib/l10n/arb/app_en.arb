@@ -89,6 +89,18 @@
   "ledger_createSuccess": "Transaction created.",
   "ledger_createTitle": "New transaction",
   "ledger_currentMonth": "This month",
+  "ledger_deleteConfirmMessage": "Are you sure you want to delete \"{title}\"? Account balances will be updated automatically.",
+  "@ledger_deleteConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_deleteError": "Unable to delete transaction. Please try again.",
+  "ledger_deleteTitle": "Delete transaction?",
+  "ledger_editSubmit": "Save changes",
+  "ledger_editTitle": "Edit transaction",
   "ledger_empty_subtitle": "Record an expense, income, or transfer to see it appear here.",
   "ledger_empty_title": "No transactions in this month",
   "ledger_error_archivedCategory": "The selected category is archived and cannot be used for new transactions.",
@@ -119,6 +131,7 @@
   },
   "ledger_form_incurredDateLabel": "Incurred date",
   "ledger_form_ledgerLabel": "Ledger",
+  "ledger_form_ledgerLockedHint": "Transactions cannot be moved to another ledger.",
   "ledger_form_needTwoWallets": "At least two active accounts are required for a transfer.",
   "ledger_form_noCategories": "No active categories available for this type.",
   "ledger_form_noWallets": "No active accounts available.",

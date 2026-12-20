@@ -1096,6 +1096,108 @@ class MockTransactionRepository extends _i1.Mock
           as _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
 
   @override
+  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction> update({
+    required String? id,
+    required _i11.TransactionType? type,
+    required DateTime? transactedAt,
+    required String? walletId,
+    required int? amountMinor,
+    required String? currencyCode,
+    required int? baseAmountMinor,
+    DateTime? incurredAt,
+    double? exchangeRate = 1.0,
+    String? categoryId,
+    String? destinationWalletId,
+    int? destinationAmountMinor,
+    String? destinationCurrencyCode,
+    String? description,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#update, [], {
+              #id: id,
+              #type: type,
+              #transactedAt: transactedAt,
+              #walletId: walletId,
+              #amountMinor: amountMinor,
+              #currencyCode: currencyCode,
+              #baseAmountMinor: baseAmountMinor,
+              #incurredAt: incurredAt,
+              #exchangeRate: exchangeRate,
+              #categoryId: categoryId,
+              #destinationWalletId: destinationWalletId,
+              #destinationAmountMinor: destinationAmountMinor,
+              #destinationCurrencyCode: destinationCurrencyCode,
+              #description: description,
+              #note: note,
+            }),
+            returnValue: _i9
+                .dummyValue<
+                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #type: type,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #amountMinor: amountMinor,
+                    #currencyCode: currencyCode,
+                    #baseAmountMinor: baseAmountMinor,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #categoryId: categoryId,
+                    #destinationWalletId: destinationWalletId,
+                    #destinationAmountMinor: destinationAmountMinor,
+                    #destinationCurrencyCode: destinationCurrencyCode,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i9
+                .dummyValue<
+                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #type: type,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #amountMinor: amountMinor,
+                    #currencyCode: currencyCode,
+                    #baseAmountMinor: baseAmountMinor,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #categoryId: categoryId,
+                    #destinationWalletId: destinationWalletId,
+                    #destinationAmountMinor: destinationAmountMinor,
+                    #destinationCurrencyCode: destinationCurrencyCode,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
+
+  @override
+  _i8.TaskEither<_i7.TransactionFailure, _i8.Unit> delete(String? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#delete, [id]),
+            returnValue: _i9
+                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, _i8.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+            returnValueForMissingStub: _i9
+                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, _i8.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+          )
+          as _i8.TaskEither<_i7.TransactionFailure, _i8.Unit>);
+
+  @override
   _i7.TransactionFailure provideDefaultFailure(Object? error) =>
       (super.noSuchMethod(
             Invocation.method(#provideDefaultFailure, [error]),

@@ -36,4 +36,26 @@ abstract class LedgerEvent with _$LedgerEvent {
     String? description,
     String? note,
   }) = _LedgerTransactionCreated;
+
+  /// Persists changes to an existing transaction identified by [id] and refreshes the active ledger state.
+  const factory LedgerEvent.transactionUpdated({
+    required String id,
+    required TransactionType type,
+    required DateTime transactedAt,
+    required DateTime incurredAt,
+    required String walletId,
+    required int amountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseAmountMinor,
+    String? categoryId,
+    String? destinationWalletId,
+    int? destinationAmountMinor,
+    String? destinationCurrencyCode,
+    String? description,
+    String? note,
+  }) = _LedgerTransactionUpdated;
+
+  /// Permanently deletes the transaction identified by [id] and refreshes the active ledger state.
+  const factory LedgerEvent.transactionDeleted(String id) = _LedgerTransactionDeleted;
 }

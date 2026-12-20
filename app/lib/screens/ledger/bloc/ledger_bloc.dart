@@ -10,7 +10,7 @@ part 'ledger_event.dart';
 part 'ledger_state.dart';
 part 'ledger_bloc.freezed.dart';
 
-/// Manages ledger selection, monthly transaction listing, and transaction creation.
+/// Manages ledger selection, monthly transaction listing, and transaction creation, editing, and deletion.
 class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   /// Repository for reading and bootstrapping user ledgers.
   final LedgerRepository _ledgerRepository;
@@ -21,7 +21,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   /// Repository for reading user-owned wallets.
   final WalletRepository _walletRepository;
 
-  /// Repository for reading and creating transactions in the active ledger.
+  /// Repository for reading, creating, updating, and deleting transactions in the active ledger.
   final TransactionRepository _transactionRepository;
 
   /// Creates the ledger BLoC defaulting to the current calendar month.
@@ -33,6 +33,8 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerSelected>(_onLedgerSelected);
     on<_LedgerMonthChanged>(_onMonthChanged);
     on<_LedgerTransactionCreated>(_onTransactionCreated);
+    on<_LedgerTransactionUpdated>(_onTransactionUpdated);
+    on<_LedgerTransactionDeleted>(_onTransactionDeleted);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty) and the active month's data.
@@ -143,6 +145,90 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     }
 
     final created = createResult.fold((_) => null, (value) => value)!;
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: created.ledgerId,
+      fallbackTransactions: state.selectedMonth.contains(created.transactedAt)
+          ? [created, ...state.transactions]
+          : state.transactions,
+    );
+  }
+
+  /// Persists changes to an existing transaction and reloads affected wallets and current-month transactions.
+  Future<void> _onTransactionUpdated(_LedgerTransactionUpdated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.updateTransaction, error: null));
+
+    final updateResult = await _transactionRepository
+        .update(
+          id: event.id,
+          type: event.type,
+          transactedAt: event.transactedAt,
+          incurredAt: event.incurredAt,
+          walletId: event.walletId,
+          amountMinor: event.amountMinor,
+          currencyCode: event.currencyCode,
+          exchangeRate: event.exchangeRate,
+          baseAmountMinor: event.baseAmountMinor,
+          categoryId: event.categoryId,
+          destinationWalletId: event.destinationWalletId,
+          destinationAmountMinor: event.destinationAmountMinor,
+          destinationCurrencyCode: event.destinationCurrencyCode,
+          description: event.description,
+          note: event.note,
+        )
+        .run();
+
+    final updateFailure = updateResult.fold((failure) => failure, (_) => null);
+    if (updateFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: updateFailure.toAppError()));
+      return;
+    }
+
+    final updated = updateResult.fold((_) => null, (value) => value)!;
+    final inCurrentMonth = state.selectedMonth.contains(updated.transactedAt);
+    final fallbackTransactions = inCurrentMonth
+        ? [
+            for (final tx in state.transactions)
+              if (tx.id == updated.id) updated else tx,
+          ]
+        : state.transactions.where((tx) => tx.id != updated.id).toList(growable: false);
+
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: updated.ledgerId,
+      fallbackTransactions: fallbackTransactions,
+    );
+  }
+
+  /// Permanently deletes a transaction and reloads affected wallets and current-month transactions.
+  Future<void> _onTransactionDeleted(_LedgerTransactionDeleted event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.deleteTransaction, error: null));
+
+    final deleteResult = await _transactionRepository.delete(event.id).run();
+    final deleteFailure = deleteResult.fold((failure) => failure, (_) => null);
+    if (deleteFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: deleteFailure.toAppError()));
+      return;
+    }
+
+    final fallbackTransactions = state.transactions.where((tx) => tx.id != event.id).toList(growable: false);
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: state.selectedLedgerId,
+      fallbackTransactions: fallbackTransactions,
+    );
+  }
+
+  /// Reloads wallets and (when relevant to the active view) current-month transactions after a mutation.
+  Future<void> _reloadAfterTransactionMutation({
+    required Emitter<LedgerState> emit,
+    required String? affectedLedgerId,
+    required List<Transaction> fallbackTransactions,
+  }) async {
     if (state.showAllLedgers) {
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
@@ -151,26 +237,19 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
 
-      final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
-      final updatedTransactions = transactionsResult.fold(
-        (_) =>
-            state.selectedMonth.contains(created.transactedAt) ? [created, ...state.transactions] : state.transactions,
-        (value) => value,
-      );
-
       emit(
         state.copyWith(
           status: AppStatus.success,
           error: null,
-          wallets: updatedWallets,
-          transactions: updatedTransactions,
+          wallets: walletsResult.fold((_) => state.wallets, (value) => value),
+          transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
         ),
       );
       return;
     }
 
     final activeLedgerId = state.selectedLedgerId;
-    if (activeLedgerId != null && created.ledgerId == activeLedgerId) {
+    if (activeLedgerId != null && (affectedLedgerId == null || affectedLedgerId == activeLedgerId)) {
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
           .getByLedgerId(
@@ -182,27 +261,25 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
 
-      final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
-      final updatedTransactions = transactionsResult.fold(
-        (_) =>
-            state.selectedMonth.contains(created.transactedAt) ? [created, ...state.transactions] : state.transactions,
-        (value) => value,
-      );
-
       emit(
         state.copyWith(
           status: AppStatus.success,
           error: null,
-          wallets: updatedWallets,
-          transactions: updatedTransactions,
+          wallets: walletsResult.fold((_) => state.wallets, (value) => value),
+          transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
         ),
       );
       return;
     }
 
     final walletsResult = await _walletRepository.getAll().run();
-    final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
-    emit(state.copyWith(status: AppStatus.success, error: null, wallets: updatedWallets));
+    emit(
+      state.copyWith(
+        status: AppStatus.success,
+        error: null,
+        wallets: walletsResult.fold((_) => state.wallets, (value) => value),
+      ),
+    );
   }
 
   /// Loads ledgers (with personal-ledger bootstrap fallback) and then loads details for the active ledger.

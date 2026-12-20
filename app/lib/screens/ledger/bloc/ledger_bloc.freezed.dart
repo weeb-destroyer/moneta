@@ -55,7 +55,7 @@ extension LedgerEventPatterns on LedgerEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LedgerStarted value)?  started,TResult Function( _LedgerRetryRequested value)?  retryRequested,TResult Function( _LedgerRefreshed value)?  refreshed,TResult Function( _LedgerSelected value)?  ledgerSelected,TResult Function( _LedgerMonthChanged value)?  monthChanged,TResult Function( _LedgerTransactionCreated value)?  transactionCreated,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LedgerStarted value)?  started,TResult Function( _LedgerRetryRequested value)?  retryRequested,TResult Function( _LedgerRefreshed value)?  refreshed,TResult Function( _LedgerSelected value)?  ledgerSelected,TResult Function( _LedgerMonthChanged value)?  monthChanged,TResult Function( _LedgerTransactionCreated value)?  transactionCreated,TResult Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult Function( _LedgerTransactionDeleted value)?  transactionDeleted,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
@@ -64,7 +64,9 @@ return retryRequested(_that);case _LedgerRefreshed() when refreshed != null:
 return refreshed(_that);case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that);case _:
+return transactionCreated(_that);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionDeleted(_that);case _:
   return orElse();
 
 }
@@ -82,7 +84,7 @@ return transactionCreated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LedgerStarted value)  started,required TResult Function( _LedgerRetryRequested value)  retryRequested,required TResult Function( _LedgerRefreshed value)  refreshed,required TResult Function( _LedgerSelected value)  ledgerSelected,required TResult Function( _LedgerMonthChanged value)  monthChanged,required TResult Function( _LedgerTransactionCreated value)  transactionCreated,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LedgerStarted value)  started,required TResult Function( _LedgerRetryRequested value)  retryRequested,required TResult Function( _LedgerRefreshed value)  refreshed,required TResult Function( _LedgerSelected value)  ledgerSelected,required TResult Function( _LedgerMonthChanged value)  monthChanged,required TResult Function( _LedgerTransactionCreated value)  transactionCreated,required TResult Function( _LedgerTransactionUpdated value)  transactionUpdated,required TResult Function( _LedgerTransactionDeleted value)  transactionDeleted,}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted():
@@ -91,7 +93,9 @@ return retryRequested(_that);case _LedgerRefreshed():
 return refreshed(_that);case _LedgerSelected():
 return ledgerSelected(_that);case _LedgerMonthChanged():
 return monthChanged(_that);case _LedgerTransactionCreated():
-return transactionCreated(_that);case _:
+return transactionCreated(_that);case _LedgerTransactionUpdated():
+return transactionUpdated(_that);case _LedgerTransactionDeleted():
+return transactionDeleted(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -108,7 +112,7 @@ return transactionCreated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LedgerStarted value)?  started,TResult? Function( _LedgerRetryRequested value)?  retryRequested,TResult? Function( _LedgerRefreshed value)?  refreshed,TResult? Function( _LedgerSelected value)?  ledgerSelected,TResult? Function( _LedgerMonthChanged value)?  monthChanged,TResult? Function( _LedgerTransactionCreated value)?  transactionCreated,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LedgerStarted value)?  started,TResult? Function( _LedgerRetryRequested value)?  retryRequested,TResult? Function( _LedgerRefreshed value)?  refreshed,TResult? Function( _LedgerSelected value)?  ledgerSelected,TResult? Function( _LedgerMonthChanged value)?  monthChanged,TResult? Function( _LedgerTransactionCreated value)?  transactionCreated,TResult? Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult? Function( _LedgerTransactionDeleted value)?  transactionDeleted,}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
@@ -117,7 +121,9 @@ return retryRequested(_that);case _LedgerRefreshed() when refreshed != null:
 return refreshed(_that);case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that);case _:
+return transactionCreated(_that);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionDeleted(_that);case _:
   return null;
 
 }
@@ -134,7 +140,7 @@ return transactionCreated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionUpdated,TResult Function( String id)?  transactionDeleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -142,7 +148,9 @@ return retryRequested();case _LedgerRefreshed() when refreshed != null:
 return refreshed();case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that.month);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionDeleted(_that.id);case _:
   return orElse();
 
 }
@@ -160,7 +168,7 @@ return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.inc
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionCreated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionCreated,required TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionUpdated,required TResult Function( String id)  transactionDeleted,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted():
 return started(_that.initialMonth);case _LedgerRetryRequested():
@@ -168,7 +176,9 @@ return retryRequested();case _LedgerRefreshed():
 return refreshed();case _LedgerSelected():
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged():
 return monthChanged(_that.month);case _LedgerTransactionCreated():
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated():
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted():
+return transactionDeleted(_that.id);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -185,7 +195,7 @@ return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.inc
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,TResult? Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionUpdated,TResult? Function( String id)?  transactionDeleted,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -193,7 +203,9 @@ return retryRequested();case _LedgerRefreshed() when refreshed != null:
 return refreshed();case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that.month);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionDeleted(_that.id);case _:
   return null;
 
 }
@@ -551,6 +563,166 @@ as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.dest
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerTransactionUpdated implements LedgerEvent {
+  const _LedgerTransactionUpdated({required this.id, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note});
+  
+
+ final  String id;
+ final  TransactionType type;
+ final  DateTime transactedAt;
+ final  DateTime incurredAt;
+ final  String walletId;
+ final  int amountMinor;
+ final  String currencyCode;
+ final  double exchangeRate;
+ final  int baseAmountMinor;
+ final  String? categoryId;
+ final  String? destinationWalletId;
+ final  int? destinationAmountMinor;
+ final  String? destinationCurrencyCode;
+ final  String? description;
+ final  String? note;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerTransactionUpdatedCopyWith<_LedgerTransactionUpdated> get copyWith => __$LedgerTransactionUpdatedCopyWithImpl<_LedgerTransactionUpdated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+
+@override
+String toString() {
+  return 'LedgerEvent.transactionUpdated(id: $id, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerTransactionUpdatedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerTransactionUpdatedCopyWith(_LedgerTransactionUpdated value, $Res Function(_LedgerTransactionUpdated) _then) = __$LedgerTransactionUpdatedCopyWithImpl;
+@useResult
+$Res call({
+ String id, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerTransactionUpdatedCopyWithImpl<$Res>
+    implements _$LedgerTransactionUpdatedCopyWith<$Res> {
+  __$LedgerTransactionUpdatedCopyWithImpl(this._self, this._then);
+
+  final _LedgerTransactionUpdated _self;
+  final $Res Function(_LedgerTransactionUpdated) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_LedgerTransactionUpdated(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerTransactionDeleted implements LedgerEvent {
+  const _LedgerTransactionDeleted(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerTransactionDeletedCopyWith<_LedgerTransactionDeleted> get copyWith => __$LedgerTransactionDeletedCopyWithImpl<_LedgerTransactionDeleted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionDeleted&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'LedgerEvent.transactionDeleted(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerTransactionDeletedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerTransactionDeletedCopyWith(_LedgerTransactionDeleted value, $Res Function(_LedgerTransactionDeleted) _then) = __$LedgerTransactionDeletedCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerTransactionDeletedCopyWithImpl<$Res>
+    implements _$LedgerTransactionDeletedCopyWith<$Res> {
+  __$LedgerTransactionDeletedCopyWithImpl(this._self, this._then);
+
+  final _LedgerTransactionDeleted _self;
+  final $Res Function(_LedgerTransactionDeleted) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_LedgerTransactionDeleted(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

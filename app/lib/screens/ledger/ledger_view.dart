@@ -12,6 +12,7 @@ import '../../models/models.dart';
 import '../../widgets/widgets.dart';
 import 'bloc/ledger_bloc.dart';
 import 'models/models.dart';
+import 'widgets/transaction_delete_dialog.dart';
 import 'widgets/transaction_form_dialog.dart';
 
 /// Hairline thickness for borders and row dividers inside the ledger view.
@@ -39,7 +40,7 @@ const _subtitleSeparator = ' · ';
 Future<void> openCreateTransactionDialog(BuildContext context) async {
   final bloc = context.read<LedgerBloc>();
   final result = await showTransactionFormDialog(context);
-  if (result == null) return;
+  if (result == null || bloc.isClosed) return;
 
   bloc.add(
     LedgerEvent.transactionCreated(
@@ -60,6 +61,46 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
       note: result.note,
     ),
   );
+}
+
+/// Opens the edit-transaction modal dialog for [transaction] and dispatches [LedgerEvent.transactionUpdated].
+Future<void> openEditTransactionDialog(BuildContext context, Transaction transaction) async {
+  final bloc = context.read<LedgerBloc>();
+  final result = await showTransactionFormDialog(context, initialTransaction: transaction);
+  if (result == null || bloc.isClosed) return;
+
+  bloc.add(
+    LedgerEvent.transactionUpdated(
+      id: transaction.id,
+      type: result.type,
+      transactedAt: result.transactedAt,
+      incurredAt: result.incurredAt,
+      walletId: result.walletId,
+      amountMinor: result.amountMinor,
+      currencyCode: result.currencyCode,
+      exchangeRate: result.exchangeRate,
+      baseAmountMinor: result.baseAmountMinor,
+      categoryId: result.categoryId,
+      destinationWalletId: result.destinationWalletId,
+      destinationAmountMinor: result.destinationAmountMinor,
+      destinationCurrencyCode: result.destinationCurrencyCode,
+      description: result.description,
+      note: result.note,
+    ),
+  );
+}
+
+/// Opens the delete-transaction confirmation dialog and dispatches [LedgerEvent.transactionDeleted] when confirmed.
+Future<void> openDeleteTransactionDialog(
+  BuildContext context, {
+  required Transaction transaction,
+  required String title,
+}) async {
+  final bloc = context.read<LedgerBloc>();
+  final confirmed = await showDeleteTransactionDialog(context, title: title);
+  if (!confirmed || bloc.isClosed) return;
+
+  bloc.add(LedgerEvent.transactionDeleted(transaction.id));
 }
 
 /// Ledger screen displaying transactions for the selected ledger and calendar month (defaulting to the current month).
@@ -566,6 +607,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                         categoryById: data.categoryById,
                         walletById: data.walletById,
                         dateFormat: dateFormat,
+                        isBusy: data.isLoading,
                       ),
                       if (index < data.transactions.length - 1)
                         Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
@@ -581,7 +623,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
   }
 }
 
-/// Single transaction row showing direction badge, category or transfer route, wallet, date, note, and amount.
+/// Single transaction row showing direction badge, category or transfer route, wallet, date, note, amount, and actions.
 class _TransactionListRow extends StatelessWidget {
   /// Creates a transaction row.
   const _TransactionListRow({
@@ -589,6 +631,7 @@ class _TransactionListRow extends StatelessWidget {
     required this.categoryById,
     required this.walletById,
     required this.dateFormat,
+    required this.isBusy,
     this.ledgerName,
   });
 
@@ -606,6 +649,9 @@ class _TransactionListRow extends StatelessWidget {
 
   /// Localized short date formatter.
   final DateFormat dateFormat;
+
+  /// Whether an asynchronous ledger operation is currently in progress.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -662,57 +708,105 @@ class _TransactionListRow extends StatelessWidget {
     final formattedAmount = '$amountPrefix${formatMinorCurrency(transaction.amountMinor, transaction.currencyCode)}';
     final note = transaction.note?.trim();
 
+    final leadingBadge = SizedBox.square(
+      dimension: AppSize.smallThumbnailSize,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: badgeBg, borderRadius: AppCorner.badge),
+        child: Icon(icon, size: AppSize.navIconSize, color: badgeFg),
+      ),
+    );
+
+    final transactionInfo = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          maxLines: _singleLine,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.bodyMedium?.semiBold.copyWith(color: colors.onSurface),
+        ),
+        AppGaps.textPair,
+        Text(
+          subtitle,
+          maxLines: _singleLine,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+        ),
+        if (note != null && note.isNotEmpty) ...[
+          AppGaps.textPair,
+          Text(
+            note,
+            maxLines: _notePreviewMaxLines,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ],
+    );
+
+    final amountText = Text(
+      formattedAmount,
+      maxLines: _singleLine,
+      style: context.textTheme.titleSmall?.semiBold.copyWith(color: amountColor, fontFamily: AppFontFamily.mono),
+    );
+
+    final actionButtons = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: Key(AppKeys.ledger.editTransactionButton(transaction.id)),
+          tooltip: l10n.settings_action_edit,
+          onPressed: isBusy ? null : () => openEditTransactionDialog(context, transaction),
+          icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+        ),
+        IconButton(
+          key: Key(AppKeys.ledger.deleteTransactionButton(transaction.id)),
+          tooltip: l10n.settings_action_delete,
+          onPressed: isBusy ? null : () => openDeleteTransactionDialog(context, transaction: transaction, title: title),
+          icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+        ),
+      ],
+    );
+
     return Padding(
       key: Key(AppKeys.ledger.transactionRow(transaction.id)),
       padding: AppInsets.listRow,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox.square(
-            dimension: AppSize.smallThumbnailSize,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: badgeBg, borderRadius: AppCorner.badge),
-              child: Icon(icon, size: AppSize.navIconSize, color: badgeFg),
-            ),
-          ),
-          AppGaps.inlineControl,
-          Expanded(
-            child: Column(
+      child: AppAdaptiveLayout.builder(
+        builder: (context, windowSize) {
+          if (windowSize.isCompact) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  maxLines: _singleLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodyMedium?.semiBold.copyWith(color: colors.onSurface),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    leadingBadge,
+                    AppGaps.inlineControl,
+                    Expanded(child: transactionInfo),
+                    actionButtons,
+                  ],
                 ),
-                AppGaps.textPair,
-                Text(
-                  subtitle,
-                  maxLines: _singleLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                ),
-                if (note != null && note.isNotEmpty) ...[
-                  AppGaps.textPair,
-                  Text(
-                    note,
-                    maxLines: _notePreviewMaxLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                ],
+                AppGaps.items,
+                amountText,
               ],
-            ),
-          ),
-          AppGaps.inlineControl,
-          Text(
-            formattedAmount,
-            maxLines: _singleLine,
-            style: context.textTheme.titleSmall?.semiBold.copyWith(color: amountColor, fontFamily: AppFontFamily.mono),
-          ),
-        ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              leadingBadge,
+              AppGaps.inlineControl,
+              Expanded(child: transactionInfo),
+              AppGaps.inlineControl,
+              amountText,
+              AppGaps.inlineItems,
+              actionButtons,
+            ],
+          );
+        },
       ),
     );
   }

@@ -16,6 +16,12 @@ enum LedgerOperation {
 
   /// Creating a new transaction.
   createTransaction,
+
+  /// Updating an existing transaction.
+  updateTransaction,
+
+  /// Deleting an existing transaction.
+  deleteTransaction,
 }
 
 /// Presentation state for the transaction ledger screen and transaction creation flow.

@@ -96,7 +96,8 @@ class HomeScreen extends StatelessWidget {
       return context.l10n.ledger_error_invalidAmount;
     }
     return switch (state.activeOperation) {
-      LedgerOperation.createTransaction => context.l10n.ledger_saveError,
+      LedgerOperation.createTransaction || LedgerOperation.updateTransaction => context.l10n.ledger_saveError,
+      LedgerOperation.deleteTransaction => context.l10n.ledger_deleteError,
       null ||
       LedgerOperation.load ||
       LedgerOperation.refresh ||

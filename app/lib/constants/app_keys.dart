@@ -192,6 +192,18 @@ class _LedgerKeys {
   /// Identifies the rendered row for transaction [id].
   String transactionRow(String id) => 'ledgerTransactionRow_$id';
 
+  /// Identifies the edit icon button for transaction [id].
+  String editTransactionButton(String id) => 'ledgerEditTransactionButton_$id';
+
+  /// Identifies the delete icon button for transaction [id].
+  String deleteTransactionButton(String id) => 'ledgerDeleteTransactionButton_$id';
+
+  /// Identifies the cancel button in the delete-transaction confirmation dialog.
+  String get deleteCancelButton => 'ledgerDeleteTransactionCancelButton';
+
+  /// Identifies the confirm button in the delete-transaction confirmation dialog.
+  String get deleteConfirmButton => 'ledgerDeleteTransactionConfirmButton';
+
   /// Identifies the ledger dropdown in the transaction form dialog.
   String get formLedgerField => 'ledgerTransactionFormLedgerField';
 

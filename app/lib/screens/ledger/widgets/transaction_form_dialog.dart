@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../constants/constants.dart';
 import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
+import '../../../models/models.dart';
 import '../../../widgets/widgets.dart';
 import '../bloc/ledger_bloc.dart';
 import '../models/models.dart';
@@ -33,8 +34,11 @@ const _minTransferWallets = 2;
 /// Separator placed between a parent category name and its subcategory name.
 const _subcategorySeparator = ' · ';
 
-/// Opens a modal dialog for creating a new transaction and returns a validated [TransactionFormResult], or `null`.
-Future<TransactionFormResult?> showTransactionFormDialog(BuildContext context) {
+/// Opens a modal dialog for creating or editing a transaction and returns a validated [TransactionFormResult], or `null`.
+///
+/// When [initialTransaction] is provided, the dialog opens in edit mode with existing values prefilled
+/// and the ledger selector locked.
+Future<TransactionFormResult?> showTransactionFormDialog(BuildContext context, {Transaction? initialTransaction}) {
   final bloc = context.read<LedgerBloc>();
   if (bloc.state.ledgers.isEmpty && !bloc.state.isLoading) {
     bloc.add(const LedgerEvent.started());
@@ -42,14 +46,20 @@ Future<TransactionFormResult?> showTransactionFormDialog(BuildContext context) {
 
   return showDialog<TransactionFormResult>(
     context: context,
-    builder: (_) => BlocProvider<LedgerBloc>.value(value: bloc, child: const _TransactionFormDialog()),
+    builder: (_) => BlocProvider<LedgerBloc>.value(
+      value: bloc,
+      child: _TransactionFormDialog(initialTransaction: initialTransaction),
+    ),
   );
 }
 
-/// Stateful modal form for recording an expense, income, or transfer transaction.
+/// Stateful modal form for recording or editing an expense, income, or transfer transaction.
 class _TransactionFormDialog extends StatefulWidget {
   /// Creates the transaction form dialog.
-  const _TransactionFormDialog();
+  const _TransactionFormDialog({this.initialTransaction});
+
+  /// Existing transaction to edit, or `null` when creating a new transaction.
+  final Transaction? initialTransaction;
 
   @override
   State<_TransactionFormDialog> createState() => _TransactionFormDialogState();
@@ -111,17 +121,51 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   /// Inline validation error for the description field.
   String? _descriptionError;
 
+  /// Whether the dialog is editing an existing transaction.
+  bool get _isEditing => widget.initialTransaction != null;
+
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _transactedAt = now;
-    _incurredAt = now;
-    _amountController = TextEditingController();
-    _destinationAmountController = TextEditingController();
-    _exchangeRateController = TextEditingController(text: _defaultExchangeRateText);
-    _descriptionController = TextEditingController();
-    _noteController = TextEditingController();
+    final existing = widget.initialTransaction;
+    if (existing != null) {
+      _selectedLedgerId = existing.ledgerId;
+      _selectedType = existing.type;
+      _selectedWalletId = existing.walletId;
+      _selectedDestinationWalletId = existing.destinationWalletId;
+      _selectedCategoryId = existing.categoryId;
+      _transactedAt = existing.transactedAt.toLocal();
+      _incurredAt = existing.incurredAt.toLocal();
+      _incurredCustomized = _incurredAt != _transactedAt;
+      _amountController = TextEditingController(
+        text: formatMinorAmountForInput(existing.amountMinor, existing.currencyCode),
+      );
+      final destAmount = existing.destinationAmountMinor;
+      final destCurrency = existing.destinationCurrencyCode;
+      _destinationAmountController = TextEditingController(
+        text: destAmount != null && destCurrency != null ? formatMinorAmountForInput(destAmount, destCurrency) : '',
+      );
+      _exchangeRateController = TextEditingController(text: _formatExchangeRateInput(existing.exchangeRate));
+      _descriptionController = TextEditingController(text: existing.description ?? '');
+      _noteController = TextEditingController(text: existing.note ?? '');
+    } else {
+      final now = DateTime.now();
+      _transactedAt = now;
+      _incurredAt = now;
+      _amountController = TextEditingController();
+      _destinationAmountController = TextEditingController();
+      _exchangeRateController = TextEditingController(text: _defaultExchangeRateText);
+      _descriptionController = TextEditingController();
+      _noteController = TextEditingController();
+    }
+  }
+
+  /// Formats a numeric [rate] for prefilling the exchange rate text field without unnecessary trailing `.0`.
+  String _formatExchangeRateInput(double rate) {
+    if (rate == rate.roundToDouble()) {
+      return rate.toInt().toString();
+    }
+    return rate.toString();
   }
 
   @override
@@ -354,7 +398,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
             (_selectedType == TransactionType.transfer ? destinationWallet != null : effectiveCategoryId != null);
 
         return AlertDialog(
-          title: Text(l10n.ledger_createTitle),
+          title: Text(_isEditing ? l10n.ledger_editTitle : l10n.ledger_createTitle),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppContentWidth.narrow),
             child: view.isBusy && view.ledgers.isEmpty
@@ -373,23 +417,26 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                             requestFocusOnTap: false,
                             enableFilter: false,
                             enableSearch: false,
-                            enabled: !view.isBusy,
+                            enabled: !view.isBusy && !_isEditing,
                             label: Text(l10n.ledger_form_ledgerLabel),
+                            helperText: _isEditing ? l10n.ledger_form_ledgerLockedHint : null,
                             inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
                             dropdownMenuEntries: [
                               for (final item in view.ledgers)
                                 DropdownMenuEntry<String>(value: item.id, label: item.name),
                             ],
-                            onSelected: (value) {
-                              if (value == null || value == ledger.id) return;
-                              setState(() {
-                                _selectedLedgerId = value;
-                                _selectedCategoryId = null;
-                              });
-                              if (!view.showAllLedgers) {
-                                context.read<LedgerBloc>().add(LedgerEvent.ledgerSelected(value));
-                              }
-                            },
+                            onSelected: _isEditing
+                                ? null
+                                : (value) {
+                                    if (value == null || value == ledger.id) return;
+                                    setState(() {
+                                      _selectedLedgerId = value;
+                                      _selectedCategoryId = null;
+                                    });
+                                    if (!view.showAllLedgers) {
+                                      context.read<LedgerBloc>().add(LedgerEvent.ledgerSelected(value));
+                                    }
+                                  },
                           ),
                           AppGaps.contentBlock,
                         ],
@@ -679,7 +726,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
             AppButton(
               key: Key(AppKeys.ledger.formSubmitButton),
               variant: AppButtonVariant.primary,
-              label: l10n.ledger_createSubmit,
+              label: _isEditing ? l10n.ledger_editSubmit : l10n.ledger_createSubmit,
               isLoading: view.isBusy,
               onPressed: canSubmit
                   ? () => _submit(

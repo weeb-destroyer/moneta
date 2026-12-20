@@ -179,6 +179,112 @@ void main() {
       expect(captured.note, isNull);
     });
 
+    test('update builds normalized expense request DTO and maps response', () async {
+      when(client.update(id: 'tx-1', request: anyNamed('request'))).thenAnswer((_) async => expenseDto);
+
+      final result = await repository
+          .update(
+            id: 'tx-1',
+            type: TransactionType.expense,
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            amountMinor: 150000,
+            currencyCode: ' vnd ',
+            baseAmountMinor: 150000,
+            categoryId: 'cat-1',
+            description: '  Ăn sáng đầu tuần  ',
+            note: '  Phở bò  ',
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      final captured =
+          verify(client.update(id: 'tx-1', request: captureAnyNamed('request'))).captured.single
+              as TransactionUpdateRequestDto;
+      expect(captured.type, 'expense');
+      expect(captured.transactedAt, transactedAt.toUtc().toIso8601String());
+      expect(captured.incurredAt, incurredAt.toUtc().toIso8601String());
+      expect(captured.currencyCode, 'VND');
+      expect(captured.categoryId, 'cat-1');
+      expect(captured.destinationWalletId, isNull);
+      expect(captured.description, 'Ăn sáng đầu tuần');
+      expect(captured.note, 'Phở bò');
+    });
+
+    test('update enforces transfer shape with null category and equal incurredAt', () async {
+      final transferDto = TransactionDto(
+        id: 'tx-1',
+        ledgerId: 'ledger-1',
+        type: 'transfer',
+        transactedAt: transactedAt,
+        incurredAt: transactedAt,
+        walletId: 'wallet-1',
+        amountMinor: 500000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 500000,
+        destinationWalletId: 'wallet-2',
+        destinationAmountMinor: 500000,
+        destinationCurrencyCode: 'VND',
+        createdBy: 'uid-123',
+        createdAt: transactedAt,
+        updatedAt: transactedAt,
+      );
+      when(client.update(id: 'tx-1', request: anyNamed('request'))).thenAnswer((_) async => transferDto);
+
+      final result = await repository
+          .update(
+            id: 'tx-1',
+            type: TransactionType.transfer,
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            amountMinor: 500000,
+            currencyCode: 'vnd',
+            baseAmountMinor: 500000,
+            categoryId: 'ignored-cat',
+            destinationWalletId: 'wallet-2',
+            destinationAmountMinor: 500000,
+            destinationCurrencyCode: 'vnd',
+            description: '   ',
+            note: '   ',
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      final captured =
+          verify(client.update(id: 'tx-1', request: captureAnyNamed('request'))).captured.single
+              as TransactionUpdateRequestDto;
+      expect(captured.type, 'transfer');
+      expect(captured.incurredAt, transactedAt.toUtc().toIso8601String());
+      expect(captured.categoryId, isNull);
+      expect(captured.destinationWalletId, 'wallet-2');
+      expect(captured.destinationAmountMinor, 500000);
+      expect(captured.destinationCurrencyCode, 'VND');
+      expect(captured.description, isNull);
+      expect(captured.note, isNull);
+    });
+
+    test('delete delegates transaction id and returns unit', () async {
+      when(client.delete('tx-1')).thenAnswer((_) async {});
+
+      final result = await repository.delete('tx-1').run();
+
+      expect(result.isRight(), isTrue);
+      verify(client.delete('tx-1')).called(1);
+    });
+
+    test('delete maps network exceptions to TransactionDefaultFailure', () async {
+      when(client.delete('tx-1')).thenThrow(const NetworkException('Offline'));
+
+      final result = await repository.delete('tx-1').run();
+
+      final failure = result.fold((f) => f, (_) => null);
+      expect(failure, isA<TransactionDefaultFailure>());
+      expect(failure?.type, FailureType.network);
+    });
+
     test('maps database and network exceptions to typed TransactionFailures', () async {
       final cases = <(Exception, Type, FailureType)>[
         (

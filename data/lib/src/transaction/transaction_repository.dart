@@ -110,6 +110,59 @@ class TransactionRepositoryImpl extends TransactionRepository {
   }
 
   @override
+  TaskEither<TransactionFailure, Transaction> update({
+    required String id,
+    required TransactionType type,
+    required DateTime transactedAt,
+    required String walletId,
+    required int amountMinor,
+    required String currencyCode,
+    required int baseAmountMinor,
+    DateTime? incurredAt,
+    double exchangeRate = 1.0,
+    String? categoryId,
+    String? destinationWalletId,
+    int? destinationAmountMinor,
+    String? destinationCurrencyCode,
+    String? description,
+    String? note,
+  }) {
+    return safeCall(() async {
+      final effectiveIncurredAt = type == TransactionType.transfer ? transactedAt : (incurredAt ?? transactedAt);
+      final trimmedDescription = description?.trim();
+      final trimmedNote = note?.trim();
+      final request = TransactionUpdateRequestDto(
+        type: encodeTransactionType(type),
+        transactedAt: transactedAt.toUtc().toIso8601String(),
+        incurredAt: effectiveIncurredAt.toUtc().toIso8601String(),
+        walletId: walletId,
+        amountMinor: amountMinor,
+        currencyCode: currencyCode.trim().toUpperCase(),
+        exchangeRate: exchangeRate,
+        baseAmountMinor: baseAmountMinor,
+        categoryId: type == TransactionType.transfer ? null : categoryId,
+        destinationWalletId: type == TransactionType.transfer ? destinationWalletId : null,
+        destinationAmountMinor: type == TransactionType.transfer ? destinationAmountMinor : null,
+        destinationCurrencyCode: type == TransactionType.transfer
+            ? destinationCurrencyCode?.trim().toUpperCase()
+            : null,
+        description: trimmedDescription == null || trimmedDescription.isEmpty ? null : trimmedDescription,
+        note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+      );
+      final dto = await _client.update(id: id, request: request);
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<TransactionFailure, Unit> delete(String id) {
+    return safeCall(() async {
+      await _client.delete(id);
+      return unit;
+    });
+  }
+
+  @override
   TransactionFailure provideDefaultFailure(Object error) {
     if (error is DatabaseException) {
       final message = error.message;

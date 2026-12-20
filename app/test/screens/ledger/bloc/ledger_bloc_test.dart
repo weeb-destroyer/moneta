@@ -341,4 +341,227 @@ void main() {
           .having((s) => s.transactions, 'transactions', [expenseTx]),
     ],
   );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionUpdated persists changes and refreshes wallets and active month transactions',
+    build: () {
+      final updatedTx = expenseTx.copyWith(amountMinor: 220000, baseAmountMinor: 220000, description: 'Cơm trưa mới');
+      when(
+        transactionRepo.update(
+          id: expenseTx.id,
+          type: TransactionType.expense,
+          transactedAt: expenseTx.transactedAt,
+          incurredAt: expenseTx.incurredAt,
+          walletId: walletCash.id,
+          amountMinor: 220000,
+          currencyCode: 'VND',
+          exchangeRate: 1.0,
+          baseAmountMinor: 220000,
+          categoryId: categoryFood.id,
+          destinationWalletId: null,
+          destinationAmountMinor: null,
+          destinationCurrencyCode: null,
+          description: 'Cơm trưa mới',
+          note: 'Cơm trưa',
+        ),
+      ).thenReturn(TaskEither.right(updatedTx));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+      ).thenReturn(TaskEither.right([updatedTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx],
+    ),
+    act: (bloc) => bloc.add(
+      LedgerEvent.transactionUpdated(
+        id: expenseTx.id,
+        type: TransactionType.expense,
+        transactedAt: expenseTx.transactedAt,
+        incurredAt: expenseTx.incurredAt,
+        walletId: walletCash.id,
+        amountMinor: 220000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 220000,
+        categoryId: categoryFood.id,
+        description: 'Cơm trưa mới',
+        note: 'Cơm trưa',
+      ),
+    ),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.updateTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.transactions.single.amountMinor, 'amountMinor', 220000)
+          .having((s) => s.transactions.single.description, 'description', 'Cơm trưa mới'),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionUpdated emits failure with mapped AppError and clears stale error on retry',
+    build: () {
+      var attempts = 0;
+      when(
+        transactionRepo.update(
+          id: expenseTx.id,
+          type: TransactionType.expense,
+          transactedAt: expenseTx.transactedAt,
+          incurredAt: expenseTx.incurredAt,
+          walletId: walletCash.id,
+          amountMinor: 150000,
+          currencyCode: 'VND',
+          exchangeRate: 1.0,
+          baseAmountMinor: 150000,
+          categoryId: categoryFood.id,
+          destinationWalletId: null,
+          destinationAmountMinor: null,
+          destinationCurrencyCode: null,
+          description: null,
+          note: null,
+        ),
+      ).thenAnswer((_) {
+        attempts++;
+        if (attempts == 1) {
+          return TaskEither.left(const TransactionArchivedCategoryFailure());
+        }
+        return TaskEither.right(expenseTx);
+      });
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx],
+    ),
+    act: (bloc) async {
+      final event = LedgerEvent.transactionUpdated(
+        id: expenseTx.id,
+        type: TransactionType.expense,
+        transactedAt: expenseTx.transactedAt,
+        incurredAt: expenseTx.incurredAt,
+        walletId: walletCash.id,
+        amountMinor: 150000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 150000,
+        categoryId: categoryFood.id,
+      );
+      bloc.add(event);
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(event);
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.updateTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.failure)
+          .having((s) => s.error?.code, 'errorCode', TransactionArchivedCategoryFailure.failureCode),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.error, 'error', isNull)
+          .having((s) => s.transactions, 'transactions', [expenseTx]),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionDeleted removes transaction and refreshes wallets and active month transactions',
+    build: () {
+      when(transactionRepo.delete(expenseTx.id)).thenReturn(TaskEither.right(unit));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+      ).thenReturn(TaskEither.right([incomeTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx, incomeTx],
+    ),
+    act: (bloc) => bloc.add(LedgerEvent.transactionDeleted(expenseTx.id)),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.deleteTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.success).having(
+        (s) => s.transactions,
+        'transactions',
+        [incomeTx],
+      ),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionDeleted emits failure with mapped AppError and clears stale error on retry',
+    build: () {
+      var attempts = 0;
+      when(transactionRepo.delete(expenseTx.id)).thenAnswer((_) {
+        attempts++;
+        if (attempts == 1) {
+          return TaskEither.left(const TransactionDefaultFailure(type: FailureType.network));
+        }
+        return TaskEither.right(unit);
+      });
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+      ).thenReturn(TaskEither.right(const <Transaction>[]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx],
+    ),
+    act: (bloc) async {
+      bloc.add(LedgerEvent.transactionDeleted(expenseTx.id));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(LedgerEvent.transactionDeleted(expenseTx.id));
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.deleteTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.failure)
+          .having((s) => s.error?.type, 'errorType', FailureType.network),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.error, 'error', isNull)
+          .having((s) => s.transactions, 'transactions', isEmpty),
+    ],
+  );
 }

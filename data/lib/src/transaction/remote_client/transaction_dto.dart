@@ -56,6 +56,59 @@ abstract class TransactionCreateRequestDto with _$TransactionCreateRequestDto {
       _$TransactionCreateRequestDtoFromJson(json);
 }
 
+/// Serialized request payload for updating an existing row in `public.transactions`.
+@freezed
+abstract class TransactionUpdateRequestDto with _$TransactionUpdateRequestDto {
+  /// Creates a transaction update request DTO.
+  const factory TransactionUpdateRequestDto({
+    /// Backend transaction type code (`expense`, `income`, or `transfer`).
+    required String type,
+
+    /// Cash-basis timestamp serialized as UTC ISO 8601.
+    @JsonKey(name: 'transacted_at') required String transactedAt,
+
+    /// Accrual-basis timestamp serialized as UTC ISO 8601.
+    @JsonKey(name: 'incurred_at') required String incurredAt,
+
+    /// Source wallet UUID.
+    @JsonKey(name: 'wallet_id') required String walletId,
+
+    /// Positive transaction amount in minor units of [currencyCode].
+    @JsonKey(name: 'amount_minor') required int amountMinor,
+
+    /// Three-letter ISO 4217 currency code of the source wallet.
+    @JsonKey(name: 'currency_code') required String currencyCode,
+
+    /// Snapshot exchange rate to the ledger base currency.
+    @JsonKey(name: 'exchange_rate') required double exchangeRate,
+
+    /// Positive transaction amount in minor units of the ledger base currency.
+    @JsonKey(name: 'base_amount_minor') required int baseAmountMinor,
+
+    /// Category UUID for `expense` and `income` entries (`null` for `transfer`).
+    @JsonKey(name: 'category_id') String? categoryId,
+
+    /// Destination wallet UUID for `transfer` entries (`null` for `expense` and `income`).
+    @JsonKey(name: 'destination_wallet_id') String? destinationWalletId,
+
+    /// Positive received amount in minor units for `transfer` entries.
+    @JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,
+
+    /// Three-letter ISO 4217 currency code of the destination wallet for `transfer` entries.
+    @JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode,
+
+    /// Optional trimmed human-readable description.
+    String? description,
+
+    /// Optional trimmed free-form note.
+    String? note,
+  }) = _TransactionUpdateRequestDto;
+
+  /// Decodes a [TransactionUpdateRequestDto] from a JSON map.
+  factory TransactionUpdateRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$TransactionUpdateRequestDtoFromJson(json);
+}
+
 /// Serialized transaction row returned by Supabase PostgREST.
 @freezed
 abstract class TransactionDto with _$TransactionDto {

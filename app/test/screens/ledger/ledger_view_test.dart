@@ -324,4 +324,111 @@ void main() {
     expect(find.text(l10n.common_error_network), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets('edits an existing transaction from its row action and refreshes the ledger list', (tester) async {
+    final updatedTx = currentMonthTx.copyWith(
+      amountMinor: 250000,
+      baseAmountMinor: 250000,
+      description: 'Ăn trưa đối tác',
+      note: 'Có hóa đơn VAT',
+    );
+
+    var fetchCount = 0;
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenAnswer((_) {
+      fetchCount++;
+      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : [updatedTx]);
+    });
+
+    when(
+      transactionRepo.update(
+        id: currentMonthTx.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 250000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 250000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: 'Ăn trưa đối tác',
+        note: 'Có hóa đơn VAT',
+      ),
+    ).thenReturn(TaskEither.right(updatedTx));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.editTransactionButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_editTitle), findsOneWidget);
+    expect(find.text(l10n.ledger_form_ledgerLockedHint), findsOneWidget);
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '250000');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formDescriptionField)), 'Ăn trưa đối tác');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formNoteField)), 'Có hóa đơn VAT');
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ăn trưa đối tác'), findsOneWidget);
+    expect(find.text('Có hóa đơn VAT'), findsOneWidget);
+  });
+
+  testWidgets('deletes an existing transaction after confirming in the delete dialog', (tester) async {
+    var fetchCount = 0;
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenAnswer((_) {
+      fetchCount++;
+      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : const <Transaction>[]);
+    });
+    when(transactionRepo.delete(currentMonthTx.id)).thenReturn(TaskEither.right(unit));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_deleteTitle), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteConfirmButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsNothing);
+    expect(find.text(l10n.ledger_empty_title), findsOneWidget);
+    verify(transactionRepo.delete(currentMonthTx.id)).called(1);
+  });
+
+  testWidgets('shows localized delete error via BlocErrorListener when deleting a transaction fails', (tester) async {
+    when(
+      transactionRepo.delete(currentMonthTx.id),
+    ).thenReturn(TaskEither.left(const TransactionDefaultFailure(type: FailureType.unknown)));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteConfirmButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_deleteError), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

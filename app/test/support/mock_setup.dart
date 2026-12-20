@@ -33,6 +33,7 @@ void setUpTestMocks() {
   _registerTask<WalletFailure, Unit>(const WalletDefaultFailure());
   _registerTask<WalletFailure, Wallet>(const WalletDefaultFailure());
   _registerTask<WalletFailure, List<Wallet>>(const WalletDefaultFailure());
+  _registerTask<TransactionFailure, Unit>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, Transaction>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, List<Transaction>>(const TransactionDefaultFailure());
   provideDummyBuilder<Stream<Either<SessionFailure, SessionStatus>>>((_, _) => const Stream.empty());
