@@ -63,6 +63,27 @@ abstract final class AppInsets {
 
   /// Vertical padding around dividers separating feature highlights or sections: 16px vertical.
   static const EdgeInsets sectionDivider = EdgeInsets.symmetric(vertical: _Space.s16);
+
+  /// Inner padding for the sidebar brand header: 20px horizontal, 16px vertical.
+  static const EdgeInsets sidebarHeader = EdgeInsets.symmetric(horizontal: _Space.s20, vertical: _Space.s16);
+
+  /// Inner padding for the sidebar navigation list: 12px horizontal, 16px vertical.
+  static const EdgeInsets sidebarNav = EdgeInsets.symmetric(horizontal: _Space.s12, vertical: _Space.s16);
+
+  /// Inner padding for an individual sidebar navigation item: 12px on every side.
+  static const EdgeInsets sidebarNavItem = EdgeInsets.all(_Space.s12);
+
+  /// Inner padding for the sidebar footer region: 16px on every side.
+  static const EdgeInsets sidebarFooter = EdgeInsets.all(_Space.s16);
+
+  /// Inner padding for segmented filter control containers: 4px on every side.
+  static const EdgeInsets segmentedControl = EdgeInsets.all(_Space.s4);
+
+  /// Inner padding for individual segmented filter tabs: 12px horizontal, 8px vertical.
+  static const EdgeInsets segmentedTab = EdgeInsets.symmetric(horizontal: _Space.s12, vertical: _Space.s8);
+
+  /// Vertical padding for rows inside structured settings or management lists: 16px vertical.
+  static const EdgeInsets listRow = EdgeInsets.symmetric(vertical: _Space.s16);
 }
 
 /// Shared semantic spacer widgets between related pieces of content.

@@ -71,6 +71,14 @@
   "home_signingOut": "Signing out...",
   "home_welcomeSubtitle": "Your Firebase session is active. Ledgers, budgets, and loans will appear here.",
   "home_welcomeTitle": "Welcome back",
+  "home_nav_overview": "Overview",
+  "home_nav_ledger": "Ledger",
+  "home_nav_budgets": "Budgets",
+  "home_nav_loans": "Loans",
+  "home_nav_settings": "Settings",
+  "home_openNavigation": "Open navigation",
+  "home_currencyDisplay": "VND ₫",
+  "home_emptySectionMessage": "This section is coming soon.",
   "language_english": "English",
   "language_system": "Follow device",
   "language_title": "Language",
@@ -115,6 +123,47 @@
     }
   },
   "settings_error": "Unable to save or load settings. Please try again.",
+  "settings_loadError": "Unable to load workspace settings. Please try again.",
+  "settings_ledgers_title": "Ledgers",
+  "settings_ledgers_subtitle": "Separate personal, work, business, or travel bookkeeping.",
+  "settings_ledgers_createAction": "New ledger",
+  "settings_ledgers_empty": "No ledgers yet.",
+  "settings_categories_title": "Categories & Subcategories",
+  "settings_categories_subtitle": "Create, rename, or organize expense, income, and subcategories.",
+  "settings_categories_createAction": "Add category",
+  "settings_categories_empty": "No categories yet.",
+  "settings_categories_filterAll": "All",
+  "settings_categories_filterExpense": "Expense",
+  "settings_categories_filterIncome": "Income",
+  "settings_categoryType_expense": "Expense",
+  "settings_categoryType_income": "Income",
+  "settings_wallets_title": "Accounts & Wallets",
+  "settings_wallets_subtitle": "Manage bank accounts, credit cards, and multi-currency wallets.",
+  "settings_wallets_createAction": "Add account",
+  "settings_wallets_empty": "No accounts or wallets yet.",
+  "settings_wallets_openingBalance": "Opening balance: {amount}",
+  "@settings_wallets_openingBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_walletType_cash": "Cash",
+  "settings_walletType_bank": "Bank",
+  "settings_walletType_eWallet": "E-Wallet",
+  "settings_walletType_creditCard": "Credit card",
+  "settings_walletType_savings": "Savings",
+  "settings_transactionCount": "{count, plural, =1{1 transaction} other{{count} transactions}}",
+  "@settings_transactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_action_edit": "Edit",
+  "settings_action_delete": "Delete",
   "settings_monthYear": "MM/yyyy",
   "settings_shortDate": "MM/dd/yyyy",
   "settings_shortTime": "HH:mm",

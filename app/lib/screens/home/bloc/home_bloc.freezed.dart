@@ -55,11 +55,12 @@ extension HomeEventPatterns on HomeEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _HomeStarted value)?  started,TResult Function( _HomeSignOutRequested value)?  signOutRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _HomeStarted value)?  started,TResult Function( _HomeSectionSelected value)?  sectionSelected,TResult Function( _HomeSignOutRequested value)?  signOutRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _HomeStarted() when started != null:
-return started(_that);case _HomeSignOutRequested() when signOutRequested != null:
+return started(_that);case _HomeSectionSelected() when sectionSelected != null:
+return sectionSelected(_that);case _HomeSignOutRequested() when signOutRequested != null:
 return signOutRequested(_that);case _:
   return orElse();
 
@@ -78,11 +79,12 @@ return signOutRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _HomeStarted value)  started,required TResult Function( _HomeSignOutRequested value)  signOutRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _HomeStarted value)  started,required TResult Function( _HomeSectionSelected value)  sectionSelected,required TResult Function( _HomeSignOutRequested value)  signOutRequested,}){
 final _that = this;
 switch (_that) {
 case _HomeStarted():
-return started(_that);case _HomeSignOutRequested():
+return started(_that);case _HomeSectionSelected():
+return sectionSelected(_that);case _HomeSignOutRequested():
 return signOutRequested(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -100,11 +102,12 @@ return signOutRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _HomeStarted value)?  started,TResult? Function( _HomeSignOutRequested value)?  signOutRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _HomeStarted value)?  started,TResult? Function( _HomeSectionSelected value)?  sectionSelected,TResult? Function( _HomeSignOutRequested value)?  signOutRequested,}){
 final _that = this;
 switch (_that) {
 case _HomeStarted() when started != null:
-return started(_that);case _HomeSignOutRequested() when signOutRequested != null:
+return started(_that);case _HomeSectionSelected() when sectionSelected != null:
+return sectionSelected(_that);case _HomeSignOutRequested() when signOutRequested != null:
 return signOutRequested(_that);case _:
   return null;
 
@@ -122,10 +125,11 @@ return signOutRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  signOutRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( HomeSection section)?  sectionSelected,TResult Function()?  signOutRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeStarted() when started != null:
-return started();case _HomeSignOutRequested() when signOutRequested != null:
+return started();case _HomeSectionSelected() when sectionSelected != null:
+return sectionSelected(_that.section);case _HomeSignOutRequested() when signOutRequested != null:
 return signOutRequested();case _:
   return orElse();
 
@@ -144,10 +148,11 @@ return signOutRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  signOutRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( HomeSection section)  sectionSelected,required TResult Function()  signOutRequested,}) {final _that = this;
 switch (_that) {
 case _HomeStarted():
-return started();case _HomeSignOutRequested():
+return started();case _HomeSectionSelected():
+return sectionSelected(_that.section);case _HomeSignOutRequested():
 return signOutRequested();case _:
   throw StateError('Unexpected subclass');
 
@@ -165,10 +170,11 @@ return signOutRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  signOutRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( HomeSection section)?  sectionSelected,TResult? Function()?  signOutRequested,}) {final _that = this;
 switch (_that) {
 case _HomeStarted() when started != null:
-return started();case _HomeSignOutRequested() when signOutRequested != null:
+return started();case _HomeSectionSelected() when sectionSelected != null:
+return sectionSelected(_that.section);case _HomeSignOutRequested() when signOutRequested != null:
 return signOutRequested();case _:
   return null;
 
@@ -212,6 +218,72 @@ String toString() {
 /// @nodoc
 
 
+class _HomeSectionSelected implements HomeEvent {
+  const _HomeSectionSelected(this.section);
+  
+
+ final  HomeSection section;
+
+/// Create a copy of HomeEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HomeSectionSelectedCopyWith<_HomeSectionSelected> get copyWith => __$HomeSectionSelectedCopyWithImpl<_HomeSectionSelected>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeSectionSelected&&(identical(other.section, section) || other.section == section));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,section);
+
+@override
+String toString() {
+  return 'HomeEvent.sectionSelected(section: $section)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HomeSectionSelectedCopyWith<$Res> implements $HomeEventCopyWith<$Res> {
+  factory _$HomeSectionSelectedCopyWith(_HomeSectionSelected value, $Res Function(_HomeSectionSelected) _then) = __$HomeSectionSelectedCopyWithImpl;
+@useResult
+$Res call({
+ HomeSection section
+});
+
+
+
+
+}
+/// @nodoc
+class __$HomeSectionSelectedCopyWithImpl<$Res>
+    implements _$HomeSectionSelectedCopyWith<$Res> {
+  __$HomeSectionSelectedCopyWithImpl(this._self, this._then);
+
+  final _HomeSectionSelected _self;
+  final $Res Function(_HomeSectionSelected) _then;
+
+/// Create a copy of HomeEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? section = null,}) {
+  return _then(_HomeSectionSelected(
+null == section ? _self.section : section // ignore: cast_nullable_to_non_nullable
+as HomeSection,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
 class _HomeSignOutRequested implements HomeEvent {
   const _HomeSignOutRequested();
   
@@ -247,7 +319,8 @@ mixin _$HomeState {
 /// Status of the most recent asynchronous home operation.
  AppStatus get status;/// Presentation error emitted by the most recent failed operation.
  AppError? get error;/// Authenticated session details for the current user, when available.
- Session? get session;/// Operation currently in flight.
+ Session? get session;/// Currently selected sidebar navigation section.
+ HomeSection get activeSection;/// Operation currently in flight.
  HomeOperation get operation;
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -259,16 +332,16 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session)&&(identical(other.operation, operation) || other.operation == operation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session)&&(identical(other.activeSection, activeSection) || other.activeSection == activeSection)&&(identical(other.operation, operation) || other.operation == operation));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,error,session,operation);
+int get hashCode => Object.hash(runtimeType,status,error,session,activeSection,operation);
 
 @override
 String toString() {
-  return 'HomeState(status: $status, error: $error, session: $session, operation: $operation)';
+  return 'HomeState(status: $status, error: $error, session: $session, activeSection: $activeSection, operation: $operation)';
 }
 
 
@@ -279,7 +352,7 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- AppStatus status, AppError? error, Session? session, HomeOperation operation
+ AppStatus status, AppError? error, Session? session, HomeSection activeSection, HomeOperation operation
 });
 
 
@@ -296,12 +369,13 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,Object? operation = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,Object? activeSection = null,Object? operation = null,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as AppError?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as Session?,operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
+as Session?,activeSection: null == activeSection ? _self.activeSection : activeSection // ignore: cast_nullable_to_non_nullable
+as HomeSection,operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
 as HomeOperation,
   ));
 }
@@ -399,10 +473,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  Session? session,  HomeOperation operation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  Session? session,  HomeSection activeSection,  HomeOperation operation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.status,_that.error,_that.session,_that.operation);case _:
+return $default(_that.status,_that.error,_that.session,_that.activeSection,_that.operation);case _:
   return orElse();
 
 }
@@ -420,10 +494,10 @@ return $default(_that.status,_that.error,_that.session,_that.operation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  Session? session,  HomeOperation operation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  Session? session,  HomeSection activeSection,  HomeOperation operation)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.status,_that.error,_that.session,_that.operation);case _:
+return $default(_that.status,_that.error,_that.session,_that.activeSection,_that.operation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -440,10 +514,10 @@ return $default(_that.status,_that.error,_that.session,_that.operation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppStatus status,  AppError? error,  Session? session,  HomeOperation operation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppStatus status,  AppError? error,  Session? session,  HomeSection activeSection,  HomeOperation operation)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.status,_that.error,_that.session,_that.operation);case _:
+return $default(_that.status,_that.error,_that.session,_that.activeSection,_that.operation);case _:
   return null;
 
 }
@@ -455,7 +529,7 @@ return $default(_that.status,_that.error,_that.session,_that.operation);case _:
 
 
 class _HomeState extends HomeState {
-  const _HomeState({this.status = AppStatus.initial, this.error, this.session, this.operation = HomeOperation.none}): super._();
+  const _HomeState({this.status = AppStatus.initial, this.error, this.session, this.activeSection = HomeSection.settings, this.operation = HomeOperation.none}): super._();
   
 
 /// Status of the most recent asynchronous home operation.
@@ -464,6 +538,8 @@ class _HomeState extends HomeState {
 @override final  AppError? error;
 /// Authenticated session details for the current user, when available.
 @override final  Session? session;
+/// Currently selected sidebar navigation section.
+@override@JsonKey() final  HomeSection activeSection;
 /// Operation currently in flight.
 @override@JsonKey() final  HomeOperation operation;
 
@@ -477,16 +553,16 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session)&&(identical(other.operation, operation) || other.operation == operation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session)&&(identical(other.activeSection, activeSection) || other.activeSection == activeSection)&&(identical(other.operation, operation) || other.operation == operation));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,error,session,operation);
+int get hashCode => Object.hash(runtimeType,status,error,session,activeSection,operation);
 
 @override
 String toString() {
-  return 'HomeState(status: $status, error: $error, session: $session, operation: $operation)';
+  return 'HomeState(status: $status, error: $error, session: $session, activeSection: $activeSection, operation: $operation)';
 }
 
 
@@ -497,7 +573,7 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppStatus status, AppError? error, Session? session, HomeOperation operation
+ AppStatus status, AppError? error, Session? session, HomeSection activeSection, HomeOperation operation
 });
 
 
@@ -514,12 +590,13 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,Object? operation = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,Object? activeSection = null,Object? operation = null,}) {
   return _then(_HomeState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as AppError?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as Session?,operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
+as Session?,activeSection: null == activeSection ? _self.activeSection : activeSection // ignore: cast_nullable_to_non_nullable
+as HomeSection,operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
 as HomeOperation,
   ));
 }

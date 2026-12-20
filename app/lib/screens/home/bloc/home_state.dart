@@ -1,5 +1,23 @@
 part of 'home_bloc.dart';
 
+/// Primary navigation sections displayed in the authenticated sidebar.
+enum HomeSection {
+  /// Financial overview dashboard.
+  overview,
+
+  /// Transaction ledger view.
+  ledger,
+
+  /// Category budgets view.
+  budgets,
+
+  /// Loans and repayments view.
+  loans,
+
+  /// Workspace settings (ledgers, categories, and wallets).
+  settings,
+}
+
 /// Asynchronous operation currently executing on the home screen.
 enum HomeOperation {
   /// No operation is currently active.
@@ -27,6 +45,9 @@ abstract class HomeState with _$HomeState, AppStatusMixin {
 
     /// Authenticated session details for the current user, when available.
     Session? session,
+
+    /// Currently selected sidebar navigation section.
+    @Default(HomeSection.settings) HomeSection activeSection,
 
     /// Operation currently in flight.
     @Default(HomeOperation.none) HomeOperation operation,

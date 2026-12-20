@@ -10,12 +10,22 @@ export 'mock_setup.mocks.dart';
 ///
 /// Call with `setUpAll(setUpTestMocks)`. Create fresh mock instances in each
 /// test's `setUp` and explicitly stub the operations exercised by that test.
-@GenerateNiceMocks([MockSpec<SessionRepository>(), MockSpec<UserRepository>()])
+@GenerateNiceMocks([
+  MockSpec<SessionRepository>(),
+  MockSpec<UserRepository>(),
+  MockSpec<LedgerRepository>(),
+  MockSpec<CategoryRepository>(),
+  MockSpec<WalletRepository>(),
+])
 void setUpTestMocks() {
   _registerTask<SessionFailure, Unit>(const SessionDefaultFailure());
   _registerTask<SessionFailure, Session>(const SessionDefaultFailure());
   _registerTask<SessionFailure, Session?>(const SessionDefaultFailure());
   _registerTask<UserFailure, User>(const UserUnknownFailure());
+  _registerTask<LedgerFailure, String>(const LedgerDefaultFailure());
+  _registerTask<LedgerFailure, List<Ledger>>(const LedgerDefaultFailure());
+  _registerTask<CategoryFailure, List<Category>>(const CategoryDefaultFailure());
+  _registerTask<WalletFailure, List<Wallet>>(const WalletDefaultFailure());
   provideDummyBuilder<Stream<Either<SessionFailure, SessionStatus>>>((_, _) => const Stream.empty());
 }
 

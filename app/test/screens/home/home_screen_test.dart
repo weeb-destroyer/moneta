@@ -6,6 +6,8 @@ import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/layout/layout.dart';
 import 'package:app/screens/home/bloc/home_bloc.dart';
 import 'package:app/screens/home/home_screen.dart';
+import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
+import 'package:app/screens/workspace_settings/workspace_settings_view.dart';
 import 'package:app/widgets/widgets.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +22,36 @@ void main() {
   setUpAll(setUpTestMocks);
 
   const activeSession = Session(userId: 'uid-123', email: 'alice@moneta.app', displayName: 'Alice Nguyen');
+  final timestamp = DateTime.utc(2026, 12, 19);
+  final sampleLedger = Ledger(
+    id: 'ledger-1',
+    ownerId: 'uid-123',
+    name: 'Cá nhân',
+    baseCurrencyCode: 'VND',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    transactionCount: 12,
+  );
+
+  WorkspaceSettingsBloc createSettingsBloc() {
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
+    when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
+    when(walletRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+    return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
+  }
 
   for (final locale in ['en', 'vi']) {
-    testWidgets('renders signed-in account details and sign-out button in $locale', (tester) async {
+    testWidgets('renders sidebar account details, disabled currency selector, and settings view in $locale', (
+      tester,
+    ) async {
       await _setViewport(tester, const Size(1440, 900));
       final repository = MockSessionRepository();
       when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
       when(repository.revoke()).thenReturn(TaskEither.right(unit));
-      await _registerHomeBlocFactory(() => HomeBloc(repository));
+      await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
 
       await pumpWithLanguage(
         tester,
@@ -43,25 +67,58 @@ void main() {
       await tester.pumpAndSettle();
 
       final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-      expect(find.text(l10n.home_welcomeTitle), findsOneWidget);
-      expect(find.text(l10n.home_accountSectionTitle), findsOneWidget);
+      expect(find.text(l10n.home_nav_overview), findsOneWidget);
+      expect(find.text(l10n.home_nav_ledger), findsOneWidget);
+      expect(find.text(l10n.home_nav_budgets), findsOneWidget);
+      expect(find.text(l10n.home_nav_loans), findsOneWidget);
+      expect(find.text(l10n.home_nav_settings), findsNWidgets(2));
       expect(find.text('Alice Nguyen'), findsOneWidget);
       expect(find.text('alice@moneta.app'), findsOneWidget);
-      expect(find.text(l10n.home_signOut), findsOneWidget);
+      expect(find.byType(WorkspaceSettingsView), findsOneWidget);
 
-      final signOutButton = tester.widget<AppButton>(find.byKey(Key(AppKeys.home.signOutButton)));
-      expect(signOutButton.isLoading, isFalse);
+      final currencyButton = tester.widget<OutlinedButton>(find.byKey(Key(AppKeys.home.currencySelector)));
+      expect(currencyButton.onPressed, isNull);
+
+      final signOutButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.home.signOutButton)));
       expect(signOutButton.onPressed, isNotNull);
     });
   }
 
-  testWidgets('disables sign-out button and displays loading label while signing out', (tester) async {
+  testWidgets('switches to empty screen when selecting a non-settings sidebar destination', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final repository = MockSessionRepository();
+    when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
+    await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
+
+    await pumpWithLanguage(
+      tester,
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WorkspaceSettingsView), findsOneWidget);
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+    await tester.tap(find.text(l10n.home_nav_overview));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WorkspaceSettingsView), findsNothing);
+    expect(find.text(l10n.home_nav_overview), findsNWidgets(2));
+  });
+
+  testWidgets('disables sign-out icon button and displays progress indicator while signing out', (tester) async {
     await _setViewport(tester, const Size(1440, 900));
     final completer = Completer<Either<SessionFailure, Unit>>();
     final repository = MockSessionRepository();
     when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
     when(repository.revoke()).thenReturn(TaskEither(() => completer.future));
-    await _registerHomeBlocFactory(() => HomeBloc(repository));
+    await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
 
     await pumpWithLanguage(
       tester,
@@ -78,17 +135,19 @@ void main() {
     await tester.tap(find.byKey(Key(AppKeys.home.signOutButton)));
     await tester.pump();
 
-    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-    final loadingButton = tester.widget<AppButton>(find.byKey(Key(AppKeys.home.signOutButton)));
-    expect(loadingButton.isLoading, isTrue);
-    expect(find.text(l10n.home_signingOut), findsOneWidget);
+    final loadingButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.home.signOutButton)));
+    expect(loadingButton.onPressed, isNull);
+    expect(
+      find.descendant(of: find.byKey(Key(AppKeys.home.signOutButton)), matching: find.byType(AppProgressIndicator)),
+      findsOneWidget,
+    );
     verify(repository.revoke()).called(1);
 
     completer.complete(right(unit));
     await tester.pumpAndSettle();
 
-    final idleButton = tester.widget<AppButton>(find.byKey(Key(AppKeys.home.signOutButton)));
-    expect(idleButton.isLoading, isFalse);
+    final idleButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.home.signOutButton)));
+    expect(idleButton.onPressed, isNotNull);
   });
 
   for (final locale in ['en', 'vi']) {
@@ -98,7 +157,7 @@ void main() {
         final repository = MockSessionRepository();
         when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
         when(repository.revoke()).thenReturn(TaskEither.left(failure));
-        await _registerHomeBlocFactory(() => HomeBloc(repository));
+        await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
 
         await pumpWithLanguage(
           tester,
@@ -134,15 +193,26 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   });
 }
 
-/// Registers a clean test [HomeBloc] factory and tears it down automatically.
-Future<void> _registerHomeBlocFactory(HomeBloc Function() factory) async {
+/// Registers clean test BLoC factories and tears them down automatically.
+Future<void> _registerTestBlocs({
+  required HomeBloc Function() homeFactory,
+  required WorkspaceSettingsBloc Function() settingsFactory,
+}) async {
   if (getIt.isRegistered<HomeBloc>()) {
     await getIt.unregister<HomeBloc>();
   }
-  getIt.registerFactory<HomeBloc>(factory);
+  if (getIt.isRegistered<WorkspaceSettingsBloc>()) {
+    await getIt.unregister<WorkspaceSettingsBloc>();
+  }
+  getIt
+    ..registerFactory<HomeBloc>(homeFactory)
+    ..registerFactory<WorkspaceSettingsBloc>(settingsFactory);
   addTearDown(() async {
     if (getIt.isRegistered<HomeBloc>()) {
       await getIt.unregister<HomeBloc>();
+    }
+    if (getIt.isRegistered<WorkspaceSettingsBloc>()) {
+      await getIt.unregister<WorkspaceSettingsBloc>();
     }
   });
 }

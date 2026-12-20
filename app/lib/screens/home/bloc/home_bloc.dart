@@ -16,7 +16,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   /// Creates the home BLoC.
   HomeBloc(this._sessionRepository) : super(const HomeState()) {
     on<_HomeStarted>(_onStarted);
+    on<_HomeSectionSelected>(_onSectionSelected);
     on<_HomeSignOutRequested>(_onSignOutRequested);
+  }
+
+  /// Updates the active sidebar navigation section.
+  void _onSectionSelected(_HomeSectionSelected event, Emitter<HomeState> emit) {
+    if (state.activeSection == event.section) return;
+    emit(state.copyWith(activeSection: event.section));
   }
 
   /// Loads the currently authenticated session snapshot.

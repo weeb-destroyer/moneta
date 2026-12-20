@@ -47,3 +47,13 @@ Moneta stores interface preferences (language and theme appearance) at the devic
 - `App` wraps the router output in `BlocErrorListener<SettingsBloc, SettingsState>`:
   - `FailureType.network` uses the shared localized network error message.
   - All other failures display the localized settings error message (`settings_error`).
+
+## Workspace Settings Screen (Phase 1 — Read-Only Display)
+
+Within the authenticated workspace shell (`HomeScreen`), the persistent sidebar (or drawer on compact/medium viewports) hosts five sections: **Overview**, **Ledger**, **Budgets**, **Loans**, and **Settings**. In Phase 1, non-settings sections render as empty placeholders while **Settings** displays live personal-ledger data loaded from Supabase:
+
+1. **Automatic bootstrap**: If the signed-in user has no ledgers yet, `WorkspaceSettingsBloc` calls the `bootstrap_personal_ledger` RPC once and refreshes the ledger list.
+2. **Ledgers card (`Các sổ cái`)**: Lists the user's ledgers with base currency code and transaction count.
+3. **Categories & Subcategories card (`Danh mục & Danh mục phụ`)**: Groups root categories with their direct subcategories, supports interactive filtering (**All**, **Expense**, **Income**), and aggregates transaction counts across each parent and its subcategories.
+4. **Accounts & Wallets card (`Tài khoản & Ví tiền`)**: Lists active wallets for the active ledger with type badge, currency code, current balance, and opening balance formatted from minor units.
+5. **Non-interactive CRUD controls**: Create, edit, and delete buttons on the Settings screen—as well as the sidebar currency display selector—are rendered disabled (`onPressed: null`) until write workflows are implemented. Existing sidebar language picker, appearance toggle, and sign-out controls remain interactive.

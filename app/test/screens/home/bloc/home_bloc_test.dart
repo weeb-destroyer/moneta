@@ -84,4 +84,19 @@ void main() {
       const HomeState(status: AppStatus.failure, session: activeSession, error: AppError(FailureType.network)),
     ],
   );
+
+  blocTest<HomeBloc, HomeState>(
+    'updates activeSection when sectionSelected is dispatched',
+    build: () => HomeBloc(MockSessionRepository()),
+    act: (bloc) {
+      bloc
+        ..add(const HomeEvent.sectionSelected(HomeSection.overview))
+        ..add(const HomeEvent.sectionSelected(HomeSection.overview))
+        ..add(const HomeEvent.sectionSelected(HomeSection.budgets));
+    },
+    expect: () => [
+      const HomeState(activeSection: HomeSection.overview),
+      const HomeState(activeSection: HomeSection.budgets),
+    ],
+  );
 }

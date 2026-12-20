@@ -15,6 +15,12 @@ abstract final class AppSize {
   /// The size for small icons in the app.
   static const double smallIconSize = 16.0;
 
+  /// The standard size for navigation and section header icons.
+  static const double navIconSize = 20.0;
+
+  /// The edge length of a compact color indicator dot.
+  static const double colorDotSize = 12.0;
+
   /// The standard height for buttons in the app.
   static const double buttonHeight = 48.0;
 
@@ -26,6 +32,9 @@ abstract final class AppSize {
 abstract final class AppContentWidth {
   /// Maximum width for the main page content container on wide viewports.
   static const double main = 1280;
+
+  /// Maximum width for single-column settings and management pages on wide viewports.
+  static const double reading = 880;
 
   /// Maximum width for focused single-column cards and dialogs.
   static const double narrow = 420;

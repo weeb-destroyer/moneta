@@ -8,6 +8,9 @@ abstract final class _Radius {
   /// 8 logical pixels.
   static const double r8 = 8.0;
 
+  /// 12 logical pixels.
+  static const double r12 = 12.0;
+
   /// 16 logical pixels.
   static const double r16 = 16.0;
 
@@ -28,6 +31,12 @@ abstract final class AppCorner {
 
   /// Corner radius for square icon badges and brand monograms (8px).
   static const BorderRadius badge = BorderRadius.all(Radius.circular(_Radius.r8));
+
+  /// Corner radius for compact color indicator squares (4px).
+  static const BorderRadius colorDot = BorderRadius.all(Radius.circular(_Radius.r4));
+
+  /// Corner radius for navigation item pills and segmented control tracks (12px).
+  static const BorderRadius navItem = BorderRadius.all(Radius.circular(_Radius.r12));
 
   /// Corner radius for dialogs (8px).
   static const BorderRadius dialog = BorderRadius.all(Radius.circular(_Radius.r8));

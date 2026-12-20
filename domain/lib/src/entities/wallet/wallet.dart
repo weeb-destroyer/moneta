@@ -1,0 +1,55 @@
+import 'package:domain_shared/domain_shared.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../base/base.dart';
+
+part 'wallet.freezed.dart';
+part 'wallet_failure.dart';
+part 'wallet_repository.dart';
+
+/// A money account or wallet belonging to a ledger.
+@freezed
+abstract class Wallet with _$Wallet {
+  /// Creates a wallet entity.
+  const factory Wallet({
+    /// Unique wallet identifier (UUID).
+    required String id,
+
+    /// Owning ledger identifier (UUID).
+    required String ledgerId,
+
+    /// Human-readable wallet name.
+    required String name,
+
+    /// Classification of the wallet.
+    required WalletType type,
+
+    /// Three-letter ISO 4217 currency code of this wallet.
+    required String currencyCode,
+
+    /// Initial balance stored in minor currency units.
+    required int openingBalanceMinor,
+
+    /// Current synchronized balance stored in minor currency units.
+    required int currentBalanceMinor,
+
+    /// Display ordering within its ledger.
+    required int sortOrder,
+
+    /// Whether this wallet is archived and hidden from new entries.
+    required bool isArchived,
+
+    /// Timestamp when the wallet was created.
+    required DateTime createdAt,
+
+    /// Timestamp when the wallet was last updated.
+    required DateTime updatedAt,
+
+    /// Optional UI icon token.
+    String? icon,
+
+    /// Optional hex display color.
+    String? color,
+  }) = _Wallet;
+}

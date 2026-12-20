@@ -5,6 +5,9 @@ abstract final class AppKeys {
 
   /// Widget identities for the home screen.
   static const home = _HomeKeys();
+
+  /// Widget identities for the workspace settings screen.
+  static const workspaceSettings = _WorkspaceSettingsKeys();
 }
 
 /// Stable identities for the login flow.
@@ -29,4 +32,37 @@ class _HomeKeys {
 
   /// Identifies the sign-out action button.
   String get signOutButton => 'homeSignOutButton';
+
+  /// Identifies the sidebar currency selector button.
+  String get currencySelector => 'homeCurrencySelector';
+
+  /// Identifies the sidebar language selector button.
+  String get languageSelector => 'homeLanguageSelector';
+
+  /// Identifies the sidebar appearance toggle button.
+  String get themeToggle => 'homeThemeToggle';
+}
+
+/// Stable identities for the workspace settings screen.
+class _WorkspaceSettingsKeys {
+  /// Creates workspace settings widget identities.
+  const _WorkspaceSettingsKeys();
+
+  /// Identifies the create-ledger button.
+  String get createLedgerButton => 'settingsCreateLedgerButton';
+
+  /// Identifies the add-category button.
+  String get createCategoryButton => 'settingsCreateCategoryButton';
+
+  /// Identifies the add-wallet button.
+  String get createWalletButton => 'settingsCreateWalletButton';
+
+  /// Identifies the all-categories filter tab.
+  String get categoryFilterAll => 'settingsCategoryFilterAll';
+
+  /// Identifies the expense-categories filter tab.
+  String get categoryFilterExpense => 'settingsCategoryFilterExpense';
+
+  /// Identifies the income-categories filter tab.
+  String get categoryFilterIncome => 'settingsCategoryFilterIncome';
 }

@@ -71,6 +71,14 @@
   "home_signingOut": "Đang đăng xuất...",
   "home_welcomeSubtitle": "Phiên đăng nhập Firebase của bạn đang hoạt động. Sổ cái, ngân sách và khoản vay sẽ hiển thị tại đây.",
   "home_welcomeTitle": "Chào mừng trở lại",
+  "home_nav_overview": "Tổng quan",
+  "home_nav_ledger": "Sổ cái",
+  "home_nav_budgets": "Ngân sách",
+  "home_nav_loans": "Khoản vay",
+  "home_nav_settings": "Cài đặt",
+  "home_openNavigation": "Mở điều hướng",
+  "home_currencyDisplay": "VND ₫",
+  "home_emptySectionMessage": "Tính năng đang được phát triển.",
   "language_english": "English",
   "language_system": "Theo thiết bị",
   "language_title": "Ngôn ngữ",
@@ -115,6 +123,47 @@
     }
   },
   "settings_error": "Không thể lưu hoặc tải cài đặt. Vui lòng thử lại.",
+  "settings_loadError": "Không thể tải dữ liệu cài đặt. Vui lòng thử lại.",
+  "settings_ledgers_title": "Các sổ cái",
+  "settings_ledgers_subtitle": "Tách biệt sổ sách cá nhân, công việc, kinh doanh hoặc du lịch.",
+  "settings_ledgers_createAction": "Tạo sổ cái mới",
+  "settings_ledgers_empty": "Chưa có sổ cái nào.",
+  "settings_categories_title": "Danh mục & Danh mục phụ",
+  "settings_categories_subtitle": "Tạo mới, đổi tên hoặc sắp xếp danh mục chi tiêu, thu nhập và danh mục phụ.",
+  "settings_categories_createAction": "Thêm danh mục",
+  "settings_categories_empty": "Chưa có danh mục nào.",
+  "settings_categories_filterAll": "Tất cả",
+  "settings_categories_filterExpense": "Chi tiêu",
+  "settings_categories_filterIncome": "Thu nhập",
+  "settings_categoryType_expense": "Chi tiêu",
+  "settings_categoryType_income": "Thu nhập",
+  "settings_wallets_title": "Tài khoản & Ví tiền",
+  "settings_wallets_subtitle": "Quản lý tài khoản ngân hàng, thẻ tín dụng và ví ngoại tệ.",
+  "settings_wallets_createAction": "Thêm tài khoản",
+  "settings_wallets_empty": "Chưa có tài khoản hoặc ví nào.",
+  "settings_wallets_openingBalance": "Số dư đầu kỳ: {amount}",
+  "@settings_wallets_openingBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_walletType_cash": "Tiền mặt",
+  "settings_walletType_bank": "Ngân hàng",
+  "settings_walletType_eWallet": "Ví điện tử",
+  "settings_walletType_creditCard": "Thẻ tín dụng",
+  "settings_walletType_savings": "Tiết kiệm",
+  "settings_transactionCount": "{count} giao dịch",
+  "@settings_transactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_action_edit": "Chỉnh sửa",
+  "settings_action_delete": "Xóa",
   "settings_monthYear": "MM/yyyy",
   "settings_shortDate": "dd/MM/yyyy",
   "settings_shortTime": "HH:mm",

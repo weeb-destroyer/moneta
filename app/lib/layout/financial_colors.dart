@@ -163,3 +163,13 @@ extension FinancialColorsX on BuildContext {
   /// Requires the theme to include a [FinancialColors] extension.
   FinancialColors get financialColors => Theme.of(this).extension<FinancialColors>()!;
 }
+
+/// Parses an optional `#RRGGBB` hex string stored on a user record, returning [fallback] when absent or invalid.
+Color resolveOptionalHexColor(String? rawHex, {required Color fallback}) {
+  final trimmed = rawHex?.trim();
+  if (trimmed == null || trimmed.isEmpty) return fallback;
+  final normalized = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
+  if (normalized.length != 6) return fallback;
+  final parsed = int.tryParse('FF$normalized', radix: 16);
+  return parsed == null ? fallback : Color(parsed);
+}
