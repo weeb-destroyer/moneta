@@ -66,18 +66,17 @@ Vì vậy:
 
 **Quy tắc nghiệp vụ:**
 - Mỗi người dùng mới gọi `bootstrap_personal_ledger` sẽ được tạo 1 sổ cá nhân mặc định (idempotent: nếu đã có sổ thì trả về sổ hiện có, tránh tạo trùng khi nhiều tab mở đồng thời).
-- Người dùng có thể **tạo sổ mới** thông qua `create_ledger`: tự động khởi tạo 2 ví mặc định (`Tiền mặt`, `Tài khoản ngân hàng`) theo `base_currency_code` của sổ và bộ 14 danh mục thu/chi mặc định giống `bootstrap_personal_ledger`.
+- Người dùng có thể **tạo sổ mới** thông qua `create_ledger`: tự động khởi tạo bộ 14 danh mục thu/chi mặc định giống `bootstrap_personal_ledger` (ví thuộc cấp người dùng và dùng chung cho mọi sổ).
 - Người dùng có thể **nhân bản sổ hiện có** thông qua `duplicate_ledger`:
-  - Sao chép toàn bộ **ví đang hoạt động** (`is_archived = false`) với `opening_balance_minor = 0` (trigger tự gán `current_balance_minor = 0`), giữ nguyên tên, loại, tiền tệ, icon, màu sắc và thứ tự sắp xếp.
   - Sao chép toàn bộ **danh mục đang hoạt động** (`is_archived = false`), bảo toàn cấu trúc phân cấp tối đa 2 cấp (Cha → Con).
-  - **Không** sao chép giao dịch (`transactions`).
+  - **Không** sao chép ví (ví dùng chung cấp người dùng) và **không** sao chép giao dịch (`transactions`).
 - **Bất biến (trigger `ledgers_validate_update`)**:
   - Không cho phép đổi `owner_id`.
   - Chuẩn hóa `name` (`trim`) và `base_currency_code` (`upper(trim(...))`).
   - Không cho phép đổi `base_currency_code` sau khi sổ đã có ít nhất 1 giao dịch (`transactions`). Tầng domain ánh xạ lỗi này sang `LedgerBaseCurrencyLockedFailure` (`LEDGER_BASE_CURRENCY_LOCKED`).
 - **Xóa sổ cái (`delete_ledger` & trigger `ledgers_validate_delete`)**:
   - **Không cho phép xóa nếu chỉ còn 1 sổ cái duy nhất** thuộc chủ sở hữu (dùng `pg_advisory_xact_lock` theo UID để chống race condition). Tầng domain ánh xạ lỗi này sang `LedgerLastRemainingFailure` (`LEDGER_LAST_REMAINING`).
-  - Xóa dữ liệu liên quan trong cùng transaction theo đúng thứ tự ràng buộc khóa ngoại (`transactions` → danh mục con → danh mục cha → `wallets` → `ledgers`).
+  - Xóa dữ liệu liên quan trong cùng transaction theo đúng thứ tự ràng buộc khóa ngoại (`transactions` → danh mục con → danh mục cha → `ledgers`). Khi xóa `transactions`, trigger tự động hoàn tác biến động số dư trên các ví liên quan; **không xóa ví** vì ví độc lập với sổ cái.
 - `base_currency_code` được dùng làm chuẩn để lưu `base_amount_minor` trên mọi giao dịch.
 
 ---
@@ -87,7 +86,7 @@ Vì vậy:
 | Trường | Kiểu | Mô tả |
 | --- | --- | --- |
 | `id` | `uuid` (PK) | Khóa chính. |
-| `ledger_id` | `uuid NOT NULL` (FK) | Thuộc sổ nào (`ON DELETE CASCADE`). |
+| `owner_id` | `text NOT NULL` | Firebase Auth UID của chủ ví (độc lập với sổ cái, dùng chung cho mọi sổ của người dùng). |
 | `name` | `text NOT NULL` | Tên ví (1–100 ký tự sau `trim`). |
 | `type` | `text NOT NULL` | Loại ví: `'cash'`, `'bank'`, `'e_wallet'`, `'credit_card'`, `'savings'`. |
 | `currency_code` | `text NOT NULL` | Mã tiền tệ ISO 4217 của ví (mặc định `'VND'`). |
@@ -111,7 +110,7 @@ Vì vậy:
    - Khi `INSERT`: trigger luôn ép `current_balance_minor = opening_balance_minor`.
    - Khi `UPDATE` làm thay đổi `opening_balance_minor`: trigger tự động dịch chuyển `current_balance_minor` theo đúng chênh lệch `(new_opening - old_opening)`.
 4. **Bất biến**:
-   - Không cho phép đổi `ledger_id`.
+   - Không cho phép đổi `owner_id`.
    - Không cho phép đổi `currency_code` sau khi ví đã phát sinh bất kỳ giao dịch nào (`wallet_id` hoặc `destination_wallet_id`).
 5. **Lưu trữ thay vì xóa cứng**:
    - Ràng buộc `ON DELETE RESTRICT` từ `transactions` ngăn xóa cứng ví đã có giao dịch. Dùng `is_archived = true` để ẩn ví cũ khỏi form nhập liệu mới.
@@ -175,7 +174,7 @@ Vì vậy:
 **Quy tắc nghiệp vụ & ràng buộc chéo (Trigger):**
 1. Không cho phép đổi `ledger_id` hoặc `created_by` khi cập nhật.
 2. Không cho phép tạo giao dịch mới (`INSERT`) hoặc đổi tham chiếu sang ví/danh mục đang `is_archived = true`. Vẫn cho phép sửa ghi chú/ngày của giao dịch cũ thuộc ví/danh mục đã lưu trữ sau đó.
-3. `wallet_id`, `destination_wallet_id` (nếu có), và `category_id` (nếu có) đều phải thuộc cùng `ledger_id`.
+3. `wallet_id` và `destination_wallet_id` (nếu có) phải thuộc cùng `owner_id` với sổ cái; `category_id` (nếu có) phải thuộc cùng `ledger_id`.
 4. Với `expense`/`income`: `category.type` phải khớp `transaction.type`.
 5. **Chuẩn hóa tiền tệ & tỷ giá**:
    - Tiền tệ lưu bằng **số nguyên minor units** (`bigint`), tuyệt đối không dùng `double`/`float`. Ví dụ: `VND`/`JPY` có `0` chữ số thập phân (`150.000 ₫` → `150000`), `USD`/`EUR` có `2` chữ số thập phân (`$12.50` → `1250`).

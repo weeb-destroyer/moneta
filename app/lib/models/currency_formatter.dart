@@ -57,28 +57,47 @@ String formatMinorCurrency(int minorAmount, String currencyCode) {
 ///
 /// Returns `null` when [rawInput] is empty, malformed, or not strictly positive.
 int? parseAmountToMinor(String rawInput, String currencyCode) {
+  final parsed = parseSignedAmountToMinor(rawInput, currencyCode);
+  return parsed != null && parsed > 0 ? parsed : null;
+}
+
+/// Parses a user-entered signed (negative, zero, or positive) monetary string into minor units for [currencyCode].
+///
+/// Returns `null` when [rawInput] is empty or malformed.
+int? parseSignedAmountToMinor(String rawInput, String currencyCode) {
   final cleaned = rawInput.trim().replaceAll(RegExp(r'[\s₫$€£¥₩]'), '');
   if (cleaned.isEmpty) return null;
 
+  var isNegative = false;
+  var unsigned = cleaned;
+  if (unsigned.startsWith('-')) {
+    isNegative = true;
+    unsigned = unsigned.substring(1);
+  } else if (unsigned.startsWith('+')) {
+    unsigned = unsigned.substring(1);
+  }
+  if (unsigned.isEmpty) return null;
+
   final decimals = currencyDecimalDigits(currencyCode);
   if (decimals == 0) {
-    final digitsOnly = cleaned.replaceAll(RegExp(r'[.,_]'), '');
+    final digitsOnly = unsigned.replaceAll(RegExp(r'[.,_]'), '');
     if (digitsOnly.isEmpty || !RegExp(r'^\d+$').hasMatch(digitsOnly)) return null;
     final parsed = int.tryParse(digitsOnly);
-    return parsed != null && parsed > 0 ? parsed : null;
+    if (parsed == null) return null;
+    return isNegative ? -parsed : parsed;
   }
 
-  final lastDot = cleaned.lastIndexOf('.');
-  final lastComma = cleaned.lastIndexOf(',');
+  final lastDot = unsigned.lastIndexOf('.');
+  final lastComma = unsigned.lastIndexOf(',');
   final separatorIndex = math.max(lastDot, lastComma);
 
   String majorPart;
   String minorPart;
-  if (separatorIndex >= 0 && cleaned.length - separatorIndex - 1 <= decimals) {
-    majorPart = cleaned.substring(0, separatorIndex).replaceAll(RegExp(r'[.,_]'), '');
-    minorPart = cleaned.substring(separatorIndex + 1);
+  if (separatorIndex >= 0 && unsigned.length - separatorIndex - 1 <= decimals) {
+    majorPart = unsigned.substring(0, separatorIndex).replaceAll(RegExp(r'[.,_]'), '');
+    minorPart = unsigned.substring(separatorIndex + 1);
   } else {
-    majorPart = cleaned.replaceAll(RegExp(r'[.,_]'), '');
+    majorPart = unsigned.replaceAll(RegExp(r'[.,_]'), '');
     minorPart = '';
   }
 
@@ -94,7 +113,22 @@ int? parseAmountToMinor(String rawInput, String currencyCode) {
 
   final scale = math.pow(_decimalBase, decimals).toInt();
   final total = major * scale + minor;
-  return total > 0 ? total : null;
+  return isNegative ? -total : total;
+}
+
+/// Formats [minorAmount] as a plain numeric string suitable for prefilling editable text fields.
+String formatMinorAmountForInput(int minorAmount, String currencyCode) {
+  final decimals = currencyDecimalDigits(currencyCode);
+  if (decimals == 0) {
+    return minorAmount.toString();
+  }
+
+  final sign = minorAmount < 0 ? '-' : '';
+  final absMinor = minorAmount.abs();
+  final scale = math.pow(_decimalBase, decimals).toInt();
+  final major = absMinor ~/ scale;
+  final minor = (absMinor % scale).toString().padLeft(decimals, '0');
+  return '$sign$major.$minor';
 }
 
 /// Parses a user-entered positive decimal exchange rate string, returning `null` when invalid.

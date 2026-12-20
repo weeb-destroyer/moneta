@@ -57,4 +57,26 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
 
   /// Deletes an existing unused category identified by [id].
   const factory WorkspaceSettingsEvent.categoryDeleted(String id) = _WorkspaceSettingsCategoryDeleted;
+
+  /// Creates a new user-owned wallet.
+  const factory WorkspaceSettingsEvent.walletCreated({
+    required String name,
+    required WalletType type,
+    required String currencyCode,
+    required int openingBalanceMinor,
+    String? icon,
+  }) = _WorkspaceSettingsWalletCreated;
+
+  /// Updates an existing wallet identified by [id].
+  const factory WorkspaceSettingsEvent.walletUpdated({
+    required String id,
+    required String name,
+    required WalletType type,
+    required String currencyCode,
+    required int openingBalanceMinor,
+    String? icon,
+  }) = _WorkspaceSettingsWalletUpdated;
+
+  /// Deletes an existing unused wallet identified by [id].
+  const factory WorkspaceSettingsEvent.walletDeleted(String id) = _WorkspaceSettingsWalletDeleted;
 }

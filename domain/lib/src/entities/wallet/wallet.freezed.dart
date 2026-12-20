@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 mixin _$Wallet {
 
 /// Unique wallet identifier (UUID).
- String get id;/// Owning ledger identifier (UUID).
- String get ledgerId;/// Human-readable wallet name.
+ String get id;/// Firebase Auth UID of the wallet owner.
+ String get ownerId;/// Human-readable wallet name.
  String get name;/// Classification of the wallet.
  WalletType get type;/// Three-letter ISO 4217 currency code of this wallet.
  String get currencyCode;/// Initial balance stored in minor currency units.
@@ -27,7 +27,8 @@ mixin _$Wallet {
  DateTime get createdAt;/// Timestamp when the wallet was last updated.
  DateTime get updatedAt;/// Optional UI icon token.
  String? get icon;/// Optional hex display color.
- String? get color;
+ String? get color;/// Total number of transactions referencing this wallet as source or destination.
+ int get transactionCount;
 /// Create a copy of Wallet
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -38,16 +39,16 @@ $WalletCopyWith<Wallet> get copyWith => _$WalletCopyWithImpl<Wallet>(this as Wal
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Wallet&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Wallet&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ledgerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color,transactionCount);
 
 @override
 String toString() {
-  return 'Wallet(id: $id, ledgerId: $ledgerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color)';
+  return 'Wallet(id: $id, ownerId: $ownerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color, transactionCount: $transactionCount)';
 }
 
 
@@ -58,7 +59,7 @@ abstract mixin class $WalletCopyWith<$Res>  {
   factory $WalletCopyWith(Wallet value, $Res Function(Wallet) _then) = _$WalletCopyWithImpl;
 @useResult
 $Res call({
- String id, String ledgerId, String name, WalletType type, String currencyCode, int openingBalanceMinor, int currentBalanceMinor, int sortOrder, bool isArchived, DateTime createdAt, DateTime updatedAt, String? icon, String? color
+ String id, String ownerId, String name, WalletType type, String currencyCode, int openingBalanceMinor, int currentBalanceMinor, int sortOrder, bool isArchived, DateTime createdAt, DateTime updatedAt, String? icon, String? color, int transactionCount
 });
 
 
@@ -75,10 +76,10 @@ class _$WalletCopyWithImpl<$Res>
 
 /// Create a copy of Wallet
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ledgerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,Object? transactionCount = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as WalletType,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
@@ -90,7 +91,8 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,transactionCount: null == transactionCount ? _self.transactionCount : transactionCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -175,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ledgerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color,  int transactionCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Wallet() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.transactionCount);case _:
   return orElse();
 
 }
@@ -196,10 +198,10 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ledgerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color,  int transactionCount)  $default,) {final _that = this;
 switch (_that) {
 case _Wallet():
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.transactionCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +218,10 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ledgerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ownerId,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  int currentBalanceMinor,  int sortOrder,  bool isArchived,  DateTime createdAt,  DateTime updatedAt,  String? icon,  String? color,  int transactionCount)?  $default,) {final _that = this;
 switch (_that) {
 case _Wallet() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.transactionCount);case _:
   return null;
 
 }
@@ -231,13 +233,13 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 
 
 class _Wallet implements Wallet {
-  const _Wallet({required this.id, required this.ledgerId, required this.name, required this.type, required this.currencyCode, required this.openingBalanceMinor, required this.currentBalanceMinor, required this.sortOrder, required this.isArchived, required this.createdAt, required this.updatedAt, this.icon, this.color});
+  const _Wallet({required this.id, required this.ownerId, required this.name, required this.type, required this.currencyCode, required this.openingBalanceMinor, required this.currentBalanceMinor, required this.sortOrder, required this.isArchived, required this.createdAt, required this.updatedAt, this.icon, this.color, this.transactionCount = 0});
   
 
 /// Unique wallet identifier (UUID).
 @override final  String id;
-/// Owning ledger identifier (UUID).
-@override final  String ledgerId;
+/// Firebase Auth UID of the wallet owner.
+@override final  String ownerId;
 /// Human-readable wallet name.
 @override final  String name;
 /// Classification of the wallet.
@@ -260,6 +262,8 @@ class _Wallet implements Wallet {
 @override final  String? icon;
 /// Optional hex display color.
 @override final  String? color;
+/// Total number of transactions referencing this wallet as source or destination.
+@override@JsonKey() final  int transactionCount;
 
 /// Create a copy of Wallet
 /// with the given fields replaced by the non-null parameter values.
@@ -271,16 +275,16 @@ _$WalletCopyWith<_Wallet> get copyWith => __$WalletCopyWithImpl<_Wallet>(this, _
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Wallet&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Wallet&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ledgerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color,transactionCount);
 
 @override
 String toString() {
-  return 'Wallet(id: $id, ledgerId: $ledgerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color)';
+  return 'Wallet(id: $id, ownerId: $ownerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color, transactionCount: $transactionCount)';
 }
 
 
@@ -291,7 +295,7 @@ abstract mixin class _$WalletCopyWith<$Res> implements $WalletCopyWith<$Res> {
   factory _$WalletCopyWith(_Wallet value, $Res Function(_Wallet) _then) = __$WalletCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String ledgerId, String name, WalletType type, String currencyCode, int openingBalanceMinor, int currentBalanceMinor, int sortOrder, bool isArchived, DateTime createdAt, DateTime updatedAt, String? icon, String? color
+ String id, String ownerId, String name, WalletType type, String currencyCode, int openingBalanceMinor, int currentBalanceMinor, int sortOrder, bool isArchived, DateTime createdAt, DateTime updatedAt, String? icon, String? color, int transactionCount
 });
 
 
@@ -308,10 +312,10 @@ class __$WalletCopyWithImpl<$Res>
 
 /// Create a copy of Wallet
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ledgerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,Object? transactionCount = null,}) {
   return _then(_Wallet(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as WalletType,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
@@ -323,7 +327,8 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,transactionCount: null == transactionCount ? _self.transactionCount : transactionCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

@@ -1,10 +1,30 @@
 part of 'wallet.dart';
 
-/// Contract for reading wallets belonging to a ledger.
+/// Contract for reading, creating, updating, and deleting user-owned wallets.
 abstract class WalletRepository extends BaseRepository<WalletFailure> {
-  /// Returns active wallets across all user ledgers ordered by display priority.
+  /// Returns all active wallets owned by the signed-in user ordered by display priority.
   TaskEither<WalletFailure, List<Wallet>> getAll();
 
-  /// Returns active wallets for [ledgerId] ordered by display priority.
-  TaskEither<WalletFailure, List<Wallet>> getByLedgerId(String ledgerId);
+  /// Creates a new wallet for the signed-in user.
+  TaskEither<WalletFailure, Wallet> create({
+    required String name,
+    required WalletType type,
+    required String currencyCode,
+    required int openingBalanceMinor,
+    String? icon,
+    int? sortOrder,
+  });
+
+  /// Updates an existing wallet identified by [id].
+  TaskEither<WalletFailure, Wallet> update({
+    required String id,
+    required String name,
+    required WalletType type,
+    required String currencyCode,
+    required int openingBalanceMinor,
+    String? icon,
+  });
+
+  /// Permanently deletes an unused wallet identified by [id].
+  TaskEither<WalletFailure, Unit> delete(String id);
 }

@@ -121,7 +121,7 @@
   "ledger_form_ledgerLabel": "Ledger",
   "ledger_form_needTwoWallets": "At least two active accounts are required for a transfer.",
   "ledger_form_noCategories": "No active categories available for this type.",
-  "ledger_form_noWallets": "No active accounts available in this ledger.",
+  "ledger_form_noWallets": "No active accounts available.",
   "ledger_form_noteHint": "Optional description...",
   "ledger_form_noteLabel": "Note",
   "ledger_form_sourceWalletLabel": "From account",
@@ -198,7 +198,7 @@
   "settings_ledgers_createTitle": "New ledger",
   "settings_ledgers_editTitle": "Edit ledger",
   "settings_ledgers_duplicateTitle": "Duplicate ledger",
-  "settings_ledgers_duplicateDescription": "Copies active categories and wallets with zero opening balance. Transactions are not copied.",
+  "settings_ledgers_duplicateDescription": "Copies active categories to the new ledger. Transactions are not copied.",
   "settings_ledgers_copyName": "{name} (Copy)",
   "@settings_ledgers_copyName": {
     "placeholders": {
@@ -218,7 +218,7 @@
   "settings_ledgers_saveError": "Unable to save ledger changes. Please try again.",
   "settings_ledgers_error_currencyLocked": "Base currency cannot be changed for a ledger that already has transactions.",
   "settings_ledgers_deleteTitle": "Delete ledger?",
-  "settings_ledgers_deleteConfirmMessage": "Are you sure you want to delete \"{name}\"? All wallets, categories, and transactions in this ledger will be permanently deleted.",
+  "settings_ledgers_deleteConfirmMessage": "Are you sure you want to delete \"{name}\"? All categories and transactions in this ledger will be permanently deleted.",
   "@settings_ledgers_deleteConfirmMessage": {
     "placeholders": {
       "name": {
@@ -273,6 +273,33 @@
   "settings_wallets_subtitle": "Manage bank accounts, credit cards, and multi-currency wallets.",
   "settings_wallets_createAction": "Add account",
   "settings_wallets_empty": "No accounts or wallets yet.",
+  "settings_wallets_createTitle": "Add account",
+  "settings_wallets_editTitle": "Edit account",
+  "settings_wallets_nameLabel": "Account name",
+  "settings_wallets_nameHint": "e.g. Cash, Vietcombank, Visa",
+  "settings_wallets_nameTooLong": "Account name must be 100 characters or fewer.",
+  "settings_wallets_typeLabel": "Account type",
+  "settings_wallets_currencyLabel": "Currency",
+  "settings_wallets_currencyLockedHint": "Currency cannot be changed once transactions exist.",
+  "settings_wallets_openingBalanceLabel": "Opening balance",
+  "settings_wallets_openingBalanceHint": "0",
+  "settings_wallets_openingBalanceEditHint": "Adjusting the opening balance automatically updates the current balance.",
+  "settings_wallets_openingBalanceInvalid": "Enter a valid numeric amount.",
+  "settings_wallets_createSubmit": "Add account",
+  "settings_wallets_editSubmit": "Save changes",
+  "settings_wallets_deleteTitle": "Delete account?",
+  "settings_wallets_deleteConfirmMessage": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+  "@settings_wallets_deleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_wallets_cannotDeleteInUseTooltip": "Cannot delete an account that already has transactions",
+  "settings_wallets_saveError": "Unable to save account changes. Please try again.",
+  "settings_wallets_error_currencyLocked": "Currency cannot be changed for an account that already has transactions.",
+  "settings_wallets_error_inUse": "Cannot delete an account that already has transactions.",
   "settings_wallets_openingBalance": "Opening balance: {amount}",
   "@settings_wallets_openingBalance": {
     "placeholders": {

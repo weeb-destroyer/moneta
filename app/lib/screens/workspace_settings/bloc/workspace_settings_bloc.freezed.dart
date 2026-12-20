@@ -55,7 +55,7 @@ extension WorkspaceSettingsEventPatterns on WorkspaceSettingsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _WorkspaceSettingsStarted value)?  started,TResult Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,TResult Function( _WorkspaceSettingsLedgerSelected value)?  ledgerSelected,TResult Function( _WorkspaceSettingsCategoryCreated value)?  categoryCreated,TResult Function( _WorkspaceSettingsCategoryUpdated value)?  categoryUpdated,TResult Function( _WorkspaceSettingsCategoryDeleted value)?  categoryDeleted,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _WorkspaceSettingsStarted value)?  started,TResult Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,TResult Function( _WorkspaceSettingsLedgerSelected value)?  ledgerSelected,TResult Function( _WorkspaceSettingsCategoryCreated value)?  categoryCreated,TResult Function( _WorkspaceSettingsCategoryUpdated value)?  categoryUpdated,TResult Function( _WorkspaceSettingsCategoryDeleted value)?  categoryDeleted,TResult Function( _WorkspaceSettingsWalletCreated value)?  walletCreated,TResult Function( _WorkspaceSettingsWalletUpdated value)?  walletUpdated,TResult Function( _WorkspaceSettingsWalletDeleted value)?  walletDeleted,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
@@ -69,7 +69,10 @@ return ledgerDeleted(_that);case _WorkspaceSettingsLedgerSelected() when ledgerS
 return ledgerSelected(_that);case _WorkspaceSettingsCategoryCreated() when categoryCreated != null:
 return categoryCreated(_that);case _WorkspaceSettingsCategoryUpdated() when categoryUpdated != null:
 return categoryUpdated(_that);case _WorkspaceSettingsCategoryDeleted() when categoryDeleted != null:
-return categoryDeleted(_that);case _:
+return categoryDeleted(_that);case _WorkspaceSettingsWalletCreated() when walletCreated != null:
+return walletCreated(_that);case _WorkspaceSettingsWalletUpdated() when walletUpdated != null:
+return walletUpdated(_that);case _WorkspaceSettingsWalletDeleted() when walletDeleted != null:
+return walletDeleted(_that);case _:
   return orElse();
 
 }
@@ -87,7 +90,7 @@ return categoryDeleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _WorkspaceSettingsStarted value)  started,required TResult Function( _WorkspaceSettingsRetryRequested value)  retryRequested,required TResult Function( _WorkspaceSettingsCategoryFilterChanged value)  categoryFilterChanged,required TResult Function( _WorkspaceSettingsLedgerCreated value)  ledgerCreated,required TResult Function( _WorkspaceSettingsLedgerUpdated value)  ledgerUpdated,required TResult Function( _WorkspaceSettingsLedgerDuplicated value)  ledgerDuplicated,required TResult Function( _WorkspaceSettingsLedgerDeleted value)  ledgerDeleted,required TResult Function( _WorkspaceSettingsLedgerSelected value)  ledgerSelected,required TResult Function( _WorkspaceSettingsCategoryCreated value)  categoryCreated,required TResult Function( _WorkspaceSettingsCategoryUpdated value)  categoryUpdated,required TResult Function( _WorkspaceSettingsCategoryDeleted value)  categoryDeleted,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _WorkspaceSettingsStarted value)  started,required TResult Function( _WorkspaceSettingsRetryRequested value)  retryRequested,required TResult Function( _WorkspaceSettingsCategoryFilterChanged value)  categoryFilterChanged,required TResult Function( _WorkspaceSettingsLedgerCreated value)  ledgerCreated,required TResult Function( _WorkspaceSettingsLedgerUpdated value)  ledgerUpdated,required TResult Function( _WorkspaceSettingsLedgerDuplicated value)  ledgerDuplicated,required TResult Function( _WorkspaceSettingsLedgerDeleted value)  ledgerDeleted,required TResult Function( _WorkspaceSettingsLedgerSelected value)  ledgerSelected,required TResult Function( _WorkspaceSettingsCategoryCreated value)  categoryCreated,required TResult Function( _WorkspaceSettingsCategoryUpdated value)  categoryUpdated,required TResult Function( _WorkspaceSettingsCategoryDeleted value)  categoryDeleted,required TResult Function( _WorkspaceSettingsWalletCreated value)  walletCreated,required TResult Function( _WorkspaceSettingsWalletUpdated value)  walletUpdated,required TResult Function( _WorkspaceSettingsWalletDeleted value)  walletDeleted,}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted():
@@ -101,7 +104,10 @@ return ledgerDeleted(_that);case _WorkspaceSettingsLedgerSelected():
 return ledgerSelected(_that);case _WorkspaceSettingsCategoryCreated():
 return categoryCreated(_that);case _WorkspaceSettingsCategoryUpdated():
 return categoryUpdated(_that);case _WorkspaceSettingsCategoryDeleted():
-return categoryDeleted(_that);case _:
+return categoryDeleted(_that);case _WorkspaceSettingsWalletCreated():
+return walletCreated(_that);case _WorkspaceSettingsWalletUpdated():
+return walletUpdated(_that);case _WorkspaceSettingsWalletDeleted():
+return walletDeleted(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -118,7 +124,7 @@ return categoryDeleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _WorkspaceSettingsStarted value)?  started,TResult? Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult? Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult? Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult? Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult? Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult? Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,TResult? Function( _WorkspaceSettingsLedgerSelected value)?  ledgerSelected,TResult? Function( _WorkspaceSettingsCategoryCreated value)?  categoryCreated,TResult? Function( _WorkspaceSettingsCategoryUpdated value)?  categoryUpdated,TResult? Function( _WorkspaceSettingsCategoryDeleted value)?  categoryDeleted,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _WorkspaceSettingsStarted value)?  started,TResult? Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult? Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult? Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult? Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult? Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult? Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,TResult? Function( _WorkspaceSettingsLedgerSelected value)?  ledgerSelected,TResult? Function( _WorkspaceSettingsCategoryCreated value)?  categoryCreated,TResult? Function( _WorkspaceSettingsCategoryUpdated value)?  categoryUpdated,TResult? Function( _WorkspaceSettingsCategoryDeleted value)?  categoryDeleted,TResult? Function( _WorkspaceSettingsWalletCreated value)?  walletCreated,TResult? Function( _WorkspaceSettingsWalletUpdated value)?  walletUpdated,TResult? Function( _WorkspaceSettingsWalletDeleted value)?  walletDeleted,}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
@@ -132,7 +138,10 @@ return ledgerDeleted(_that);case _WorkspaceSettingsLedgerSelected() when ledgerS
 return ledgerSelected(_that);case _WorkspaceSettingsCategoryCreated() when categoryCreated != null:
 return categoryCreated(_that);case _WorkspaceSettingsCategoryUpdated() when categoryUpdated != null:
 return categoryUpdated(_that);case _WorkspaceSettingsCategoryDeleted() when categoryDeleted != null:
-return categoryDeleted(_that);case _:
+return categoryDeleted(_that);case _WorkspaceSettingsWalletCreated() when walletCreated != null:
+return walletCreated(_that);case _WorkspaceSettingsWalletUpdated() when walletUpdated != null:
+return walletUpdated(_that);case _WorkspaceSettingsWalletDeleted() when walletDeleted != null:
+return walletDeleted(_that);case _:
   return null;
 
 }
@@ -149,7 +158,7 @@ return categoryDeleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  retryRequested,TResult Function( CategoryFilter filter)?  categoryFilterChanged,TResult Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult Function( String id)?  ledgerDeleted,TResult Function( String ledgerId)?  ledgerSelected,TResult Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryCreated,TResult Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryUpdated,TResult Function( String id)?  categoryDeleted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  retryRequested,TResult Function( CategoryFilter filter)?  categoryFilterChanged,TResult Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult Function( String id)?  ledgerDeleted,TResult Function( String ledgerId)?  ledgerSelected,TResult Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryCreated,TResult Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryUpdated,TResult Function( String id)?  categoryDeleted,TResult Function( String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)?  walletCreated,TResult Function( String id,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)?  walletUpdated,TResult Function( String id)?  walletDeleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started();case _WorkspaceSettingsRetryRequested() when retryRequested != null:
@@ -162,7 +171,10 @@ return ledgerDeleted(_that.id);case _WorkspaceSettingsLedgerSelected() when ledg
 return ledgerSelected(_that.ledgerId);case _WorkspaceSettingsCategoryCreated() when categoryCreated != null:
 return categoryCreated(_that.ledgerId,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryUpdated() when categoryUpdated != null:
 return categoryUpdated(_that.id,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryDeleted() when categoryDeleted != null:
-return categoryDeleted(_that.id);case _:
+return categoryDeleted(_that.id);case _WorkspaceSettingsWalletCreated() when walletCreated != null:
+return walletCreated(_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletUpdated() when walletUpdated != null:
+return walletUpdated(_that.id,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletDeleted() when walletDeleted != null:
+return walletDeleted(_that.id);case _:
   return orElse();
 
 }
@@ -180,7 +192,7 @@ return categoryDeleted(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  retryRequested,required TResult Function( CategoryFilter filter)  categoryFilterChanged,required TResult Function( String name,  String baseCurrencyCode)  ledgerCreated,required TResult Function( String id,  String name,  String baseCurrencyCode)  ledgerUpdated,required TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)  ledgerDuplicated,required TResult Function( String id)  ledgerDeleted,required TResult Function( String ledgerId)  ledgerSelected,required TResult Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)  categoryCreated,required TResult Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)  categoryUpdated,required TResult Function( String id)  categoryDeleted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  retryRequested,required TResult Function( CategoryFilter filter)  categoryFilterChanged,required TResult Function( String name,  String baseCurrencyCode)  ledgerCreated,required TResult Function( String id,  String name,  String baseCurrencyCode)  ledgerUpdated,required TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)  ledgerDuplicated,required TResult Function( String id)  ledgerDeleted,required TResult Function( String ledgerId)  ledgerSelected,required TResult Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)  categoryCreated,required TResult Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)  categoryUpdated,required TResult Function( String id)  categoryDeleted,required TResult Function( String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)  walletCreated,required TResult Function( String id,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)  walletUpdated,required TResult Function( String id)  walletDeleted,}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted():
 return started();case _WorkspaceSettingsRetryRequested():
@@ -193,7 +205,10 @@ return ledgerDeleted(_that.id);case _WorkspaceSettingsLedgerSelected():
 return ledgerSelected(_that.ledgerId);case _WorkspaceSettingsCategoryCreated():
 return categoryCreated(_that.ledgerId,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryUpdated():
 return categoryUpdated(_that.id,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryDeleted():
-return categoryDeleted(_that.id);case _:
+return categoryDeleted(_that.id);case _WorkspaceSettingsWalletCreated():
+return walletCreated(_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletUpdated():
+return walletUpdated(_that.id,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletDeleted():
+return walletDeleted(_that.id);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,7 +225,7 @@ return categoryDeleted(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  retryRequested,TResult? Function( CategoryFilter filter)?  categoryFilterChanged,TResult? Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult? Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult? Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult? Function( String id)?  ledgerDeleted,TResult? Function( String ledgerId)?  ledgerSelected,TResult? Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryCreated,TResult? Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryUpdated,TResult? Function( String id)?  categoryDeleted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  retryRequested,TResult? Function( CategoryFilter filter)?  categoryFilterChanged,TResult? Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult? Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult? Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult? Function( String id)?  ledgerDeleted,TResult? Function( String ledgerId)?  ledgerSelected,TResult? Function( String ledgerId,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryCreated,TResult? Function( String id,  String name,  CategoryType type,  String? parentId,  String? color)?  categoryUpdated,TResult? Function( String id)?  categoryDeleted,TResult? Function( String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)?  walletCreated,TResult? Function( String id,  String name,  WalletType type,  String currencyCode,  int openingBalanceMinor,  String? icon)?  walletUpdated,TResult? Function( String id)?  walletDeleted,}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started();case _WorkspaceSettingsRetryRequested() when retryRequested != null:
@@ -223,7 +238,10 @@ return ledgerDeleted(_that.id);case _WorkspaceSettingsLedgerSelected() when ledg
 return ledgerSelected(_that.ledgerId);case _WorkspaceSettingsCategoryCreated() when categoryCreated != null:
 return categoryCreated(_that.ledgerId,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryUpdated() when categoryUpdated != null:
 return categoryUpdated(_that.id,_that.name,_that.type,_that.parentId,_that.color);case _WorkspaceSettingsCategoryDeleted() when categoryDeleted != null:
-return categoryDeleted(_that.id);case _:
+return categoryDeleted(_that.id);case _WorkspaceSettingsWalletCreated() when walletCreated != null:
+return walletCreated(_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletUpdated() when walletUpdated != null:
+return walletUpdated(_that.id,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.icon);case _WorkspaceSettingsWalletDeleted() when walletDeleted != null:
+return walletDeleted(_that.id);case _:
   return null;
 
 }
@@ -907,6 +925,222 @@ class __$WorkspaceSettingsCategoryDeletedCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
   return _then(_WorkspaceSettingsCategoryDeleted(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsWalletCreated implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsWalletCreated({required this.name, required this.type, required this.currencyCode, required this.openingBalanceMinor, this.icon});
+  
+
+ final  String name;
+ final  WalletType type;
+ final  String currencyCode;
+ final  int openingBalanceMinor;
+ final  String? icon;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsWalletCreatedCopyWith<_WorkspaceSettingsWalletCreated> get copyWith => __$WorkspaceSettingsWalletCreatedCopyWithImpl<_WorkspaceSettingsWalletCreated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsWalletCreated&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.icon, icon) || other.icon == icon));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,name,type,currencyCode,openingBalanceMinor,icon);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.walletCreated(name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, icon: $icon)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsWalletCreatedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsWalletCreatedCopyWith(_WorkspaceSettingsWalletCreated value, $Res Function(_WorkspaceSettingsWalletCreated) _then) = __$WorkspaceSettingsWalletCreatedCopyWithImpl;
+@useResult
+$Res call({
+ String name, WalletType type, String currencyCode, int openingBalanceMinor, String? icon
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsWalletCreatedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsWalletCreatedCopyWith<$Res> {
+  __$WorkspaceSettingsWalletCreatedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsWalletCreated _self;
+  final $Res Function(_WorkspaceSettingsWalletCreated) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? icon = freezed,}) {
+  return _then(_WorkspaceSettingsWalletCreated(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as WalletType,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,openingBalanceMinor: null == openingBalanceMinor ? _self.openingBalanceMinor : openingBalanceMinor // ignore: cast_nullable_to_non_nullable
+as int,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsWalletUpdated implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsWalletUpdated({required this.id, required this.name, required this.type, required this.currencyCode, required this.openingBalanceMinor, this.icon});
+  
+
+ final  String id;
+ final  String name;
+ final  WalletType type;
+ final  String currencyCode;
+ final  int openingBalanceMinor;
+ final  String? icon;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsWalletUpdatedCopyWith<_WorkspaceSettingsWalletUpdated> get copyWith => __$WorkspaceSettingsWalletUpdatedCopyWithImpl<_WorkspaceSettingsWalletUpdated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsWalletUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.icon, icon) || other.icon == icon));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,name,type,currencyCode,openingBalanceMinor,icon);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.walletUpdated(id: $id, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, icon: $icon)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsWalletUpdatedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsWalletUpdatedCopyWith(_WorkspaceSettingsWalletUpdated value, $Res Function(_WorkspaceSettingsWalletUpdated) _then) = __$WorkspaceSettingsWalletUpdatedCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, WalletType type, String currencyCode, int openingBalanceMinor, String? icon
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsWalletUpdatedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsWalletUpdatedCopyWith<$Res> {
+  __$WorkspaceSettingsWalletUpdatedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsWalletUpdated _self;
+  final $Res Function(_WorkspaceSettingsWalletUpdated) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? icon = freezed,}) {
+  return _then(_WorkspaceSettingsWalletUpdated(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as WalletType,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,openingBalanceMinor: null == openingBalanceMinor ? _self.openingBalanceMinor : openingBalanceMinor // ignore: cast_nullable_to_non_nullable
+as int,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsWalletDeleted implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsWalletDeleted(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsWalletDeletedCopyWith<_WorkspaceSettingsWalletDeleted> get copyWith => __$WorkspaceSettingsWalletDeletedCopyWithImpl<_WorkspaceSettingsWalletDeleted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsWalletDeleted&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.walletDeleted(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsWalletDeletedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsWalletDeletedCopyWith(_WorkspaceSettingsWalletDeleted value, $Res Function(_WorkspaceSettingsWalletDeleted) _then) = __$WorkspaceSettingsWalletDeletedCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsWalletDeletedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsWalletDeletedCopyWith<$Res> {
+  __$WorkspaceSettingsWalletDeletedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsWalletDeleted _self;
+  final $Res Function(_WorkspaceSettingsWalletDeleted) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_WorkspaceSettingsWalletDeleted(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,
   ));

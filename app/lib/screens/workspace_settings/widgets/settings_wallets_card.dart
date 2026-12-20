@@ -11,6 +11,8 @@ import '../../../widgets/widgets.dart';
 import '../bloc/workspace_settings_bloc.dart';
 import '../models/models.dart';
 import 'settings_section_card.dart';
+import 'wallet_delete_dialog.dart';
+import 'wallet_form_dialog.dart';
 
 /// Hairline thickness for row dividers.
 const _hairlineWidth = 1.0;
@@ -18,59 +20,114 @@ const _hairlineWidth = 1.0;
 /// Single-line cap for wallet titles and balance strings.
 const _singleLine = 1;
 
-/// Displays active wallets and accounts with their balances and non-interactive edit/add controls.
+/// Displays active wallets and accounts with interactive create, edit, and delete controls.
 class SettingsWalletsCard extends StatelessWidget {
   /// Creates the accounts and wallets settings card.
   const SettingsWalletsCard({super.key});
+
+  /// Opens the create-wallet dialog and dispatches creation when confirmed.
+  Future<void> _onCreatePressed(BuildContext context) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final result = await showWalletFormDialog(context, mode: WalletFormMode.create);
+    if (result != null && !bloc.isClosed) {
+      bloc.add(
+        WorkspaceSettingsEvent.walletCreated(
+          name: result.name,
+          type: result.type,
+          currencyCode: result.currencyCode,
+          openingBalanceMinor: result.openingBalanceMinor,
+          icon: result.icon,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colorScheme;
 
-    return SettingsSectionCard(
-      icon: LucideIcons.wallet,
-      title: l10n.settings_wallets_title,
-      subtitle: l10n.settings_wallets_subtitle,
-      actionLabel: l10n.settings_wallets_createAction,
-      actionKey: Key(AppKeys.workspaceSettings.createWalletButton),
-      child: BlocSelector<WorkspaceSettingsBloc, WorkspaceSettingsState, List<Wallet>>(
-        selector: (state) => state.wallets,
-        builder: (context, wallets) {
-          if (wallets.isEmpty) {
-            return Padding(
-              padding: AppInsets.listRow,
-              child: Text(
-                l10n.settings_wallets_empty,
-                style: context.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < wallets.length; index++) ...[
-                _WalletRow(wallet: wallets[index]),
-                if (index < wallets.length - 1)
-                  Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
-              ],
-            ],
-          );
-        },
+    return BlocSelector<
+      WorkspaceSettingsBloc,
+      WorkspaceSettingsState,
+      ({List<Wallet> wallets, bool isBusy, bool isCreating})
+    >(
+      selector: (state) => (
+        wallets: state.wallets,
+        isBusy: state.isLoading,
+        isCreating: state.isLoading && state.activeOperation == WorkspaceSettingsOperation.createWallet,
       ),
+      builder: (context, view) {
+        return SettingsSectionCard(
+          icon: LucideIcons.wallet,
+          title: l10n.settings_wallets_title,
+          subtitle: l10n.settings_wallets_subtitle,
+          actionLabel: l10n.settings_wallets_createAction,
+          actionKey: Key(AppKeys.workspaceSettings.createWalletButton),
+          isActionLoading: view.isCreating,
+          onActionPressed: view.isBusy ? null : () => _onCreatePressed(context),
+          child: view.wallets.isEmpty
+              ? Padding(
+                  padding: AppInsets.listRow,
+                  child: Text(
+                    l10n.settings_wallets_empty,
+                    style: context.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var index = 0; index < view.wallets.length; index++) ...[
+                      _WalletRow(wallet: view.wallets[index], isBusy: view.isBusy),
+                      if (index < view.wallets.length - 1)
+                        Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                    ],
+                  ],
+                ),
+        );
+      },
     );
   }
 }
 
-/// Single wallet row displaying its icon badge, name, type, currency, balances, and disabled edit icon.
+/// Single wallet row displaying its icon badge, name, type, currency, balances, and edit/delete actions.
 class _WalletRow extends StatelessWidget {
   /// Creates a wallet row for [wallet].
-  const _WalletRow({required this.wallet});
+  const _WalletRow({required this.wallet, required this.isBusy});
 
   /// Wallet record rendered by this row.
   final Wallet wallet;
+
+  /// Whether an asynchronous workspace settings operation is currently in progress.
+  final bool isBusy;
+
+  /// Opens the edit-wallet dialog and dispatches update when confirmed.
+  Future<void> _onEditPressed(BuildContext context) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final result = await showWalletFormDialog(context, mode: WalletFormMode.edit, wallet: wallet);
+    if (result != null && !bloc.isClosed) {
+      bloc.add(
+        WorkspaceSettingsEvent.walletUpdated(
+          id: wallet.id,
+          name: result.name,
+          type: result.type,
+          currencyCode: result.currencyCode,
+          openingBalanceMinor: result.openingBalanceMinor,
+          icon: result.icon,
+        ),
+      );
+    }
+  }
+
+  /// Opens the delete-wallet confirmation dialog and dispatches deletion when confirmed.
+  Future<void> _onDeletePressed(BuildContext context) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final confirmed = await showDeleteWalletDialog(context, wallet);
+    if (confirmed && !bloc.isClosed) {
+      bloc.add(WorkspaceSettingsEvent.walletDeleted(wallet.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +136,7 @@ class _WalletRow extends StatelessWidget {
     final (badgeContainer, badgeForeground) = _badgeColors(context, wallet.type);
     final currentFormatted = formatMinorCurrency(wallet.currentBalanceMinor, wallet.currencyCode);
     final openingFormatted = formatMinorCurrency(wallet.openingBalanceMinor, wallet.currencyCode);
+    final inUse = wallet.transactionCount > 0;
 
     final leadingBadge = SizedBox.square(
       dimension: AppSize.smallThumbnailSize,
@@ -110,15 +168,32 @@ class _WalletRow extends StatelessWidget {
             ),
             Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
             Text(wallet.currencyCode, style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+            Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+            Text(
+              l10n.settings_transactionCount(wallet.transactionCount),
+              style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ],
         ),
       ],
     );
 
-    final editButton = IconButton(
-      tooltip: l10n.settings_action_edit,
-      onPressed: null,
-      icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+    final actionButtons = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: Key(AppKeys.workspaceSettings.editWalletButton(wallet.id)),
+          tooltip: l10n.settings_action_edit,
+          onPressed: isBusy ? null : () => _onEditPressed(context),
+          icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+        ),
+        IconButton(
+          key: Key(AppKeys.workspaceSettings.deleteWalletButton(wallet.id)),
+          tooltip: inUse ? l10n.settings_wallets_cannotDeleteInUseTooltip : l10n.settings_action_delete,
+          onPressed: (isBusy || inUse) ? null : () => _onDeletePressed(context),
+          icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+        ),
+      ],
     );
 
     return Padding(
@@ -135,7 +210,7 @@ class _WalletRow extends StatelessWidget {
                     leadingBadge,
                     AppGaps.inlineControl,
                     Expanded(child: walletInfo),
-                    editButton,
+                    actionButtons,
                   ],
                 ),
                 AppGaps.items,
@@ -177,7 +252,7 @@ class _WalletRow extends StatelessWidget {
                 ],
               ),
               AppGaps.inlineItems,
-              editButton,
+              actionButtons,
             ],
           );
         },

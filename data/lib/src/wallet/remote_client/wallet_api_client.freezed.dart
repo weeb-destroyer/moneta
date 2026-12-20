@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$WalletDto {
 
 /// Unique wallet UUID.
- String get id;/// Owning ledger UUID.
-@JsonKey(name: 'ledger_id') String get ledgerId;/// Human-readable wallet name.
+ String get id;/// Firebase Auth UID of the wallet owner.
+@JsonKey(name: 'owner_id') String get ownerId;/// Human-readable wallet name.
  String get name;/// Backend wallet type code (`cash`, `bank`, `e_wallet`, `credit_card`, `savings`).
  String get type;/// Three-letter ISO 4217 currency code.
 @JsonKey(name: 'currency_code') String get currencyCode;/// Initial balance in minor units.
@@ -28,7 +28,9 @@ mixin _$WalletDto {
 @JsonKey(name: 'created_at') DateTime get createdAt;/// Last update timestamp.
 @JsonKey(name: 'updated_at') DateTime get updatedAt;/// Optional UI icon token.
  String? get icon;/// Optional hex display color.
- String? get color;
+ String? get color;/// Embedded PostgREST aggregate list for transactions using this wallet as source.
+@JsonKey(name: 'source_transactions') List<TransactionCountDto> get sourceTransactions;/// Embedded PostgREST aggregate list for transactions using this wallet as transfer destination.
+@JsonKey(name: 'destination_transactions') List<TransactionCountDto> get destinationTransactions;
 /// Create a copy of WalletDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -41,16 +43,16 @@ $WalletDtoCopyWith<WalletDto> get copyWith => _$WalletDtoCopyWithImpl<WalletDto>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&const DeepCollectionEquality().equals(other.sourceTransactions, sourceTransactions)&&const DeepCollectionEquality().equals(other.destinationTransactions, destinationTransactions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ledgerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color,const DeepCollectionEquality().hash(sourceTransactions),const DeepCollectionEquality().hash(destinationTransactions));
 
 @override
 String toString() {
-  return 'WalletDto(id: $id, ledgerId: $ledgerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color)';
+  return 'WalletDto(id: $id, ownerId: $ownerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color, sourceTransactions: $sourceTransactions, destinationTransactions: $destinationTransactions)';
 }
 
 
@@ -61,7 +63,7 @@ abstract mixin class $WalletDtoCopyWith<$Res>  {
   factory $WalletDtoCopyWith(WalletDto value, $Res Function(WalletDto) _then) = _$WalletDtoCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'ledger_id') String ledgerId, String name, String type,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'opening_balance_minor') int openingBalanceMinor,@JsonKey(name: 'current_balance_minor') int currentBalanceMinor,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(name: 'is_archived') bool isArchived,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, String? icon, String? color
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name, String type,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'opening_balance_minor') int openingBalanceMinor,@JsonKey(name: 'current_balance_minor') int currentBalanceMinor,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(name: 'is_archived') bool isArchived,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, String? icon, String? color,@JsonKey(name: 'source_transactions') List<TransactionCountDto> sourceTransactions,@JsonKey(name: 'destination_transactions') List<TransactionCountDto> destinationTransactions
 });
 
 
@@ -78,10 +80,10 @@ class _$WalletDtoCopyWithImpl<$Res>
 
 /// Create a copy of WalletDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ledgerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,Object? sourceTransactions = null,Object? destinationTransactions = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
@@ -93,7 +95,9 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,sourceTransactions: null == sourceTransactions ? _self.sourceTransactions : sourceTransactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,destinationTransactions: null == destinationTransactions ? _self.destinationTransactions : destinationTransactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,
   ));
 }
 
@@ -178,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color, @JsonKey(name: 'source_transactions')  List<TransactionCountDto> sourceTransactions, @JsonKey(name: 'destination_transactions')  List<TransactionCountDto> destinationTransactions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WalletDto() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.sourceTransactions,_that.destinationTransactions);case _:
   return orElse();
 
 }
@@ -199,10 +203,10 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color, @JsonKey(name: 'source_transactions')  List<TransactionCountDto> sourceTransactions, @JsonKey(name: 'destination_transactions')  List<TransactionCountDto> destinationTransactions)  $default,) {final _that = this;
 switch (_that) {
 case _WalletDto():
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.sourceTransactions,_that.destinationTransactions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +223,10 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String type, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'opening_balance_minor')  int openingBalanceMinor, @JsonKey(name: 'current_balance_minor')  int currentBalanceMinor, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(name: 'is_archived')  bool isArchived, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  String? icon,  String? color, @JsonKey(name: 'source_transactions')  List<TransactionCountDto> sourceTransactions, @JsonKey(name: 'destination_transactions')  List<TransactionCountDto> destinationTransactions)?  $default,) {final _that = this;
 switch (_that) {
 case _WalletDto() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.type,_that.currencyCode,_that.openingBalanceMinor,_that.currentBalanceMinor,_that.sortOrder,_that.isArchived,_that.createdAt,_that.updatedAt,_that.icon,_that.color,_that.sourceTransactions,_that.destinationTransactions);case _:
   return null;
 
 }
@@ -234,13 +238,13 @@ return $default(_that.id,_that.ledgerId,_that.name,_that.type,_that.currencyCode
 @JsonSerializable()
 
 class _WalletDto implements WalletDto {
-  const _WalletDto({required this.id, @JsonKey(name: 'ledger_id') required this.ledgerId, required this.name, required this.type, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'opening_balance_minor') required this.openingBalanceMinor, @JsonKey(name: 'current_balance_minor') required this.currentBalanceMinor, @JsonKey(name: 'sort_order') required this.sortOrder, @JsonKey(name: 'is_archived') required this.isArchived, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.icon, this.color});
+  const _WalletDto({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, required this.name, required this.type, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'opening_balance_minor') required this.openingBalanceMinor, @JsonKey(name: 'current_balance_minor') required this.currentBalanceMinor, @JsonKey(name: 'sort_order') required this.sortOrder, @JsonKey(name: 'is_archived') required this.isArchived, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.icon, this.color, @JsonKey(name: 'source_transactions') final  List<TransactionCountDto> sourceTransactions = const <TransactionCountDto>[], @JsonKey(name: 'destination_transactions') final  List<TransactionCountDto> destinationTransactions = const <TransactionCountDto>[]}): _sourceTransactions = sourceTransactions,_destinationTransactions = destinationTransactions;
   factory _WalletDto.fromJson(Map<String, dynamic> json) => _$WalletDtoFromJson(json);
 
 /// Unique wallet UUID.
 @override final  String id;
-/// Owning ledger UUID.
-@override@JsonKey(name: 'ledger_id') final  String ledgerId;
+/// Firebase Auth UID of the wallet owner.
+@override@JsonKey(name: 'owner_id') final  String ownerId;
 /// Human-readable wallet name.
 @override final  String name;
 /// Backend wallet type code (`cash`, `bank`, `e_wallet`, `credit_card`, `savings`).
@@ -263,6 +267,24 @@ class _WalletDto implements WalletDto {
 @override final  String? icon;
 /// Optional hex display color.
 @override final  String? color;
+/// Embedded PostgREST aggregate list for transactions using this wallet as source.
+ final  List<TransactionCountDto> _sourceTransactions;
+/// Embedded PostgREST aggregate list for transactions using this wallet as source.
+@override@JsonKey(name: 'source_transactions') List<TransactionCountDto> get sourceTransactions {
+  if (_sourceTransactions is EqualUnmodifiableListView) return _sourceTransactions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_sourceTransactions);
+}
+
+/// Embedded PostgREST aggregate list for transactions using this wallet as transfer destination.
+ final  List<TransactionCountDto> _destinationTransactions;
+/// Embedded PostgREST aggregate list for transactions using this wallet as transfer destination.
+@override@JsonKey(name: 'destination_transactions') List<TransactionCountDto> get destinationTransactions {
+  if (_destinationTransactions is EqualUnmodifiableListView) return _destinationTransactions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_destinationTransactions);
+}
+
 
 /// Create a copy of WalletDto
 /// with the given fields replaced by the non-null parameter values.
@@ -277,16 +299,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WalletDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WalletDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.openingBalanceMinor, openingBalanceMinor) || other.openingBalanceMinor == openingBalanceMinor)&&(identical(other.currentBalanceMinor, currentBalanceMinor) || other.currentBalanceMinor == currentBalanceMinor)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&const DeepCollectionEquality().equals(other._sourceTransactions, _sourceTransactions)&&const DeepCollectionEquality().equals(other._destinationTransactions, _destinationTransactions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ledgerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,type,currencyCode,openingBalanceMinor,currentBalanceMinor,sortOrder,isArchived,createdAt,updatedAt,icon,color,const DeepCollectionEquality().hash(_sourceTransactions),const DeepCollectionEquality().hash(_destinationTransactions));
 
 @override
 String toString() {
-  return 'WalletDto(id: $id, ledgerId: $ledgerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color)';
+  return 'WalletDto(id: $id, ownerId: $ownerId, name: $name, type: $type, currencyCode: $currencyCode, openingBalanceMinor: $openingBalanceMinor, currentBalanceMinor: $currentBalanceMinor, sortOrder: $sortOrder, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, icon: $icon, color: $color, sourceTransactions: $sourceTransactions, destinationTransactions: $destinationTransactions)';
 }
 
 
@@ -297,7 +319,7 @@ abstract mixin class _$WalletDtoCopyWith<$Res> implements $WalletDtoCopyWith<$Re
   factory _$WalletDtoCopyWith(_WalletDto value, $Res Function(_WalletDto) _then) = __$WalletDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'ledger_id') String ledgerId, String name, String type,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'opening_balance_minor') int openingBalanceMinor,@JsonKey(name: 'current_balance_minor') int currentBalanceMinor,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(name: 'is_archived') bool isArchived,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, String? icon, String? color
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name, String type,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'opening_balance_minor') int openingBalanceMinor,@JsonKey(name: 'current_balance_minor') int currentBalanceMinor,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(name: 'is_archived') bool isArchived,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, String? icon, String? color,@JsonKey(name: 'source_transactions') List<TransactionCountDto> sourceTransactions,@JsonKey(name: 'destination_transactions') List<TransactionCountDto> destinationTransactions
 });
 
 
@@ -314,10 +336,10 @@ class __$WalletDtoCopyWithImpl<$Res>
 
 /// Create a copy of WalletDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ledgerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? type = null,Object? currencyCode = null,Object? openingBalanceMinor = null,Object? currentBalanceMinor = null,Object? sortOrder = null,Object? isArchived = null,Object? createdAt = null,Object? updatedAt = null,Object? icon = freezed,Object? color = freezed,Object? sourceTransactions = null,Object? destinationTransactions = null,}) {
   return _then(_WalletDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
@@ -329,7 +351,9 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,sourceTransactions: null == sourceTransactions ? _self._sourceTransactions : sourceTransactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,destinationTransactions: null == destinationTransactions ? _self._destinationTransactions : destinationTransactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,
   ));
 }
 

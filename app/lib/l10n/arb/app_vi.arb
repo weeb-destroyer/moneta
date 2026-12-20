@@ -121,7 +121,7 @@
   "ledger_form_ledgerLabel": "Sổ cái",
   "ledger_form_needTwoWallets": "Cần ít nhất hai tài khoản đang hoạt động để chuyển tiền.",
   "ledger_form_noCategories": "Chưa có danh mục đang hoạt động cho loại này.",
-  "ledger_form_noWallets": "Chưa có tài khoản đang hoạt động trong sổ cái này.",
+  "ledger_form_noWallets": "Chưa có tài khoản đang hoạt động.",
   "ledger_form_noteHint": "Mô tả ngắn (không bắt buộc)...",
   "ledger_form_noteLabel": "Ghi chú",
   "ledger_form_sourceWalletLabel": "Từ tài khoản",
@@ -198,7 +198,7 @@
   "settings_ledgers_createTitle": "Tạo sổ cái mới",
   "settings_ledgers_editTitle": "Chỉnh sửa sổ cái",
   "settings_ledgers_duplicateTitle": "Nhân bản sổ cái",
-  "settings_ledgers_duplicateDescription": "Sao chép các danh mục và ví đang hoạt động với số dư đầu kỳ bằng 0. Giao dịch sẽ không được sao chép.",
+  "settings_ledgers_duplicateDescription": "Sao chép các danh mục đang hoạt động sang sổ mới. Giao dịch sẽ không được sao chép.",
   "settings_ledgers_copyName": "{name} (Bản sao)",
   "@settings_ledgers_copyName": {
     "placeholders": {
@@ -218,7 +218,7 @@
   "settings_ledgers_saveError": "Không thể lưu thay đổi sổ cái. Vui lòng thử lại.",
   "settings_ledgers_error_currencyLocked": "Không thể đổi đơn vị tiền tệ gốc của sổ đã có giao dịch.",
   "settings_ledgers_deleteTitle": "Xóa sổ cái?",
-  "settings_ledgers_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa sổ cái \"{name}\"? Toàn bộ ví, danh mục và giao dịch trong sổ này sẽ bị xóa vĩnh viễn.",
+  "settings_ledgers_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa sổ cái \"{name}\"? Toàn bộ danh mục và giao dịch trong sổ này sẽ bị xóa vĩnh viễn.",
   "@settings_ledgers_deleteConfirmMessage": {
     "placeholders": {
       "name": {
@@ -273,6 +273,33 @@
   "settings_wallets_subtitle": "Quản lý tài khoản ngân hàng, thẻ tín dụng và ví ngoại tệ.",
   "settings_wallets_createAction": "Thêm tài khoản",
   "settings_wallets_empty": "Chưa có tài khoản hoặc ví nào.",
+  "settings_wallets_createTitle": "Thêm tài khoản",
+  "settings_wallets_editTitle": "Chỉnh sửa tài khoản",
+  "settings_wallets_nameLabel": "Tên tài khoản / ví",
+  "settings_wallets_nameHint": "VD: Tiền mặt, Vietcombank, Thẻ Visa",
+  "settings_wallets_nameTooLong": "Tên tài khoản không được vượt quá 100 ký tự.",
+  "settings_wallets_typeLabel": "Loại tài khoản",
+  "settings_wallets_currencyLabel": "Đơn vị tiền tệ",
+  "settings_wallets_currencyLockedHint": "Không thể đổi đơn vị tiền tệ sau khi ví đã có giao dịch.",
+  "settings_wallets_openingBalanceLabel": "Số dư đầu kỳ",
+  "settings_wallets_openingBalanceHint": "0",
+  "settings_wallets_openingBalanceEditHint": "Thay đổi số dư đầu kỳ sẽ tự động điều chỉnh số dư hiện tại.",
+  "settings_wallets_openingBalanceInvalid": "Vui lòng nhập số tiền hợp lệ.",
+  "settings_wallets_createSubmit": "Thêm tài khoản",
+  "settings_wallets_editSubmit": "Lưu thay đổi",
+  "settings_wallets_deleteTitle": "Xóa tài khoản?",
+  "settings_wallets_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa tài khoản \"{name}\"? Hành động này không thể hoàn tác.",
+  "@settings_wallets_deleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_wallets_cannotDeleteInUseTooltip": "Không thể xóa tài khoản đã có giao dịch",
+  "settings_wallets_saveError": "Không thể lưu thay đổi tài khoản. Vui lòng thử lại.",
+  "settings_wallets_error_currencyLocked": "Không thể đổi đơn vị tiền tệ của tài khoản đã có giao dịch.",
+  "settings_wallets_error_inUse": "Không thể xóa tài khoản đã có giao dịch.",
   "settings_wallets_openingBalance": "Số dư đầu kỳ: {amount}",
   "@settings_wallets_openingBalance": {
     "placeholders": {

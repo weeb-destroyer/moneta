@@ -761,21 +761,111 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
           as _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>);
 
   @override
-  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>> getByLedgerId(
-    String? ledgerId,
-  ) =>
+  _i8.TaskEither<_i6.WalletFailure, _i6.Wallet> create({
+    required String? name,
+    required _i11.WalletType? type,
+    required String? currencyCode,
+    required int? openingBalanceMinor,
+    String? icon,
+    int? sortOrder,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#getByLedgerId, [ledgerId]),
+            Invocation.method(#create, [], {
+              #name: name,
+              #type: type,
+              #currencyCode: currencyCode,
+              #openingBalanceMinor: openingBalanceMinor,
+              #icon: icon,
+              #sortOrder: sortOrder,
+            }),
             returnValue: _i9
-                .dummyValue<
-                  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
-                >(this, Invocation.method(#getByLedgerId, [ledgerId])),
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #name: name,
+                    #type: type,
+                    #currencyCode: currencyCode,
+                    #openingBalanceMinor: openingBalanceMinor,
+                    #icon: icon,
+                    #sortOrder: sortOrder,
+                  }),
+                ),
             returnValueForMissingStub: _i9
-                .dummyValue<
-                  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
-                >(this, Invocation.method(#getByLedgerId, [ledgerId])),
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #name: name,
+                    #type: type,
+                    #currencyCode: currencyCode,
+                    #openingBalanceMinor: openingBalanceMinor,
+                    #icon: icon,
+                    #sortOrder: sortOrder,
+                  }),
+                ),
           )
-          as _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>);
+          as _i8.TaskEither<_i6.WalletFailure, _i6.Wallet>);
+
+  @override
+  _i8.TaskEither<_i6.WalletFailure, _i6.Wallet> update({
+    required String? id,
+    required String? name,
+    required _i11.WalletType? type,
+    required String? currencyCode,
+    required int? openingBalanceMinor,
+    String? icon,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#update, [], {
+              #id: id,
+              #name: name,
+              #type: type,
+              #currencyCode: currencyCode,
+              #openingBalanceMinor: openingBalanceMinor,
+              #icon: icon,
+            }),
+            returnValue: _i9
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #name: name,
+                    #type: type,
+                    #currencyCode: currencyCode,
+                    #openingBalanceMinor: openingBalanceMinor,
+                    #icon: icon,
+                  }),
+                ),
+            returnValueForMissingStub: _i9
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #name: name,
+                    #type: type,
+                    #currencyCode: currencyCode,
+                    #openingBalanceMinor: openingBalanceMinor,
+                    #icon: icon,
+                  }),
+                ),
+          )
+          as _i8.TaskEither<_i6.WalletFailure, _i6.Wallet>);
+
+  @override
+  _i8.TaskEither<_i6.WalletFailure, _i8.Unit> delete(String? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#delete, [id]),
+            returnValue: _i9
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i8.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+            returnValueForMissingStub: _i9
+                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i8.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+          )
+          as _i8.TaskEither<_i6.WalletFailure, _i8.Unit>);
 
   @override
   _i6.WalletFailure provideDefaultFailure(Object? error) =>

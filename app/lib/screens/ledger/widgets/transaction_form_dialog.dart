@@ -325,14 +325,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       ),
       builder: (context, view) {
         final ledger = _resolveLedger(view.ledgers, view.selectedLedger);
-        final ledgerWallets = ledger == null
-            ? const <Wallet>[]
-            : view.wallets.where((wallet) => wallet.ledgerId == ledger.id).toList(growable: false);
+        final availableWallets = view.wallets;
         final ledgerCategories = ledger == null
             ? const <Category>[]
             : view.categories.where((category) => category.ledgerId == ledger.id).toList(growable: false);
-        final sourceWallet = _resolveSourceWallet(ledgerWallets);
-        final destinationOptions = _destinationWalletOptions(ledgerWallets, sourceWallet?.id);
+        final sourceWallet = _resolveSourceWallet(availableWallets);
+        final destinationOptions = _destinationWalletOptions(availableWallets, sourceWallet?.id);
         final destinationWallet = _selectedType == TransactionType.transfer
             ? _resolveDestinationWallet(destinationOptions)
             : null;
@@ -386,8 +384,6 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                               if (value == null || value == ledger.id) return;
                               setState(() {
                                 _selectedLedgerId = value;
-                                _selectedWalletId = null;
-                                _selectedDestinationWalletId = null;
                                 _selectedCategoryId = null;
                               });
                               if (!view.showAllLedgers) {
@@ -462,7 +458,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                           ),
                         ),
                         AppGaps.contentBlock,
-                        if (ledgerWallets.isEmpty)
+                        if (availableWallets.isEmpty)
                           Text(
                             l10n.ledger_form_noWallets,
                             style: context.textTheme.bodySmall?.copyWith(color: colors.error),
@@ -471,7 +467,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                           KeyedSubtree(
                             key: Key(AppKeys.ledger.formWalletField),
                             child: DropdownMenu<String>(
-                              key: ValueKey((ledger?.id, sourceWallet?.id, ledgerWallets.length)),
+                              key: ValueKey((sourceWallet?.id, availableWallets.length)),
                               initialSelection: sourceWallet?.id,
                               expandedInsets: EdgeInsets.zero,
                               menuHeight: AppSize.dropdownMenuMaxHeight,
@@ -486,7 +482,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                               ),
                               inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
                               dropdownMenuEntries: [
-                                for (final wallet in ledgerWallets)
+                                for (final wallet in availableWallets)
                                   DropdownMenuEntry<String>(
                                     value: wallet.id,
                                     label: '${wallet.name} (${wallet.currencyCode})',
@@ -506,7 +502,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                           ),
                         if (_selectedType == TransactionType.transfer) ...[
                           AppGaps.contentBlock,
-                          if (ledgerWallets.length < _minTransferWallets)
+                          if (availableWallets.length < _minTransferWallets)
                             Text(
                               l10n.ledger_form_needTwoWallets,
                               style: context.textTheme.bodySmall?.copyWith(color: colors.error),

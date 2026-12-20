@@ -40,7 +40,7 @@ void main() {
     final walletRepo = MockWalletRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
-    when(walletRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right(const <Wallet>[]));
     return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
   }
 
@@ -51,7 +51,7 @@ void main() {
     final transactionRepo = MockTransactionRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
-    when(walletRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right(const <Wallet>[]));
     when(
       transactionRepo.getByLedgerId(
         ledgerId: anyNamed('ledgerId'),

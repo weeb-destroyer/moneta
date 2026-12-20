@@ -18,7 +18,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   /// Repository for reading categories belonging to the active ledger.
   final CategoryRepository _categoryRepository;
 
-  /// Repository for reading wallets belonging to the active ledger.
+  /// Repository for reading user-owned wallets.
   final WalletRepository _walletRepository;
 
   /// Repository for reading and creating transactions in the active ledger.
@@ -171,7 +171,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
 
     final activeLedgerId = state.selectedLedgerId;
     if (activeLedgerId != null && created.ledgerId == activeLedgerId) {
-      final walletsFuture = _walletRepository.getByLedgerId(activeLedgerId).run();
+      final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
           .getByLedgerId(
             ledgerId: activeLedgerId,
@@ -200,7 +200,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       return;
     }
 
-    emit(state.copyWith(status: AppStatus.success, error: null));
+    final walletsResult = await _walletRepository.getAll().run();
+    final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
+    emit(state.copyWith(status: AppStatus.success, error: null, wallets: updatedWallets));
   }
 
   /// Loads ledgers (with personal-ledger bootstrap fallback) and then loads details for the active ledger.
@@ -341,7 +343,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     required List<Ledger> ledgers,
   }) async {
     final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
-    final walletsFuture = _walletRepository.getByLedgerId(ledgerId).run();
+    final walletsFuture = _walletRepository.getAll().run();
     final transactionsFuture = _transactionRepository
         .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt)
         .run();

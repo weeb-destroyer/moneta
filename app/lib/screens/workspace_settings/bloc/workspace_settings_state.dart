@@ -40,6 +40,15 @@ enum WorkspaceSettingsOperation {
 
   /// Deleting an existing category or subcategory.
   deleteCategory,
+
+  /// Creating a new wallet or account.
+  createWallet,
+
+  /// Updating an existing wallet or account.
+  updateWallet,
+
+  /// Deleting an existing wallet or account.
+  deleteWallet,
 }
 
 /// Presentation state for the workspace settings screen.

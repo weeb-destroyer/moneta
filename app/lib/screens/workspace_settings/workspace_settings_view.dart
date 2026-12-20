@@ -42,6 +42,12 @@ class WorkspaceSettingsView extends StatelessWidget {
           if (error.code == CategoryInvalidParentFailure.failureCode) {
             return context.l10n.settings_categories_error_invalidParent;
           }
+          if (error.code == WalletCurrencyLockedFailure.failureCode) {
+            return context.l10n.settings_wallets_error_currencyLocked;
+          }
+          if (error.code == WalletInUseFailure.failureCode) {
+            return context.l10n.settings_wallets_error_inUse;
+          }
           return switch (state.activeOperation) {
             null ||
             WorkspaceSettingsOperation.load ||
@@ -49,6 +55,9 @@ class WorkspaceSettingsView extends StatelessWidget {
             WorkspaceSettingsOperation.createCategory ||
             WorkspaceSettingsOperation.updateCategory ||
             WorkspaceSettingsOperation.deleteCategory => context.l10n.settings_categories_saveError,
+            WorkspaceSettingsOperation.createWallet ||
+            WorkspaceSettingsOperation.updateWallet ||
+            WorkspaceSettingsOperation.deleteWallet => context.l10n.settings_wallets_saveError,
             WorkspaceSettingsOperation.createLedger ||
             WorkspaceSettingsOperation.updateLedger ||
             WorkspaceSettingsOperation.duplicateLedger ||

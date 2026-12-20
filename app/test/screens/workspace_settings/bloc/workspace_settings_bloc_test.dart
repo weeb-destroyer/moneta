@@ -61,7 +61,7 @@ void main() {
   );
   final cashWallet = Wallet(
     id: 'wallet-1',
-    ledgerId: 'ledger-1',
+    ownerId: 'uid-123',
     name: 'Tiền mặt',
     type: WalletType.cash,
     currencyCode: 'VND',
@@ -84,7 +84,7 @@ void main() {
       when(
         categoryRepo.getByLedgerId(personalLedger.id),
       ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, foodCategory]));
-      when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
       return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
     },
     act: (bloc) => bloc.add(const WorkspaceSettingsEvent.started()),
@@ -114,7 +114,7 @@ void main() {
       });
       when(ledgerRepo.bootstrapPersonalLedger()).thenReturn(TaskEither.right(personalLedger.id));
       when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-      when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
       return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
     },
     act: (bloc) => bloc.add(const WorkspaceSettingsEvent.started()),
@@ -400,7 +400,7 @@ void main() {
       final walletRepo = MockWalletRepository();
       when(ledgerRepo.delete(personalLedger.id)).thenReturn(TaskEither.right(unit));
       when(categoryRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right([salaryCategory]));
-      when(walletRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right(const <Wallet>[]));
       return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
     },
     seed: () => WorkspaceSettingsState(
@@ -811,12 +811,11 @@ void main() {
   );
 
   blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
-    'switches active ledger and loads its categories and wallets on ledgerSelected',
+    'switches active ledger and loads its categories without reloading wallets on ledgerSelected',
     build: () {
       final categoryRepo = MockCategoryRepository();
       final walletRepo = MockWalletRepository();
       when(categoryRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right([salaryCategory]));
-      when(walletRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
       return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, walletRepo);
     },
     seed: () => WorkspaceSettingsState(
@@ -842,7 +841,217 @@ void main() {
         ledgers: [personalLedger, workLedger],
         selectedLedgerId: workLedger.id,
         categories: [salaryCategory],
+        wallets: [cashWallet],
+      ),
+    ],
+  );
+
+  final createdBankWallet = Wallet(
+    id: 'wallet-2',
+    ownerId: 'uid-123',
+    name: 'Vietcombank',
+    type: WalletType.bank,
+    currencyCode: 'VND',
+    openingBalanceMinor: 5000000,
+    currentBalanceMinor: 5000000,
+    sortOrder: 2,
+    isArchived: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    icon: 'landmark',
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'creates a user-owned wallet and appends it to state',
+    build: () {
+      final walletRepo = MockWalletRepository();
+      when(
+        walletRepo.create(
+          name: 'Vietcombank',
+          type: WalletType.bank,
+          currencyCode: 'VND',
+          openingBalanceMinor: 5000000,
+          icon: 'landmark',
+          sortOrder: 2,
+        ),
+      ).thenReturn(TaskEither.right(createdBankWallet));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), MockCategoryRepository(), walletRepo);
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      wallets: [cashWallet],
+    ),
+    act: (bloc) => bloc.add(
+      const WorkspaceSettingsEvent.walletCreated(
+        name: 'Vietcombank',
+        type: WalletType.bank,
+        currencyCode: 'VND',
+        openingBalanceMinor: 5000000,
+        icon: 'landmark',
+      ),
+    ),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.createWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.createWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet, createdBankWallet],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'updates a wallet and replaces it in state, and emits WalletCurrencyLockedFailure on currency lock error',
+    build: () {
+      final walletRepo = MockWalletRepository();
+      when(
+        walletRepo.update(
+          id: cashWallet.id,
+          name: 'Ví tiền mặt',
+          type: WalletType.cash,
+          currencyCode: 'VND',
+          openingBalanceMinor: 1000000,
+          icon: 'banknote',
+        ),
+      ).thenReturn(
+        TaskEither.right(
+          cashWallet.copyWith(name: 'Ví tiền mặt', openingBalanceMinor: 1000000, currentBalanceMinor: 1000000),
+        ),
+      );
+      when(
+        walletRepo.update(
+          id: cashWallet.id,
+          name: 'Ví tiền mặt',
+          type: WalletType.cash,
+          currencyCode: 'USD',
+          openingBalanceMinor: 1000000,
+          icon: 'banknote',
+        ),
+      ).thenReturn(TaskEither.left(const WalletCurrencyLockedFailure()));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), MockCategoryRepository(), walletRepo);
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      wallets: [cashWallet],
+    ),
+    act: (bloc) async {
+      bloc.add(
+        WorkspaceSettingsEvent.walletUpdated(
+          id: cashWallet.id,
+          name: 'Ví tiền mặt',
+          type: WalletType.cash,
+          currencyCode: 'VND',
+          openingBalanceMinor: 1000000,
+          icon: 'banknote',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        WorkspaceSettingsEvent.walletUpdated(
+          id: cashWallet.id,
+          name: 'Ví tiền mặt',
+          type: WalletType.cash,
+          currencyCode: 'USD',
+          openingBalanceMinor: 1000000,
+          icon: 'banknote',
+        ),
+      );
+    },
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.updateWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.updateWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet.copyWith(name: 'Ví tiền mặt', openingBalanceMinor: 1000000, currentBalanceMinor: 1000000)],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.updateWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet.copyWith(name: 'Ví tiền mặt', openingBalanceMinor: 1000000, currentBalanceMinor: 1000000)],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.updateWallet,
+        error: const AppError(FailureType.custom, code: WalletCurrencyLockedFailure.failureCode),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet.copyWith(name: 'Ví tiền mặt', openingBalanceMinor: 1000000, currentBalanceMinor: 1000000)],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'deletes an unused wallet and removes it from state',
+    build: () {
+      final walletRepo = MockWalletRepository();
+      when(walletRepo.delete(cashWallet.id)).thenReturn(TaskEither.right(unit));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), MockCategoryRepository(), walletRepo);
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      wallets: [cashWallet],
+    ),
+    act: (bloc) => bloc.add(WorkspaceSettingsEvent.walletDeleted(cashWallet.id)),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.deleteWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.deleteWallet,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
         wallets: const <Wallet>[],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'rejects deleting a wallet with transactions without calling repository',
+    build: () => WorkspaceSettingsBloc(MockLedgerRepository(), MockCategoryRepository(), MockWalletRepository()),
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      wallets: [cashWallet.copyWith(transactionCount: 3)],
+    ),
+    act: (bloc) => bloc.add(WorkspaceSettingsEvent.walletDeleted(cashWallet.id)),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.deleteWallet,
+        error: const AppError(FailureType.custom, code: WalletInUseFailure.failureCode),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        wallets: [cashWallet.copyWith(transactionCount: 3)],
       ),
     ],
   );

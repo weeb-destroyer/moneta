@@ -66,7 +66,7 @@ void main() {
   );
   final cashWallet = Wallet(
     id: 'wallet-1',
-    ledgerId: 'ledger-1',
+    ownerId: 'uid-123',
     name: 'Tiền mặt',
     type: WalletType.cash,
     currencyCode: 'VND',
@@ -81,7 +81,7 @@ void main() {
 
   for (final size in [const Size(390, 844), const Size(840, 900), const Size(1440, 900)]) {
     testWidgets(
-      'renders ledgers and categories with enabled controls while wallet CRUD stays disabled at ${size.width}x${size.height}',
+      'renders ledgers, categories, and wallets with enabled controls across viewports at ${size.width}x${size.height}',
       (tester) async {
         await _setViewport(tester, size);
         final ledgerRepo = MockLedgerRepository();
@@ -91,7 +91,7 @@ void main() {
         when(
           categoryRepo.getByLedgerId(personalLedger.id),
         ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, foodCategory]));
-        when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+        when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
 
         await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
 
@@ -119,7 +119,7 @@ void main() {
         final createWallet = tester.widget<AppButton>(find.byKey(Key(AppKeys.workspaceSettings.createWalletButton)));
         expect(createLedger.onPressed, isNotNull);
         expect(createCategory.onPressed, isNotNull);
-        expect(createWallet.onPressed, isNull);
+        expect(createWallet.onPressed, isNotNull);
 
         final enabledKeys = <Key>{
           Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id)),
@@ -127,13 +127,15 @@ void main() {
           Key(AppKeys.workspaceSettings.editCategoryButton(salaryCategory.id)),
           Key(AppKeys.workspaceSettings.editCategoryButton(bonusSubcategory.id)),
           Key(AppKeys.workspaceSettings.editCategoryButton(foodCategory.id)),
+          Key(AppKeys.workspaceSettings.editWalletButton(cashWallet.id)),
+          Key(AppKeys.workspaceSettings.deleteWalletButton(cashWallet.id)),
         };
 
         for (final key in enabledKeys) {
           expect(tester.widget<IconButton>(find.byKey(key)).onPressed, isNotNull);
         }
 
-        // Other icon buttons (last ledger delete, categories with children/transactions, wallet edit/delete) remain disabled.
+        // Other icon buttons (last ledger delete, categories with children/transactions) remain disabled.
         for (final iconButton in tester.widgetList<IconButton>(find.byType(IconButton))) {
           if (enabledKeys.contains(iconButton.key)) continue;
           expect(iconButton.onPressed, isNull);
@@ -166,7 +168,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND')).thenReturn(TaskEither.right(createdLedger));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
@@ -212,7 +214,7 @@ void main() {
     final updatedPersonal = personalLedger.copyWith(name: 'Cá nhân Mới');
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, emptyLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân Mới', baseCurrencyCode: 'VND'),
     ).thenReturn(TaskEither.right(updatedPersonal));
@@ -268,7 +270,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       ledgerRepo.duplicate(sourceLedgerId: personalLedger.id, name: 'Cá nhân (Bản sao)', baseCurrencyCode: 'VND'),
     ).thenReturn(TaskEither.right(copiedLedger));
@@ -310,7 +312,7 @@ void main() {
     final walletRepo = MockWalletRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân', baseCurrencyCode: 'VND'),
     ).thenReturn(TaskEither.left(const LedgerBaseCurrencyLockedFailure()));
@@ -345,7 +347,7 @@ void main() {
     final walletRepo = MockWalletRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND'),
     ).thenReturn(TaskEither.left(const LedgerDefaultFailure()));
@@ -391,7 +393,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, secondLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(ledgerRepo.delete(secondLedger.id)).thenReturn(TaskEither.right(unit));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
@@ -453,7 +455,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, secondLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(ledgerRepo.delete(secondLedger.id)).thenReturn(TaskEither.left(const LedgerLastRemainingFailure()));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
@@ -535,7 +537,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       categoryRepo.create(
         ledgerId: personalLedger.id,
@@ -639,7 +641,7 @@ void main() {
     when(
       categoryRepo.getByLedgerId(personalLedger.id),
     ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, unusedCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       categoryRepo.update(
         id: unusedCategory.id,
@@ -718,7 +720,7 @@ void main() {
     when(
       categoryRepo.getByLedgerId(personalLedger.id),
     ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, unusedCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(categoryRepo.delete(unusedCategory.id)).thenReturn(TaskEither.right(unit));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
@@ -788,7 +790,7 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([unusedCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(categoryRepo.delete(unusedCategory.id)).thenReturn(TaskEither.left(const CategoryInUseFailure()));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
@@ -852,9 +854,8 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, workLedger]));
     when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(categoryRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right([workRootCategory]));
-    when(walletRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
     when(
       categoryRepo.create(
         ledgerId: workLedger.id,
@@ -938,9 +939,8 @@ void main() {
     );
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalWithCount, loveLedger]));
     when(categoryRepo.getByLedgerId(personalWithCount.id)).thenReturn(TaskEither.right([foodCategory]));
-    when(walletRepo.getByLedgerId(personalWithCount.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(categoryRepo.getByLedgerId(loveLedger.id)).thenReturn(TaskEither.right([loveCategory]));
-    when(walletRepo.getByLedgerId(loveLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
 
@@ -968,6 +968,147 @@ void main() {
     verify(categoryRepo.getByLedgerId(loveLedger.id)).called(1);
     expect(find.text('Hẹn hò'), findsOneWidget);
     expect(find.text('Ăn uống'), findsNothing);
+  });
+
+  testWidgets('creates, edits, and deletes a wallet from SettingsWalletsCard dialogs', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final createdWallet = Wallet(
+      id: 'wallet-2',
+      ownerId: 'uid-123',
+      name: 'Vietcombank',
+      type: WalletType.cash,
+      currencyCode: 'VND',
+      openingBalanceMinor: 2500000,
+      currentBalanceMinor: 2500000,
+      sortOrder: 2,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      icon: 'banknote',
+    );
+    final updatedWallet = createdWallet.copyWith(
+      name: 'VCB Chính',
+      openingBalanceMinor: 3000000,
+      currentBalanceMinor: 3000000,
+    );
+
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      walletRepo.create(
+        name: 'Vietcombank',
+        type: WalletType.cash,
+        currencyCode: 'VND',
+        openingBalanceMinor: 2500000,
+        icon: 'banknote',
+        sortOrder: 2,
+      ),
+    ).thenReturn(TaskEither.right(createdWallet));
+    when(
+      walletRepo.update(
+        id: createdWallet.id,
+        name: 'VCB Chính',
+        type: WalletType.cash,
+        currencyCode: 'VND',
+        openingBalanceMinor: 3000000,
+        icon: 'banknote',
+      ),
+    ).thenReturn(TaskEither.right(updatedWallet));
+    when(walletRepo.delete(createdWallet.id)).thenReturn(TaskEither.right(unit));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Create wallet
+    final createButton = find.byKey(Key(AppKeys.workspaceSettings.createWalletButton));
+    await tester.ensureVisible(createButton);
+    await tester.tap(createButton);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.walletNameField)), 'Vietcombank');
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.walletOpeningBalanceField)), '2.500.000');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.walletFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vietcombank'), findsOneWidget);
+    expect(find.text('2.500.000 ₫'), findsOneWidget);
+
+    // Edit wallet
+    final editButton = find.byKey(Key(AppKeys.workspaceSettings.editWalletButton(createdWallet.id)));
+    await tester.ensureVisible(editButton);
+    await tester.tap(editButton);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.walletNameField)), 'VCB Chính');
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.walletOpeningBalanceField)), '3000000');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.walletFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VCB Chính'), findsOneWidget);
+    expect(find.text('3.000.000 ₫'), findsOneWidget);
+
+    // Delete wallet
+    final deleteButton = find.byKey(Key(AppKeys.workspaceSettings.deleteWalletButton(createdWallet.id)));
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteWalletConfirmButton)));
+    await tester.pumpAndSettle();
+
+    verify(walletRepo.delete(createdWallet.id)).called(1);
+    expect(find.text('VCB Chính'), findsNothing);
+  });
+
+  testWidgets('disables wallet deletion and locks currency when wallet has transactions', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final usedWallet = cashWallet.copyWith(transactionCount: 5);
+
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([usedWallet]));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final deleteButton = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.workspaceSettings.deleteWalletButton(usedWallet.id))),
+    );
+    expect(deleteButton.onPressed, isNull);
+
+    final editButton = find.byKey(Key(AppKeys.workspaceSettings.editWalletButton(usedWallet.id)));
+    await tester.ensureVisible(editButton);
+    await tester.tap(editButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Không thể đổi đơn vị tiền tệ sau khi ví đã có giao dịch.'), findsOneWidget);
   });
 }
 

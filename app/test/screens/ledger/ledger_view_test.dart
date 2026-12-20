@@ -44,7 +44,7 @@ void main() {
   );
   final walletCash = Wallet(
     id: 'wallet-1',
-    ledgerId: 'ledger-1',
+    ownerId: 'uid-1',
     name: 'Tiền mặt',
     type: WalletType.cash,
     currencyCode: 'VND',
@@ -102,7 +102,6 @@ void main() {
     when(categoryRepo.getAll()).thenReturn(TaskEither.right([categoryFood]));
     when(categoryRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([categoryFood]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
-    when(walletRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([walletCash]));
     when(
       transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt),
     ).thenReturn(TaskEither.right([currentMonthTx]));

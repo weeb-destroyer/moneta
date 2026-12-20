@@ -32,7 +32,7 @@ void main() {
   );
   final walletCash = Wallet(
     id: 'wallet-1',
-    ledgerId: 'ledger-1',
+    ownerId: 'uid-1',
     name: 'Tiền mặt',
     type: WalletType.cash,
     currencyCode: 'VND',
@@ -109,7 +109,7 @@ void main() {
     build: () {
       when(ledgerRepo.getAll()).thenReturn(TaskEither.right([ledger1]));
       when(categoryRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([categoryFood]));
-      when(walletRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([walletCash]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
         transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
       ).thenReturn(TaskEither.right([expenseTx, incomeTx]));
@@ -226,7 +226,7 @@ void main() {
           note: 'Cơm trưa',
         ),
       ).thenReturn(TaskEither.right(expenseTx));
-      when(walletRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([walletCash]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
         transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
       ).thenReturn(TaskEither.right([expenseTx]));
@@ -298,7 +298,7 @@ void main() {
         }
         return TaskEither.right(expenseTx);
       });
-      when(walletRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([walletCash]));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
         transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
       ).thenReturn(TaskEither.right([expenseTx]));

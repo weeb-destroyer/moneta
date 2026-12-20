@@ -8,8 +8,8 @@ abstract class WalletDto with _$WalletDto {
     /// Unique wallet UUID.
     required String id,
 
-    /// Owning ledger UUID.
-    @JsonKey(name: 'ledger_id') required String ledgerId,
+    /// Firebase Auth UID of the wallet owner.
+    @JsonKey(name: 'owner_id') required String ownerId,
 
     /// Human-readable wallet name.
     required String name,
@@ -43,6 +43,16 @@ abstract class WalletDto with _$WalletDto {
 
     /// Optional hex display color.
     String? color,
+
+    /// Embedded PostgREST aggregate list for transactions using this wallet as source.
+    @JsonKey(name: 'source_transactions')
+    @Default(<TransactionCountDto>[])
+    List<TransactionCountDto> sourceTransactions,
+
+    /// Embedded PostgREST aggregate list for transactions using this wallet as transfer destination.
+    @JsonKey(name: 'destination_transactions')
+    @Default(<TransactionCountDto>[])
+    List<TransactionCountDto> destinationTransactions,
   }) = _WalletDto;
 
   /// Decodes a [WalletDto] from a JSON map.
@@ -53,9 +63,11 @@ abstract class WalletDto with _$WalletDto {
 extension WalletDtoX on WalletDto {
   /// Converts this API response to its domain [Wallet] representation.
   Wallet toDomain() {
+    final sourceCount = sourceTransactions.isEmpty ? 0 : sourceTransactions.first.count;
+    final destinationCount = destinationTransactions.isEmpty ? 0 : destinationTransactions.first.count;
     return Wallet(
       id: id,
-      ledgerId: ledgerId,
+      ownerId: ownerId,
       name: name,
       type: _parseWalletType(type),
       currencyCode: currencyCode,
@@ -67,6 +79,7 @@ extension WalletDtoX on WalletDto {
       isArchived: isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      transactionCount: sourceCount + destinationCount,
     );
   }
 }

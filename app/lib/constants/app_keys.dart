@@ -126,6 +126,36 @@ class _WorkspaceSettingsKeys {
   /// Identifies the add-wallet button.
   String get createWalletButton => 'settingsCreateWalletButton';
 
+  /// Identifies the edit-wallet icon button for the wallet with [id].
+  String editWalletButton(String id) => 'settingsEditWalletButton_$id';
+
+  /// Identifies the delete-wallet icon button for the wallet with [id].
+  String deleteWalletButton(String id) => 'settingsDeleteWalletButton_$id';
+
+  /// Identifies the wallet name input field in the wallet form dialog.
+  String get walletNameField => 'settingsWalletNameField';
+
+  /// Identifies the wallet type dropdown in the wallet form dialog.
+  String get walletTypeField => 'settingsWalletTypeField';
+
+  /// Identifies the wallet currency dropdown in the wallet form dialog.
+  String get walletCurrencyField => 'settingsWalletCurrencyField';
+
+  /// Identifies the wallet opening balance input field in the wallet form dialog.
+  String get walletOpeningBalanceField => 'settingsWalletOpeningBalanceField';
+
+  /// Identifies the cancel button in the wallet form dialog.
+  String get walletFormCancelButton => 'settingsWalletFormCancelButton';
+
+  /// Identifies the submit button in the wallet form dialog.
+  String get walletFormSubmitButton => 'settingsWalletFormSubmitButton';
+
+  /// Identifies the cancel button in the delete-wallet confirmation dialog.
+  String get deleteWalletCancelButton => 'settingsDeleteWalletCancelButton';
+
+  /// Identifies the confirm button in the delete-wallet confirmation dialog.
+  String get deleteWalletConfirmButton => 'settingsDeleteWalletConfirmButton';
+
   /// Identifies the category ledger pill tab for the ledger with [id].
   String categoryLedgerTab(String id) => 'settingsCategoryLedgerTab_$id';
 

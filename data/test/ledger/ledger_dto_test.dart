@@ -64,7 +64,7 @@ void main() {
     test('decodes Supabase row and maps wallet type and minor balances', () {
       final dto = WalletDto.fromJson({
         'id': 'wallet-1',
-        'ledger_id': 'ledger-1',
+        'owner_id': 'uid-123',
         'name': 'Tiền mặt',
         'type': 'cash',
         'currency_code': 'VND',

@@ -8,7 +8,7 @@ part 'wallet.freezed.dart';
 part 'wallet_failure.dart';
 part 'wallet_repository.dart';
 
-/// A money account or wallet belonging to a ledger.
+/// A money account or wallet owned by the signed-in user, usable across all ledgers.
 @freezed
 abstract class Wallet with _$Wallet {
   /// Creates a wallet entity.
@@ -16,8 +16,8 @@ abstract class Wallet with _$Wallet {
     /// Unique wallet identifier (UUID).
     required String id,
 
-    /// Owning ledger identifier (UUID).
-    required String ledgerId,
+    /// Firebase Auth UID of the wallet owner.
+    required String ownerId,
 
     /// Human-readable wallet name.
     required String name,
@@ -51,5 +51,8 @@ abstract class Wallet with _$Wallet {
 
     /// Optional hex display color.
     String? color,
+
+    /// Total number of transactions referencing this wallet as source or destination.
+    @Default(0) int transactionCount,
   }) = _Wallet;
 }

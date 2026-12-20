@@ -35,6 +35,9 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
     on<_WorkspaceSettingsCategoryCreated>(_onCategoryCreated);
     on<_WorkspaceSettingsCategoryUpdated>(_onCategoryUpdated);
     on<_WorkspaceSettingsCategoryDeleted>(_onCategoryDeleted);
+    on<_WorkspaceSettingsWalletCreated>(_onWalletCreated);
+    on<_WorkspaceSettingsWalletUpdated>(_onWalletUpdated);
+    on<_WorkspaceSettingsWalletDeleted>(_onWalletDeleted);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty), then loads categories and wallets.
@@ -85,7 +88,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
 
     final activeLedgerId = ledgers.first.id;
     final categoriesFuture = _categoryRepository.getByLedgerId(activeLedgerId).run();
-    final walletsFuture = _walletRepository.getByLedgerId(activeLedgerId).run();
+    final walletsFuture = _walletRepository.getAll().run();
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;
 
@@ -154,7 +157,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
 
     if (state.selectedLedgerId == null) {
       final categoriesFuture = _categoryRepository.getByLedgerId(created.id).run();
-      final walletsFuture = _walletRepository.getByLedgerId(created.id).run();
+      final walletsFuture = _walletRepository.getAll().run();
       final categoriesResult = await categoriesFuture;
       final walletsResult = await walletsFuture;
 
@@ -279,10 +282,11 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
     }
 
     final remainingLedgers = state.ledgers.where((ledger) => ledger.id != event.id).toList(growable: false);
+    final walletsFuture = _walletRepository.getAll().run();
+
     if (state.selectedLedgerId == event.id && remainingLedgers.isNotEmpty) {
       final nextLedgerId = remainingLedgers.first.id;
       final categoriesFuture = _categoryRepository.getByLedgerId(nextLedgerId).run();
-      final walletsFuture = _walletRepository.getByLedgerId(nextLedgerId).run();
       final categoriesResult = await categoriesFuture;
       final walletsResult = await walletsFuture;
 
@@ -325,10 +329,12 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
       return;
     }
 
-    emit(state.copyWith(status: AppStatus.success, error: null, ledgers: remainingLedgers));
+    final walletsResult = await walletsFuture;
+    final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
+    emit(state.copyWith(status: AppStatus.success, error: null, ledgers: remainingLedgers, wallets: updatedWallets));
   }
 
-  /// Switches the active ledger and loads its categories and wallets.
+  /// Switches the active ledger and loads its categories.
   Future<void> _onLedgerSelected(_WorkspaceSettingsLedgerSelected event, Emitter<WorkspaceSettingsState> emit) async {
     if (state.isLoading || state.selectedLedgerId == event.ledgerId) return;
 
@@ -341,20 +347,11 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
       ),
     );
 
-    final categoriesFuture = _categoryRepository.getByLedgerId(event.ledgerId).run();
-    final walletsFuture = _walletRepository.getByLedgerId(event.ledgerId).run();
-    final categoriesResult = await categoriesFuture;
-    final walletsResult = await walletsFuture;
+    final categoriesResult = await _categoryRepository.getByLedgerId(event.ledgerId).run();
 
     final categoriesFailure = categoriesResult.fold((f) => f, (_) => null);
     if (categoriesFailure != null) {
       emit(state.copyWith(status: AppStatus.failure, error: categoriesFailure.toAppError()));
-      return;
-    }
-
-    final walletsFailure = walletsResult.fold((f) => f, (_) => null);
-    if (walletsFailure != null) {
-      emit(state.copyWith(status: AppStatus.failure, error: walletsFailure.toAppError()));
       return;
     }
 
@@ -364,7 +361,6 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
         error: null,
         selectedLedgerId: event.ledgerId,
         categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
-        wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
       ),
     );
   }
@@ -496,6 +492,107 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
     emit(
       state.copyWith(status: AppStatus.success, error: null, ledgers: updatedLedgers, categories: remainingCategories),
     );
+  }
+
+  /// Creates a new user-owned wallet and appends it to [WorkspaceSettingsState.wallets].
+  Future<void> _onWalletCreated(_WorkspaceSettingsWalletCreated event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    emit(
+      state.copyWith(status: AppStatus.loading, activeOperation: WorkspaceSettingsOperation.createWallet, error: null),
+    );
+
+    final nextSortOrder = state.wallets.isEmpty
+        ? 1
+        : state.wallets.map((wallet) => wallet.sortOrder).reduce((a, b) => a > b ? a : b) + 1;
+
+    final result = await _walletRepository
+        .create(
+          name: event.name,
+          type: event.type,
+          currencyCode: event.currencyCode,
+          openingBalanceMinor: event.openingBalanceMinor,
+          icon: event.icon,
+          sortOrder: nextSortOrder,
+        )
+        .run();
+
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final created = result.fold((_) => null, (value) => value)!;
+    emit(state.copyWith(status: AppStatus.success, error: null, wallets: [...state.wallets, created]));
+  }
+
+  /// Updates an existing wallet and replaces it in [WorkspaceSettingsState.wallets].
+  Future<void> _onWalletUpdated(_WorkspaceSettingsWalletUpdated event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    emit(
+      state.copyWith(status: AppStatus.loading, activeOperation: WorkspaceSettingsOperation.updateWallet, error: null),
+    );
+
+    final result = await _walletRepository
+        .update(
+          id: event.id,
+          name: event.name,
+          type: event.type,
+          currencyCode: event.currencyCode,
+          openingBalanceMinor: event.openingBalanceMinor,
+          icon: event.icon,
+        )
+        .run();
+
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final updated = result.fold((_) => null, (value) => value)!;
+    final updatedWallets = [for (final wallet in state.wallets) wallet.id == updated.id ? updated : wallet];
+    emit(state.copyWith(status: AppStatus.success, error: null, wallets: updatedWallets));
+  }
+
+  /// Deletes an unused wallet when it has no recorded transactions.
+  Future<void> _onWalletDeleted(_WorkspaceSettingsWalletDeleted event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    Wallet? target;
+    for (final wallet in state.wallets) {
+      if (wallet.id == event.id) {
+        target = wallet;
+        break;
+      }
+    }
+
+    if (target != null && target.transactionCount > 0) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          activeOperation: WorkspaceSettingsOperation.deleteWallet,
+          error: const WalletInUseFailure().toAppError(),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(status: AppStatus.loading, activeOperation: WorkspaceSettingsOperation.deleteWallet, error: null),
+    );
+
+    final result = await _walletRepository.delete(event.id).run();
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final remainingWallets = state.wallets.where((wallet) => wallet.id != event.id).toList(growable: false);
+    emit(state.copyWith(status: AppStatus.success, error: null, wallets: remainingWallets));
   }
 
   /// Returns [ledgers] with the matching ledger's `categoryCount` shifted by [delta], clamped at zero.
