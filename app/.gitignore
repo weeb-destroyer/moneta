@@ -38,3 +38,6 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+
+# Firebase Hosting cache
+.firebase/

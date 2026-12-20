@@ -55,6 +55,19 @@ cd app
 flutter build web --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
 ```
 
+## Web deployment (Firebase Hosting)
+
+Firebase Hosting is configured in `app/firebase.json` and `app/.firebaserc` (project `moneta-b40ec`) to serve `app/build/web` with SPA rewrites to `/index.html` and `Cache-Control: no-cache` on Flutter bootstrap entrypoints.
+
+From `app/`:
+
+```sh
+flutter build web --release --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
+firebase deploy --only hosting
+```
+
+Ensure every production and custom domain (for example `https://moneta-b40ec.web.app/**` and `https://moneta-b40ec.firebaseapp.com/**`) is listed under **Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs** so Google OAuth sign-in redirects back to the deployed origin.
+
 The app and data suites make missed pointer hit-test warnings fatal through
 `test/flutter_test_config.dart`. Target a hit-testable widget when tapping. Use
 `warnIfMissed: false` only when the test intentionally taps a disabled or
