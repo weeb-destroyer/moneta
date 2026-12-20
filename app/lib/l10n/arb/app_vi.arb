@@ -128,6 +128,39 @@
   "settings_ledgers_subtitle": "Tách biệt sổ sách cá nhân, công việc, kinh doanh hoặc du lịch.",
   "settings_ledgers_createAction": "Tạo sổ cái mới",
   "settings_ledgers_empty": "Chưa có sổ cái nào.",
+  "settings_ledgers_createTitle": "Tạo sổ cái mới",
+  "settings_ledgers_editTitle": "Chỉnh sửa sổ cái",
+  "settings_ledgers_duplicateTitle": "Nhân bản sổ cái",
+  "settings_ledgers_duplicateDescription": "Sao chép các danh mục và ví đang hoạt động với số dư đầu kỳ bằng 0. Giao dịch sẽ không được sao chép.",
+  "settings_ledgers_copyName": "{name} (Bản sao)",
+  "@settings_ledgers_copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_ledgers_nameLabel": "Tên sổ cái",
+  "settings_ledgers_nameHint": "VD: Cá nhân, Công việc, Du lịch",
+  "settings_ledgers_nameTooLong": "Tên sổ cái không được vượt quá 100 ký tự.",
+  "settings_ledgers_currencyLabel": "Đơn vị tiền tệ gốc",
+  "settings_ledgers_currencyLockedHint": "Không thể đổi tiền tệ gốc sau khi sổ đã có giao dịch.",
+  "settings_ledgers_createSubmit": "Tạo sổ cái",
+  "settings_ledgers_editSubmit": "Lưu thay đổi",
+  "settings_ledgers_duplicateSubmit": "Nhân bản",
+  "settings_ledgers_saveError": "Không thể lưu thay đổi sổ cái. Vui lòng thử lại.",
+  "settings_ledgers_error_currencyLocked": "Không thể đổi đơn vị tiền tệ gốc của sổ đã có giao dịch.",
+  "settings_ledgers_deleteTitle": "Xóa sổ cái?",
+  "settings_ledgers_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa sổ cái \"{name}\"? Toàn bộ ví, danh mục và giao dịch trong sổ này sẽ bị xóa vĩnh viễn.",
+  "@settings_ledgers_deleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_ledgers_cannotDeleteLastTooltip": "Không thể xóa sổ cái duy nhất còn lại",
+  "settings_ledgers_error_lastRemaining": "Bạn phải giữ lại ít nhất một sổ cái.",
   "settings_categories_title": "Danh mục & Danh mục phụ",
   "settings_categories_subtitle": "Tạo mới, đổi tên hoặc sắp xếp danh mục chi tiêu, thu nhập và danh mục phụ.",
   "settings_categories_createAction": "Thêm danh mục",
@@ -163,6 +196,7 @@
     }
   },
   "settings_action_edit": "Chỉnh sửa",
+  "settings_action_duplicate": "Nhân bản",
   "settings_action_delete": "Xóa",
   "settings_monthYear": "MM/yyyy",
   "settings_shortDate": "dd/MM/yyyy",

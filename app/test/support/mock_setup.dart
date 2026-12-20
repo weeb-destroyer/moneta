@@ -23,6 +23,8 @@ void setUpTestMocks() {
   _registerTask<SessionFailure, Session?>(const SessionDefaultFailure());
   _registerTask<UserFailure, User>(const UserUnknownFailure());
   _registerTask<LedgerFailure, String>(const LedgerDefaultFailure());
+  _registerTask<LedgerFailure, Unit>(const LedgerDefaultFailure());
+  _registerTask<LedgerFailure, Ledger>(const LedgerDefaultFailure());
   _registerTask<LedgerFailure, List<Ledger>>(const LedgerDefaultFailure());
   _registerTask<CategoryFailure, List<Category>>(const CategoryDefaultFailure());
   _registerTask<WalletFailure, List<Wallet>>(const WalletDefaultFailure());

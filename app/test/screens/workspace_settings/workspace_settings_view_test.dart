@@ -81,7 +81,7 @@ void main() {
 
   for (final size in [const Size(390, 844), const Size(840, 900), const Size(1440, 900)]) {
     testWidgets(
-      'renders ledgers, categories, and wallets with disabled CRUD controls at ${size.width}x${size.height}',
+      'renders ledgers with enabled create/edit/duplicate controls while other CRUD stays disabled at ${size.width}x${size.height}',
       (tester) async {
         await _setViewport(tester, size);
         final ledgerRepo = MockLedgerRepository();
@@ -117,11 +117,24 @@ void main() {
           find.byKey(Key(AppKeys.workspaceSettings.createCategoryButton)),
         );
         final createWallet = tester.widget<AppButton>(find.byKey(Key(AppKeys.workspaceSettings.createWalletButton)));
-        expect(createLedger.onPressed, isNull);
+        expect(createLedger.onPressed, isNotNull);
         expect(createCategory.onPressed, isNull);
         expect(createWallet.onPressed, isNull);
 
+        final editLedger = tester.widget<IconButton>(
+          find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id))),
+        );
+        final duplicateLedger = tester.widget<IconButton>(
+          find.byKey(Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id))),
+        );
+        expect(editLedger.onPressed, isNotNull);
+        expect(duplicateLedger.onPressed, isNotNull);
+
+        // Other icon buttons (ledger delete, category/wallet edit/delete) remain disabled.
+        final editKey = Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id));
+        final duplicateKey = Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id));
         for (final iconButton in tester.widgetList<IconButton>(find.byType(IconButton))) {
+          if (iconButton.key == editKey || iconButton.key == duplicateKey) continue;
           expect(iconButton.onPressed, isNull);
         }
 
@@ -136,6 +149,334 @@ void main() {
       },
     );
   }
+
+  testWidgets('creates a new ledger from the modal dialog', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final createdLedger = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Du lịch',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND')).thenReturn(TaskEither.right(createdLedger));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.createLedgerButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.ledgerNameField)), '  Du lịch  ');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND')).called(1);
+    expect(find.text('Du lịch'), findsOneWidget);
+  });
+
+  testWidgets('locks base currency when editing a ledger with transactions and allows editing when zero', (
+    tester,
+  ) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final emptyLedger = Ledger(
+      id: 'ledger-empty',
+      ownerId: 'uid-123',
+      name: 'Trống',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    final updatedPersonal = personalLedger.copyWith(name: 'Cá nhân Mới');
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, emptyLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân Mới', baseCurrencyCode: 'VND'),
+    ).thenReturn(TaskEither.right(updatedPersonal));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Edit ledger with transactions -> currency locked
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id))));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_ledgers_currencyLockedHint), findsOneWidget);
+
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.ledgerNameField)), 'Cá nhân Mới');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân Mới', baseCurrencyCode: 'VND')).called(1);
+    expect(find.text('Cá nhân Mới'), findsOneWidget);
+
+    // Edit ledger with zero transactions -> currency unlocked (no locked hint)
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(emptyLedger.id))));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.settings_ledgers_currencyLockedHint), findsNothing);
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormCancelButton)));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('duplicates a ledger with prefilled copy name', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final copiedLedger = Ledger(
+      id: 'ledger-copy',
+      ownerId: 'uid-123',
+      name: 'Cá nhân (Bản sao)',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      ledgerRepo.duplicate(sourceLedgerId: personalLedger.id, name: 'Cá nhân (Bản sao)', baseCurrencyCode: 'VND'),
+    ).thenReturn(TaskEither.right(copiedLedger));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id))));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_ledgers_duplicateDescription), findsOneWidget);
+    final nameField = tester.widget<TextField>(find.byKey(Key(AppKeys.workspaceSettings.ledgerNameField)));
+    expect(nameField.controller?.text, 'Cá nhân (Bản sao)');
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      ledgerRepo.duplicate(sourceLedgerId: personalLedger.id, name: 'Cá nhân (Bản sao)', baseCurrencyCode: 'VND'),
+    ).called(1);
+    expect(find.text('Cá nhân (Bản sao)'), findsOneWidget);
+  });
+
+  testWidgets('shows localized snackbar when base currency is locked error occurs', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân', baseCurrencyCode: 'VND'),
+    ).thenReturn(TaskEither.left(const LedgerBaseCurrencyLockedFailure()));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_ledgers_error_currencyLocked), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('shows localized save error snackbar on generic ledger save failure', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND'),
+    ).thenReturn(TaskEither.left(const LedgerDefaultFailure()));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.createLedgerButton)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.ledgerNameField)), 'Du lịch');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.ledgerFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_ledgers_saveError), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('disables delete when only 1 ledger remains and deletes after confirmation when 2+ exist', (
+    tester,
+  ) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final secondLedger = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Công việc',
+      baseCurrencyCode: 'USD',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, secondLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(ledgerRepo.delete(secondLedger.id)).thenReturn(TaskEither.right(unit));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+
+    // Both ledgers have delete enabled when 2 ledgers exist
+    final deleteSecondButton = find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerButton(secondLedger.id)));
+    expect(tester.widget<IconButton>(deleteSecondButton).onPressed, isNotNull);
+
+    // Open confirmation dialog and cancel first
+    await tester.tap(deleteSecondButton);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settings_ledgers_deleteTitle), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerCancelButton)));
+    await tester.pumpAndSettle();
+    verifyNever(ledgerRepo.delete(secondLedger.id));
+
+    // Confirm deletion
+    await tester.tap(deleteSecondButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerConfirmButton)));
+    await tester.pumpAndSettle();
+
+    verify(ledgerRepo.delete(secondLedger.id)).called(1);
+    expect(find.text('Công việc'), findsNothing);
+
+    // Only 1 ledger remains -> delete button is now disabled with localized tooltip
+    final deleteRemaining = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerButton(personalLedger.id))),
+    );
+    expect(deleteRemaining.onPressed, isNull);
+    expect(deleteRemaining.tooltip, l10n.settings_ledgers_cannotDeleteLastTooltip);
+  });
+
+  testWidgets('shows localized snackbar when deleting last remaining ledger fails on server', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final secondLedger = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Công việc',
+      baseCurrencyCode: 'USD',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, secondLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(ledgerRepo.delete(secondLedger.id)).thenReturn(TaskEither.left(const LedgerLastRemainingFailure()));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerButton(secondLedger.id))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteLedgerConfirmButton)));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_ledgers_error_lastRemaining), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 
   testWidgets('shows localized network error snackbar on load failure', (tester) async {
     await _setViewport(tester, const Size(1440, 900));

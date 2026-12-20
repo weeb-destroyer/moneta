@@ -128,6 +128,39 @@
   "settings_ledgers_subtitle": "Separate personal, work, business, or travel bookkeeping.",
   "settings_ledgers_createAction": "New ledger",
   "settings_ledgers_empty": "No ledgers yet.",
+  "settings_ledgers_createTitle": "New ledger",
+  "settings_ledgers_editTitle": "Edit ledger",
+  "settings_ledgers_duplicateTitle": "Duplicate ledger",
+  "settings_ledgers_duplicateDescription": "Copies active categories and wallets with zero opening balance. Transactions are not copied.",
+  "settings_ledgers_copyName": "{name} (Copy)",
+  "@settings_ledgers_copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_ledgers_nameLabel": "Ledger name",
+  "settings_ledgers_nameHint": "e.g. Personal, Work, Travel",
+  "settings_ledgers_nameTooLong": "Ledger name must be 100 characters or fewer.",
+  "settings_ledgers_currencyLabel": "Base currency",
+  "settings_ledgers_currencyLockedHint": "Base currency cannot be changed after transactions exist.",
+  "settings_ledgers_createSubmit": "Create ledger",
+  "settings_ledgers_editSubmit": "Save changes",
+  "settings_ledgers_duplicateSubmit": "Duplicate",
+  "settings_ledgers_saveError": "Unable to save ledger changes. Please try again.",
+  "settings_ledgers_error_currencyLocked": "Base currency cannot be changed for a ledger that already has transactions.",
+  "settings_ledgers_deleteTitle": "Delete ledger?",
+  "settings_ledgers_deleteConfirmMessage": "Are you sure you want to delete \"{name}\"? All wallets, categories, and transactions in this ledger will be permanently deleted.",
+  "@settings_ledgers_deleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_ledgers_cannotDeleteLastTooltip": "Cannot delete the last remaining ledger",
+  "settings_ledgers_error_lastRemaining": "You must keep at least one ledger.",
   "settings_categories_title": "Categories & Subcategories",
   "settings_categories_subtitle": "Create, rename, or organize expense, income, and subcategories.",
   "settings_categories_createAction": "Add category",
@@ -163,6 +196,7 @@
     }
   },
   "settings_action_edit": "Edit",
+  "settings_action_duplicate": "Duplicate",
   "settings_action_delete": "Delete",
   "settings_monthYear": "MM/yyyy",
   "settings_shortDate": "MM/dd/yyyy",

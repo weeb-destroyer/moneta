@@ -7,7 +7,7 @@ part 'ledger_api_client.freezed.dart';
 part 'ledger_api_client.g.dart';
 part 'ledger_dto.dart';
 
-/// Remote client for reading and bootstrapping ledgers in Supabase.
+/// Remote client for reading, creating, updating, duplicating, and bootstrapping ledgers in Supabase.
 class LedgerApiClient extends RemoteClient {
   /// Supabase table storing user ledgers.
   static const _ledgersTable = 'ledgers';
@@ -15,8 +15,26 @@ class LedgerApiClient extends RemoteClient {
   /// Supabase RPC that idempotently creates a default personal ledger with starter data.
   static const _bootstrapRpc = 'bootstrap_personal_ledger';
 
+  /// Supabase RPC that creates a new ledger with starter wallets and categories.
+  static const _createRpc = 'create_ledger';
+
+  /// Supabase RPC that duplicates a ledger's active wallets (zero balance) and category hierarchy.
+  static const _duplicateRpc = 'duplicate_ledger';
+
+  /// Supabase RPC that deletes a ledger and its dependent rows while preserving at least one ledger.
+  static const _deleteRpc = 'delete_ledger';
+
   /// PostgREST select projection including embedded transaction count.
   static const _selectWithTransactionCount = '*, transactions(count)';
+
+  /// Column identifying a ledger row.
+  static const _idColumn = 'id';
+
+  /// Column storing the ledger display name.
+  static const _nameColumn = 'name';
+
+  /// Column storing the ISO 4217 base currency code.
+  static const _baseCurrencyCodeColumn = 'base_currency_code';
 
   /// Column used to order ledgers chronologically.
   static const _createdAtColumn = 'created_at';
@@ -38,5 +56,60 @@ class LedgerApiClient extends RemoteClient {
         .select(_selectWithTransactionCount)
         .order(_createdAtColumn, ascending: true);
     return rows.map(LedgerDto.fromJson).toList(growable: false);
+  });
+
+  /// Creates a new ledger via the `create_ledger` RPC and returns the created row.
+  Future<LedgerDto> create({required String name, required String baseCurrencyCode}) => run(() async {
+    final ledgerId =
+        await client.rpc<dynamic>(
+              _createRpc,
+              params: <String, dynamic>{
+                'p_name': name.trim(),
+                'p_base_currency_code': baseCurrencyCode.trim().toUpperCase(),
+              },
+            )
+            as String;
+    final row = await client.from(_ledgersTable).select(_selectWithTransactionCount).eq(_idColumn, ledgerId).single();
+    return LedgerDto.fromJson(row);
+  });
+
+  /// Updates an existing ledger's name and base currency code and returns the updated row.
+  Future<LedgerDto> update({required String id, required String name, required String baseCurrencyCode}) =>
+      run(() async {
+        final row = await client
+            .from(_ledgersTable)
+            .update(<String, dynamic>{
+              _nameColumn: name.trim(),
+              _baseCurrencyCodeColumn: baseCurrencyCode.trim().toUpperCase(),
+            })
+            .eq(_idColumn, id)
+            .select(_selectWithTransactionCount)
+            .single();
+        return LedgerDto.fromJson(row);
+      });
+
+  /// Duplicates an existing ledger via the `duplicate_ledger` RPC and returns the new row.
+  Future<LedgerDto> duplicate({
+    required String sourceLedgerId,
+    required String name,
+    required String baseCurrencyCode,
+  }) => run(() async {
+    final ledgerId =
+        await client.rpc<dynamic>(
+              _duplicateRpc,
+              params: <String, dynamic>{
+                'p_source_ledger_id': sourceLedgerId,
+                'p_name': name.trim(),
+                'p_base_currency_code': baseCurrencyCode.trim().toUpperCase(),
+              },
+            )
+            as String;
+    final row = await client.from(_ledgersTable).select(_selectWithTransactionCount).eq(_idColumn, ledgerId).single();
+    return LedgerDto.fromJson(row);
+  });
+
+  /// Deletes the ledger identified by [id] via the `delete_ledger` RPC.
+  Future<void> delete(String id) => run(() async {
+    await client.rpc<dynamic>(_deleteRpc, params: <String, dynamic>{'p_ledger_id': id});
   });
 }

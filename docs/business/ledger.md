@@ -5,7 +5,7 @@
 Tài liệu này mô tả thiết kế nghiệp vụ và hợp đồng dữ liệu cho **Giai đoạn 1** của tính năng sổ thu chi trong Moneta.
 
 ### Trong phạm vi Giai đoạn 1
-- **Sổ cá nhân duy nhất theo chủ sở hữu** (`ledgers.owner_id` gắn với Firebase Auth UID).
+- **Sổ thu chi cá nhân theo chủ sở hữu** (`ledgers.owner_id` gắn với Firebase Auth UID), hỗ trợ tạo mới, chỉnh sửa, nhân bản và xóa nhiều sổ cái (luôn giữ lại ít nhất 1 sổ).
 - **Quản lý ví / nguồn tiền** (`wallets`), sẵn sàng cho đa tiền tệ.
 - **Quản lý danh mục thu/chi** (`categories`), hỗ trợ phân cấp tối đa 2 cấp (Cha → Con).
 - **Ghi chép giao dịch** (`transactions`): Chi tiêu (`expense`), Thu nhập (`income`), Chuyển tiền giữa các ví (`transfer`).
@@ -14,6 +14,7 @@ Tài liệu này mô tả thiết kế nghiệp vụ và hợp đồng dữ li�
   - `incurred_at`: ngày hành động thực tế xảy ra (phục vụ báo cáo chi tiêu/thu nhập thực tế).
 - **Nền tảng đa tiền tệ** ngay từ schema (minor units, mã ISO 4217, snapshot tỷ giá, tách số tiền đầu đi/đầu nhận khi chuyển tiền).
 - **Tự động khởi tạo sổ mặc định** cùng ví và bộ danh mục cơ bản bằng RPC `bootstrap_personal_ledger`.
+- **Tạo mới, nhân bản và xóa sổ cái** bằng RPC `create_ledger`, `duplicate_ledger` và `delete_ledger`.
 - **Tự động đồng bộ số dư ví nguyên tử** qua trigger trong cùng database transaction.
 
 ### Ngoài phạm vi Giai đoạn 1 (để dành mở rộng)
@@ -65,6 +66,18 @@ Vì vậy:
 
 **Quy tắc nghiệp vụ:**
 - Mỗi người dùng mới gọi `bootstrap_personal_ledger` sẽ được tạo 1 sổ cá nhân mặc định (idempotent: nếu đã có sổ thì trả về sổ hiện có, tránh tạo trùng khi nhiều tab mở đồng thời).
+- Người dùng có thể **tạo sổ mới** thông qua `create_ledger`: tự động khởi tạo 2 ví mặc định (`Tiền mặt`, `Tài khoản ngân hàng`) theo `base_currency_code` của sổ và bộ 14 danh mục thu/chi mặc định giống `bootstrap_personal_ledger`.
+- Người dùng có thể **nhân bản sổ hiện có** thông qua `duplicate_ledger`:
+  - Sao chép toàn bộ **ví đang hoạt động** (`is_archived = false`) với `opening_balance_minor = 0` (trigger tự gán `current_balance_minor = 0`), giữ nguyên tên, loại, tiền tệ, icon, màu sắc và thứ tự sắp xếp.
+  - Sao chép toàn bộ **danh mục đang hoạt động** (`is_archived = false`), bảo toàn cấu trúc phân cấp tối đa 2 cấp (Cha → Con).
+  - **Không** sao chép giao dịch (`transactions`).
+- **Bất biến (trigger `ledgers_validate_update`)**:
+  - Không cho phép đổi `owner_id`.
+  - Chuẩn hóa `name` (`trim`) và `base_currency_code` (`upper(trim(...))`).
+  - Không cho phép đổi `base_currency_code` sau khi sổ đã có ít nhất 1 giao dịch (`transactions`). Tầng domain ánh xạ lỗi này sang `LedgerBaseCurrencyLockedFailure` (`LEDGER_BASE_CURRENCY_LOCKED`).
+- **Xóa sổ cái (`delete_ledger` & trigger `ledgers_validate_delete`)**:
+  - **Không cho phép xóa nếu chỉ còn 1 sổ cái duy nhất** thuộc chủ sở hữu (dùng `pg_advisory_xact_lock` theo UID để chống race condition). Tầng domain ánh xạ lỗi này sang `LedgerLastRemainingFailure` (`LEDGER_LAST_REMAINING`).
+  - Xóa dữ liệu liên quan trong cùng transaction theo đúng thứ tự ràng buộc khóa ngoại (`transactions` → danh mục con → danh mục cha → `wallets` → `ledgers`).
 - `base_currency_code` được dùng làm chuẩn để lưu `base_amount_minor` trên mọi giao dịch.
 
 ---
@@ -221,6 +234,9 @@ Tất cả RPC chạy với `SECURITY INVOKER` và `SET search_path = ''`.
 | RPC | Tham số | Kết quả | Hành vi |
 | --- | --- | --- | --- |
 | `public.bootstrap_personal_ledger` | `p_name text = 'Sổ cá nhân'`, `p_base_currency_code text = 'VND'` | `uuid` (`ledger_id`) | Dùng `pg_advisory_xact_lock` theo UID. Nếu người dùng đã có sổ thì trả về sổ cũ nhất; nếu chưa thì tạo sổ + ví mặc định + danh mục mặc định. |
+| `public.create_ledger` | `p_name text`, `p_base_currency_code text = 'VND'` | `uuid` (`ledger_id`) | Tạo sổ mới thuộc người dùng hiện tại + 2 ví mặc định (theo `p_base_currency_code`) + 14 danh mục mặc định. |
+| `public.duplicate_ledger` | `p_source_ledger_id uuid`, `p_name text`, `p_base_currency_code text = null` | `uuid` (`ledger_id`) | Kiểm tra quyền sở hữu sổ nguồn, tạo sổ mới (dùng `p_base_currency_code` hoặc kế thừa từ sổ nguồn), sao chép ví đang hoạt động với số dư 0 và cây danh mục 2 cấp đang hoạt động. Không sao chép giao dịch. |
+| `public.delete_ledger` | `p_ledger_id uuid` | `void` | Dùng `pg_advisory_xact_lock` theo UID, chặn xóa nếu chủ sở hữu chỉ còn 1 sổ (`22023`), sau đó xóa `transactions`, `categories` (con trước cha), `wallets` và `ledgers` nguyên tử. |
 | `public.get_ledger_summary` | `p_ledger_id uuid`, `p_start_at timestamptz`, `p_end_at timestamptz`, `p_date_basis text = 'incurred_at'` | `total_income_base_minor`, `total_expense_base_minor`, `net_base_minor`, `transaction_count` | Tổng hợp thu/chi theo khoảng nửa mở `[p_start_at, p_end_at)` (loại trừ `transfer`). |
 | `public.get_category_breakdown` | `p_ledger_id uuid`, `p_start_at timestamptz`, `p_end_at timestamptz`, `p_type text = 'expense'`, `p_date_basis text = 'incurred_at'` | `category_id`, `category_name`, `parent_id`, `icon`, `color`, `total_base_minor`, `transaction_count` | Phân tích cơ cấu thu hoặc chi theo danh mục trong `[p_start_at, p_end_at)`, sắp xếp giảm dần theo `total_base_minor`. |
 

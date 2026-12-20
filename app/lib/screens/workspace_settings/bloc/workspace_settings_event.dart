@@ -12,4 +12,25 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
   /// Changes the active filter applied to the categories list.
   const factory WorkspaceSettingsEvent.categoryFilterChanged(CategoryFilter filter) =
       _WorkspaceSettingsCategoryFilterChanged;
+
+  /// Creates a new ledger with [name] and [baseCurrencyCode].
+  const factory WorkspaceSettingsEvent.ledgerCreated({required String name, required String baseCurrencyCode}) =
+      _WorkspaceSettingsLedgerCreated;
+
+  /// Updates an existing ledger identified by [id].
+  const factory WorkspaceSettingsEvent.ledgerUpdated({
+    required String id,
+    required String name,
+    required String baseCurrencyCode,
+  }) = _WorkspaceSettingsLedgerUpdated;
+
+  /// Duplicates an existing ledger identified by [sourceLedgerId].
+  const factory WorkspaceSettingsEvent.ledgerDuplicated({
+    required String sourceLedgerId,
+    required String name,
+    required String baseCurrencyCode,
+  }) = _WorkspaceSettingsLedgerDuplicated;
+
+  /// Deletes an existing ledger identified by [id].
+  const factory WorkspaceSettingsEvent.ledgerDeleted(String id) = _WorkspaceSettingsLedgerDeleted;
 }

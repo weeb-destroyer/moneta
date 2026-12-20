@@ -9,7 +9,7 @@ const _hairlineWidth = 1.0;
 
 /// Reusable card container for a management section on the workspace settings screen.
 class SettingsSectionCard extends StatelessWidget {
-  /// Creates a settings section card with a header badge, title, subtitle, and read-only CTA.
+  /// Creates a settings section card with a header badge, title, subtitle, and header CTA.
   const SettingsSectionCard({
     required this.icon,
     required this.title,
@@ -17,6 +17,8 @@ class SettingsSectionCard extends StatelessWidget {
     required this.actionLabel,
     required this.actionKey,
     required this.child,
+    this.onActionPressed,
+    this.isActionLoading = false,
     super.key,
   });
 
@@ -29,11 +31,17 @@ class SettingsSectionCard extends StatelessWidget {
   /// Localized section description.
   final String subtitle;
 
-  /// Localized label for the disabled header action button.
+  /// Localized label for the header action button.
   final String actionLabel;
 
-  /// Stable key for the disabled header action button.
+  /// Stable key for the header action button.
   final Key actionKey;
+
+  /// Callback invoked when the header action button is pressed; `null` disables it.
+  final VoidCallback? onActionPressed;
+
+  /// Whether the header action button displays a loading state.
+  final bool isActionLoading;
 
   /// Body content rendered beneath the section header.
   final Widget child;
@@ -60,6 +68,8 @@ class SettingsSectionCard extends StatelessWidget {
               subtitle: subtitle,
               actionLabel: actionLabel,
               actionKey: actionKey,
+              onActionPressed: onActionPressed,
+              isActionLoading: isActionLoading,
             ),
             AppGaps.contentBlock,
             child,
@@ -70,7 +80,7 @@ class SettingsSectionCard extends StatelessWidget {
   }
 }
 
-/// Adaptive header pairing the icon badge and title block with a disabled action CTA.
+/// Adaptive header pairing the icon badge and title block with an action CTA.
 class _SectionHeader extends StatelessWidget {
   /// Creates the section card header.
   const _SectionHeader({
@@ -79,6 +89,8 @@ class _SectionHeader extends StatelessWidget {
     required this.subtitle,
     required this.actionLabel,
     required this.actionKey,
+    this.onActionPressed,
+    this.isActionLoading = false,
   });
 
   /// Leading icon displayed inside the badge.
@@ -90,11 +102,17 @@ class _SectionHeader extends StatelessWidget {
   /// Section description.
   final String subtitle;
 
-  /// Label for the non-interactive action button.
+  /// Label for the action button.
   final String actionLabel;
 
   /// Key identifying the action button.
   final Key actionKey;
+
+  /// Callback invoked when the action button is pressed; `null` disables it.
+  final VoidCallback? onActionPressed;
+
+  /// Whether the action button displays a loading state.
+  final bool isActionLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +148,8 @@ class _SectionHeader extends StatelessWidget {
       size: AppButtonSize.small,
       icon: const Icon(LucideIcons.plus, size: AppSize.smallIconSize),
       label: actionLabel,
-      onPressed: null,
+      isLoading: isActionLoading,
+      onPressed: onActionPressed,
     );
 
     return AppAdaptiveLayout.builder(

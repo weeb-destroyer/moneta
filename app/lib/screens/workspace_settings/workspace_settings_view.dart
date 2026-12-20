@@ -12,7 +12,7 @@ import 'widgets/settings_categories_card.dart';
 import 'widgets/settings_ledgers_card.dart';
 import 'widgets/settings_wallets_card.dart';
 
-/// Read-only workspace settings view displaying ledgers, categories, and wallets from Supabase.
+/// Workspace settings view displaying ledgers, categories, and wallets from Supabase.
 class WorkspaceSettingsView extends StatelessWidget {
   /// Creates the workspace settings view.
   const WorkspaceSettingsView({super.key});
@@ -22,8 +22,19 @@ class WorkspaceSettingsView extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<WorkspaceSettingsBloc>()..add(const WorkspaceSettingsEvent.started()),
       child: BlocErrorListener<WorkspaceSettingsBloc, WorkspaceSettingsState>(
-        messageBuilder: (context, error, _) =>
-            error.type == FailureType.network ? null : context.l10n.settings_loadError,
+        messageBuilder: (context, error, state) {
+          if (error.type == FailureType.network) return null;
+          if (error.code == LedgerBaseCurrencyLockedFailure.failureCode) {
+            return context.l10n.settings_ledgers_error_currencyLocked;
+          }
+          if (error.code == LedgerLastRemainingFailure.failureCode) {
+            return context.l10n.settings_ledgers_error_lastRemaining;
+          }
+          if (state.activeOperation == null || state.activeOperation == WorkspaceSettingsOperation.load) {
+            return context.l10n.settings_loadError;
+          }
+          return context.l10n.settings_ledgers_saveError;
+        },
         child: AppAdaptiveLayout.builder(
           builder: (context, windowSize) {
             final padding = windowSize.isExpanded ? AppInsets.desktopPage : AppInsets.mobilePage;

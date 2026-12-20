@@ -12,17 +12,38 @@ enum CategoryFilter {
   income,
 }
 
-/// Presentation state for the read-only workspace settings screen.
+/// Identifies the asynchronous operation currently running or most recently completed.
+enum WorkspaceSettingsOperation {
+  /// Initial load, bootstrap, or retry of workspace settings.
+  load,
+
+  /// Creating a new ledger.
+  createLedger,
+
+  /// Updating an existing ledger.
+  updateLedger,
+
+  /// Duplicating an existing ledger.
+  duplicateLedger,
+
+  /// Deleting an existing ledger.
+  deleteLedger,
+}
+
+/// Presentation state for the workspace settings screen.
 @freezed
 abstract class WorkspaceSettingsState with _$WorkspaceSettingsState, AppStatusMixin {
   const WorkspaceSettingsState._();
 
   /// Creates the workspace settings state.
   const factory WorkspaceSettingsState({
-    /// Status of the most recent asynchronous load operation.
+    /// Status of the most recent asynchronous operation.
     @Default(AppStatus.initial) AppStatus status,
 
-    /// Presentation error emitted by the most recent failed load.
+    /// Operation associated with [status] and [error].
+    WorkspaceSettingsOperation? activeOperation,
+
+    /// Presentation error emitted by the most recent failed operation.
     AppError? error,
 
     /// Ledgers owned by the signed-in user.
@@ -40,6 +61,13 @@ abstract class WorkspaceSettingsState with _$WorkspaceSettingsState, AppStatusMi
     /// Active filter tab for the categories card.
     @Default(CategoryFilter.all) CategoryFilter categoryFilter,
   }) = _WorkspaceSettingsState;
+
+  /// Whether a ledger create, update, duplicate, or delete mutation is currently in flight.
+  bool get isMutatingLedger =>
+      isLoading && activeOperation != null && activeOperation != WorkspaceSettingsOperation.load;
+
+  /// Whether ledgers may be deleted (requires more than one ledger to remain).
+  bool get canDeleteLedger => ledgers.length > 1;
 
   /// Root categories paired with their direct subcategories, filtered by [categoryFilter].
   List<CategoryGroupViewModel> get filteredCategoryGroups {

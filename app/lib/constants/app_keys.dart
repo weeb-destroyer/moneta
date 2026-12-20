@@ -51,6 +51,33 @@ class _WorkspaceSettingsKeys {
   /// Identifies the create-ledger button.
   String get createLedgerButton => 'settingsCreateLedgerButton';
 
+  /// Identifies the edit-ledger icon button for the ledger with [id].
+  String editLedgerButton(String id) => 'settingsEditLedgerButton_$id';
+
+  /// Identifies the duplicate-ledger icon button for the ledger with [id].
+  String duplicateLedgerButton(String id) => 'settingsDuplicateLedgerButton_$id';
+
+  /// Identifies the delete-ledger icon button for the ledger with [id].
+  String deleteLedgerButton(String id) => 'settingsDeleteLedgerButton_$id';
+
+  /// Identifies the cancel button in the delete-ledger confirmation dialog.
+  String get deleteLedgerCancelButton => 'settingsDeleteLedgerCancelButton';
+
+  /// Identifies the confirm button in the delete-ledger confirmation dialog.
+  String get deleteLedgerConfirmButton => 'settingsDeleteLedgerConfirmButton';
+
+  /// Identifies the ledger name input field in the ledger form dialog.
+  String get ledgerNameField => 'settingsLedgerNameField';
+
+  /// Identifies the base currency dropdown in the ledger form dialog.
+  String get ledgerCurrencyField => 'settingsLedgerCurrencyField';
+
+  /// Identifies the cancel button in the ledger form dialog.
+  String get ledgerFormCancelButton => 'settingsLedgerFormCancelButton';
+
+  /// Identifies the submit button in the ledger form dialog.
+  String get ledgerFormSubmitButton => 'settingsLedgerFormSubmitButton';
+
   /// Identifies the add-category button.
   String get createCategoryButton => 'settingsCreateCategoryButton';
 

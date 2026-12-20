@@ -55,13 +55,17 @@ extension WorkspaceSettingsEventPatterns on WorkspaceSettingsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _WorkspaceSettingsStarted value)?  started,TResult Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _WorkspaceSettingsStarted value)?  started,TResult Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started(_that);case _WorkspaceSettingsRetryRequested() when retryRequested != null:
 return retryRequested(_that);case _WorkspaceSettingsCategoryFilterChanged() when categoryFilterChanged != null:
-return categoryFilterChanged(_that);case _:
+return categoryFilterChanged(_that);case _WorkspaceSettingsLedgerCreated() when ledgerCreated != null:
+return ledgerCreated(_that);case _WorkspaceSettingsLedgerUpdated() when ledgerUpdated != null:
+return ledgerUpdated(_that);case _WorkspaceSettingsLedgerDuplicated() when ledgerDuplicated != null:
+return ledgerDuplicated(_that);case _WorkspaceSettingsLedgerDeleted() when ledgerDeleted != null:
+return ledgerDeleted(_that);case _:
   return orElse();
 
 }
@@ -79,13 +83,17 @@ return categoryFilterChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _WorkspaceSettingsStarted value)  started,required TResult Function( _WorkspaceSettingsRetryRequested value)  retryRequested,required TResult Function( _WorkspaceSettingsCategoryFilterChanged value)  categoryFilterChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _WorkspaceSettingsStarted value)  started,required TResult Function( _WorkspaceSettingsRetryRequested value)  retryRequested,required TResult Function( _WorkspaceSettingsCategoryFilterChanged value)  categoryFilterChanged,required TResult Function( _WorkspaceSettingsLedgerCreated value)  ledgerCreated,required TResult Function( _WorkspaceSettingsLedgerUpdated value)  ledgerUpdated,required TResult Function( _WorkspaceSettingsLedgerDuplicated value)  ledgerDuplicated,required TResult Function( _WorkspaceSettingsLedgerDeleted value)  ledgerDeleted,}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted():
 return started(_that);case _WorkspaceSettingsRetryRequested():
 return retryRequested(_that);case _WorkspaceSettingsCategoryFilterChanged():
-return categoryFilterChanged(_that);case _:
+return categoryFilterChanged(_that);case _WorkspaceSettingsLedgerCreated():
+return ledgerCreated(_that);case _WorkspaceSettingsLedgerUpdated():
+return ledgerUpdated(_that);case _WorkspaceSettingsLedgerDuplicated():
+return ledgerDuplicated(_that);case _WorkspaceSettingsLedgerDeleted():
+return ledgerDeleted(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -102,13 +110,17 @@ return categoryFilterChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _WorkspaceSettingsStarted value)?  started,TResult? Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult? Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _WorkspaceSettingsStarted value)?  started,TResult? Function( _WorkspaceSettingsRetryRequested value)?  retryRequested,TResult? Function( _WorkspaceSettingsCategoryFilterChanged value)?  categoryFilterChanged,TResult? Function( _WorkspaceSettingsLedgerCreated value)?  ledgerCreated,TResult? Function( _WorkspaceSettingsLedgerUpdated value)?  ledgerUpdated,TResult? Function( _WorkspaceSettingsLedgerDuplicated value)?  ledgerDuplicated,TResult? Function( _WorkspaceSettingsLedgerDeleted value)?  ledgerDeleted,}){
 final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started(_that);case _WorkspaceSettingsRetryRequested() when retryRequested != null:
 return retryRequested(_that);case _WorkspaceSettingsCategoryFilterChanged() when categoryFilterChanged != null:
-return categoryFilterChanged(_that);case _:
+return categoryFilterChanged(_that);case _WorkspaceSettingsLedgerCreated() when ledgerCreated != null:
+return ledgerCreated(_that);case _WorkspaceSettingsLedgerUpdated() when ledgerUpdated != null:
+return ledgerUpdated(_that);case _WorkspaceSettingsLedgerDuplicated() when ledgerDuplicated != null:
+return ledgerDuplicated(_that);case _WorkspaceSettingsLedgerDeleted() when ledgerDeleted != null:
+return ledgerDeleted(_that);case _:
   return null;
 
 }
@@ -125,12 +137,16 @@ return categoryFilterChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  retryRequested,TResult Function( CategoryFilter filter)?  categoryFilterChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  retryRequested,TResult Function( CategoryFilter filter)?  categoryFilterChanged,TResult Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult Function( String id)?  ledgerDeleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started();case _WorkspaceSettingsRetryRequested() when retryRequested != null:
 return retryRequested();case _WorkspaceSettingsCategoryFilterChanged() when categoryFilterChanged != null:
-return categoryFilterChanged(_that.filter);case _:
+return categoryFilterChanged(_that.filter);case _WorkspaceSettingsLedgerCreated() when ledgerCreated != null:
+return ledgerCreated(_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerUpdated() when ledgerUpdated != null:
+return ledgerUpdated(_that.id,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDuplicated() when ledgerDuplicated != null:
+return ledgerDuplicated(_that.sourceLedgerId,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDeleted() when ledgerDeleted != null:
+return ledgerDeleted(_that.id);case _:
   return orElse();
 
 }
@@ -148,12 +164,16 @@ return categoryFilterChanged(_that.filter);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  retryRequested,required TResult Function( CategoryFilter filter)  categoryFilterChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  retryRequested,required TResult Function( CategoryFilter filter)  categoryFilterChanged,required TResult Function( String name,  String baseCurrencyCode)  ledgerCreated,required TResult Function( String id,  String name,  String baseCurrencyCode)  ledgerUpdated,required TResult Function( String sourceLedgerId,  String name,  String baseCurrencyCode)  ledgerDuplicated,required TResult Function( String id)  ledgerDeleted,}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted():
 return started();case _WorkspaceSettingsRetryRequested():
 return retryRequested();case _WorkspaceSettingsCategoryFilterChanged():
-return categoryFilterChanged(_that.filter);case _:
+return categoryFilterChanged(_that.filter);case _WorkspaceSettingsLedgerCreated():
+return ledgerCreated(_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerUpdated():
+return ledgerUpdated(_that.id,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDuplicated():
+return ledgerDuplicated(_that.sourceLedgerId,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDeleted():
+return ledgerDeleted(_that.id);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -170,12 +190,16 @@ return categoryFilterChanged(_that.filter);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  retryRequested,TResult? Function( CategoryFilter filter)?  categoryFilterChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  retryRequested,TResult? Function( CategoryFilter filter)?  categoryFilterChanged,TResult? Function( String name,  String baseCurrencyCode)?  ledgerCreated,TResult? Function( String id,  String name,  String baseCurrencyCode)?  ledgerUpdated,TResult? Function( String sourceLedgerId,  String name,  String baseCurrencyCode)?  ledgerDuplicated,TResult? Function( String id)?  ledgerDeleted,}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsStarted() when started != null:
 return started();case _WorkspaceSettingsRetryRequested() when retryRequested != null:
 return retryRequested();case _WorkspaceSettingsCategoryFilterChanged() when categoryFilterChanged != null:
-return categoryFilterChanged(_that.filter);case _:
+return categoryFilterChanged(_that.filter);case _WorkspaceSettingsLedgerCreated() when ledgerCreated != null:
+return ledgerCreated(_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerUpdated() when ledgerUpdated != null:
+return ledgerUpdated(_that.id,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDuplicated() when ledgerDuplicated != null:
+return ledgerDuplicated(_that.sourceLedgerId,_that.name,_that.baseCurrencyCode);case _WorkspaceSettingsLedgerDeleted() when ledgerDeleted != null:
+return ledgerDeleted(_that.id);case _:
   return null;
 
 }
@@ -314,10 +338,285 @@ as CategoryFilter,
 }
 
 /// @nodoc
+
+
+class _WorkspaceSettingsLedgerCreated implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsLedgerCreated({required this.name, required this.baseCurrencyCode});
+  
+
+ final  String name;
+ final  String baseCurrencyCode;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsLedgerCreatedCopyWith<_WorkspaceSettingsLedgerCreated> get copyWith => __$WorkspaceSettingsLedgerCreatedCopyWithImpl<_WorkspaceSettingsLedgerCreated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsLedgerCreated&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,name,baseCurrencyCode);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.ledgerCreated(name: $name, baseCurrencyCode: $baseCurrencyCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsLedgerCreatedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsLedgerCreatedCopyWith(_WorkspaceSettingsLedgerCreated value, $Res Function(_WorkspaceSettingsLedgerCreated) _then) = __$WorkspaceSettingsLedgerCreatedCopyWithImpl;
+@useResult
+$Res call({
+ String name, String baseCurrencyCode
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsLedgerCreatedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsLedgerCreatedCopyWith<$Res> {
+  __$WorkspaceSettingsLedgerCreatedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsLedgerCreated _self;
+  final $Res Function(_WorkspaceSettingsLedgerCreated) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? name = null,Object? baseCurrencyCode = null,}) {
+  return _then(_WorkspaceSettingsLedgerCreated(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : baseCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsLedgerUpdated implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsLedgerUpdated({required this.id, required this.name, required this.baseCurrencyCode});
+  
+
+ final  String id;
+ final  String name;
+ final  String baseCurrencyCode;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsLedgerUpdatedCopyWith<_WorkspaceSettingsLedgerUpdated> get copyWith => __$WorkspaceSettingsLedgerUpdatedCopyWithImpl<_WorkspaceSettingsLedgerUpdated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsLedgerUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,name,baseCurrencyCode);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.ledgerUpdated(id: $id, name: $name, baseCurrencyCode: $baseCurrencyCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsLedgerUpdatedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsLedgerUpdatedCopyWith(_WorkspaceSettingsLedgerUpdated value, $Res Function(_WorkspaceSettingsLedgerUpdated) _then) = __$WorkspaceSettingsLedgerUpdatedCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String baseCurrencyCode
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsLedgerUpdatedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsLedgerUpdatedCopyWith<$Res> {
+  __$WorkspaceSettingsLedgerUpdatedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsLedgerUpdated _self;
+  final $Res Function(_WorkspaceSettingsLedgerUpdated) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? baseCurrencyCode = null,}) {
+  return _then(_WorkspaceSettingsLedgerUpdated(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : baseCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsLedgerDuplicated implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsLedgerDuplicated({required this.sourceLedgerId, required this.name, required this.baseCurrencyCode});
+  
+
+ final  String sourceLedgerId;
+ final  String name;
+ final  String baseCurrencyCode;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsLedgerDuplicatedCopyWith<_WorkspaceSettingsLedgerDuplicated> get copyWith => __$WorkspaceSettingsLedgerDuplicatedCopyWithImpl<_WorkspaceSettingsLedgerDuplicated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsLedgerDuplicated&&(identical(other.sourceLedgerId, sourceLedgerId) || other.sourceLedgerId == sourceLedgerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,sourceLedgerId,name,baseCurrencyCode);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.ledgerDuplicated(sourceLedgerId: $sourceLedgerId, name: $name, baseCurrencyCode: $baseCurrencyCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsLedgerDuplicatedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsLedgerDuplicatedCopyWith(_WorkspaceSettingsLedgerDuplicated value, $Res Function(_WorkspaceSettingsLedgerDuplicated) _then) = __$WorkspaceSettingsLedgerDuplicatedCopyWithImpl;
+@useResult
+$Res call({
+ String sourceLedgerId, String name, String baseCurrencyCode
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsLedgerDuplicatedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsLedgerDuplicatedCopyWith<$Res> {
+  __$WorkspaceSettingsLedgerDuplicatedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsLedgerDuplicated _self;
+  final $Res Function(_WorkspaceSettingsLedgerDuplicated) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? sourceLedgerId = null,Object? name = null,Object? baseCurrencyCode = null,}) {
+  return _then(_WorkspaceSettingsLedgerDuplicated(
+sourceLedgerId: null == sourceLedgerId ? _self.sourceLedgerId : sourceLedgerId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : baseCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _WorkspaceSettingsLedgerDeleted implements WorkspaceSettingsEvent {
+  const _WorkspaceSettingsLedgerDeleted(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkspaceSettingsLedgerDeletedCopyWith<_WorkspaceSettingsLedgerDeleted> get copyWith => __$WorkspaceSettingsLedgerDeletedCopyWithImpl<_WorkspaceSettingsLedgerDeleted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsLedgerDeleted&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'WorkspaceSettingsEvent.ledgerDeleted(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkspaceSettingsLedgerDeletedCopyWith<$Res> implements $WorkspaceSettingsEventCopyWith<$Res> {
+  factory _$WorkspaceSettingsLedgerDeletedCopyWith(_WorkspaceSettingsLedgerDeleted value, $Res Function(_WorkspaceSettingsLedgerDeleted) _then) = __$WorkspaceSettingsLedgerDeletedCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkspaceSettingsLedgerDeletedCopyWithImpl<$Res>
+    implements _$WorkspaceSettingsLedgerDeletedCopyWith<$Res> {
+  __$WorkspaceSettingsLedgerDeletedCopyWithImpl(this._self, this._then);
+
+  final _WorkspaceSettingsLedgerDeleted _self;
+  final $Res Function(_WorkspaceSettingsLedgerDeleted) _then;
+
+/// Create a copy of WorkspaceSettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_WorkspaceSettingsLedgerDeleted(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$WorkspaceSettingsState {
 
-/// Status of the most recent asynchronous load operation.
- AppStatus get status;/// Presentation error emitted by the most recent failed load.
+/// Status of the most recent asynchronous operation.
+ AppStatus get status;/// Operation associated with [status] and [error].
+ WorkspaceSettingsOperation? get activeOperation;/// Presentation error emitted by the most recent failed operation.
  AppError? get error;/// Ledgers owned by the signed-in user.
  List<Ledger> get ledgers;/// Active ledger identifier whose categories and wallets are displayed.
  String? get selectedLedgerId;/// Active categories belonging to [selectedLedgerId].
@@ -334,16 +633,16 @@ $WorkspaceSettingsStateCopyWith<WorkspaceSettingsState> get copyWith => _$Worksp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkspaceSettingsState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other.ledgers, ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.wallets, wallets)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkspaceSettingsState&&(identical(other.status, status) || other.status == status)&&(identical(other.activeOperation, activeOperation) || other.activeOperation == activeOperation)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other.ledgers, ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.wallets, wallets)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,error,const DeepCollectionEquality().hash(ledgers),selectedLedgerId,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(wallets),categoryFilter);
+int get hashCode => Object.hash(runtimeType,status,activeOperation,error,const DeepCollectionEquality().hash(ledgers),selectedLedgerId,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(wallets),categoryFilter);
 
 @override
 String toString() {
-  return 'WorkspaceSettingsState(status: $status, error: $error, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, categories: $categories, wallets: $wallets, categoryFilter: $categoryFilter)';
+  return 'WorkspaceSettingsState(status: $status, activeOperation: $activeOperation, error: $error, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, categories: $categories, wallets: $wallets, categoryFilter: $categoryFilter)';
 }
 
 
@@ -354,7 +653,7 @@ abstract mixin class $WorkspaceSettingsStateCopyWith<$Res>  {
   factory $WorkspaceSettingsStateCopyWith(WorkspaceSettingsState value, $Res Function(WorkspaceSettingsState) _then) = _$WorkspaceSettingsStateCopyWithImpl;
 @useResult
 $Res call({
- AppStatus status, AppError? error, List<Ledger> ledgers, String? selectedLedgerId, List<Category> categories, List<Wallet> wallets, CategoryFilter categoryFilter
+ AppStatus status, WorkspaceSettingsOperation? activeOperation, AppError? error, List<Ledger> ledgers, String? selectedLedgerId, List<Category> categories, List<Wallet> wallets, CategoryFilter categoryFilter
 });
 
 
@@ -371,10 +670,11 @@ class _$WorkspaceSettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of WorkspaceSettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? categories = null,Object? wallets = null,Object? categoryFilter = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? activeOperation = freezed,Object? error = freezed,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? categories = null,Object? wallets = null,Object? categoryFilter = null,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as AppStatus,activeOperation: freezed == activeOperation ? _self.activeOperation : activeOperation // ignore: cast_nullable_to_non_nullable
+as WorkspaceSettingsOperation?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as AppError?,ledgers: null == ledgers ? _self.ledgers : ledgers // ignore: cast_nullable_to_non_nullable
 as List<Ledger>,selectedLedgerId: freezed == selectedLedgerId ? _self.selectedLedgerId : selectedLedgerId // ignore: cast_nullable_to_non_nullable
 as String?,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
@@ -465,10 +765,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppStatus status,  WorkspaceSettingsOperation? activeOperation,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsState() when $default != null:
-return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
+return $default(_that.status,_that.activeOperation,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
   return orElse();
 
 }
@@ -486,10 +786,10 @@ return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppStatus status,  WorkspaceSettingsOperation? activeOperation,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsState():
-return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
+return $default(_that.status,_that.activeOperation,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -506,10 +806,10 @@ return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppStatus status,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppStatus status,  WorkspaceSettingsOperation? activeOperation,  AppError? error,  List<Ledger> ledgers,  String? selectedLedgerId,  List<Category> categories,  List<Wallet> wallets,  CategoryFilter categoryFilter)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceSettingsState() when $default != null:
-return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
+return $default(_that.status,_that.activeOperation,_that.error,_that.ledgers,_that.selectedLedgerId,_that.categories,_that.wallets,_that.categoryFilter);case _:
   return null;
 
 }
@@ -521,12 +821,14 @@ return $default(_that.status,_that.error,_that.ledgers,_that.selectedLedgerId,_t
 
 
 class _WorkspaceSettingsState extends WorkspaceSettingsState {
-  const _WorkspaceSettingsState({this.status = AppStatus.initial, this.error, final  List<Ledger> ledgers = const <Ledger>[], this.selectedLedgerId, final  List<Category> categories = const <Category>[], final  List<Wallet> wallets = const <Wallet>[], this.categoryFilter = CategoryFilter.all}): _ledgers = ledgers,_categories = categories,_wallets = wallets,super._();
+  const _WorkspaceSettingsState({this.status = AppStatus.initial, this.activeOperation, this.error, final  List<Ledger> ledgers = const <Ledger>[], this.selectedLedgerId, final  List<Category> categories = const <Category>[], final  List<Wallet> wallets = const <Wallet>[], this.categoryFilter = CategoryFilter.all}): _ledgers = ledgers,_categories = categories,_wallets = wallets,super._();
   
 
-/// Status of the most recent asynchronous load operation.
+/// Status of the most recent asynchronous operation.
 @override@JsonKey() final  AppStatus status;
-/// Presentation error emitted by the most recent failed load.
+/// Operation associated with [status] and [error].
+@override final  WorkspaceSettingsOperation? activeOperation;
+/// Presentation error emitted by the most recent failed operation.
 @override final  AppError? error;
 /// Ledgers owned by the signed-in user.
  final  List<Ledger> _ledgers;
@@ -570,16 +872,16 @@ _$WorkspaceSettingsStateCopyWith<_WorkspaceSettingsState> get copyWith => __$Wor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other._ledgers, _ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._wallets, _wallets)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkspaceSettingsState&&(identical(other.status, status) || other.status == status)&&(identical(other.activeOperation, activeOperation) || other.activeOperation == activeOperation)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other._ledgers, _ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._wallets, _wallets)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,error,const DeepCollectionEquality().hash(_ledgers),selectedLedgerId,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_wallets),categoryFilter);
+int get hashCode => Object.hash(runtimeType,status,activeOperation,error,const DeepCollectionEquality().hash(_ledgers),selectedLedgerId,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_wallets),categoryFilter);
 
 @override
 String toString() {
-  return 'WorkspaceSettingsState(status: $status, error: $error, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, categories: $categories, wallets: $wallets, categoryFilter: $categoryFilter)';
+  return 'WorkspaceSettingsState(status: $status, activeOperation: $activeOperation, error: $error, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, categories: $categories, wallets: $wallets, categoryFilter: $categoryFilter)';
 }
 
 
@@ -590,7 +892,7 @@ abstract mixin class _$WorkspaceSettingsStateCopyWith<$Res> implements $Workspac
   factory _$WorkspaceSettingsStateCopyWith(_WorkspaceSettingsState value, $Res Function(_WorkspaceSettingsState) _then) = __$WorkspaceSettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppStatus status, AppError? error, List<Ledger> ledgers, String? selectedLedgerId, List<Category> categories, List<Wallet> wallets, CategoryFilter categoryFilter
+ AppStatus status, WorkspaceSettingsOperation? activeOperation, AppError? error, List<Ledger> ledgers, String? selectedLedgerId, List<Category> categories, List<Wallet> wallets, CategoryFilter categoryFilter
 });
 
 
@@ -607,10 +909,11 @@ class __$WorkspaceSettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of WorkspaceSettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? categories = null,Object? wallets = null,Object? categoryFilter = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? activeOperation = freezed,Object? error = freezed,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? categories = null,Object? wallets = null,Object? categoryFilter = null,}) {
   return _then(_WorkspaceSettingsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as AppStatus,activeOperation: freezed == activeOperation ? _self.activeOperation : activeOperation // ignore: cast_nullable_to_non_nullable
+as WorkspaceSettingsOperation?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as AppError?,ledgers: null == ledgers ? _self._ledgers : ledgers // ignore: cast_nullable_to_non_nullable
 as List<Ledger>,selectedLedgerId: freezed == selectedLedgerId ? _self.selectedLedgerId : selectedLedgerId // ignore: cast_nullable_to_non_nullable
 as String?,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable

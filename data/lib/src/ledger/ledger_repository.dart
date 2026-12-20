@@ -18,6 +18,12 @@ class LedgerRepositoryImpl extends LedgerRepository {
     return safeCall(() => _client.bootstrapPersonalLedger(name: name, baseCurrencyCode: baseCurrencyCode));
   }
 
+  /// Marker message returned by PostgreSQL when base currency is locked by existing transactions.
+  static const _baseCurrencyLockedMessage = 'Cannot change base_currency_code';
+
+  /// Marker message returned by PostgreSQL when attempting to delete the last remaining ledger.
+  static const _lastRemainingMessage = 'Cannot delete the last remaining ledger';
+
   @override
   TaskEither<LedgerFailure, List<Ledger>> getAll() {
     return safeCall(() async {
@@ -27,7 +33,57 @@ class LedgerRepositoryImpl extends LedgerRepository {
   }
 
   @override
+  TaskEither<LedgerFailure, Ledger> create({required String name, required String baseCurrencyCode}) {
+    return safeCall(() async {
+      final dto = await _client.create(name: name, baseCurrencyCode: baseCurrencyCode);
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<LedgerFailure, Ledger> update({
+    required String id,
+    required String name,
+    required String baseCurrencyCode,
+  }) {
+    return safeCall(() async {
+      final dto = await _client.update(id: id, name: name, baseCurrencyCode: baseCurrencyCode);
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<LedgerFailure, Ledger> duplicate({
+    required String sourceLedgerId,
+    required String name,
+    required String baseCurrencyCode,
+  }) {
+    return safeCall(() async {
+      final dto = await _client.duplicate(
+        sourceLedgerId: sourceLedgerId,
+        name: name,
+        baseCurrencyCode: baseCurrencyCode,
+      );
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<LedgerFailure, Unit> delete(String id) {
+    return safeCall(() async {
+      await _client.delete(id);
+      return unit;
+    });
+  }
+
+  @override
   LedgerFailure provideDefaultFailure(Object error) {
+    if (error is DatabaseException && error.message.contains(_baseCurrencyLockedMessage)) {
+      return LedgerBaseCurrencyLockedFailure(debugMessage: error.toString());
+    }
+    if (error is DatabaseException && error.message.contains(_lastRemainingMessage)) {
+      return LedgerLastRemainingFailure(debugMessage: error.toString());
+    }
     return LedgerDefaultFailure(type: failureTypeFromError(error), debugMessage: error.toString());
   }
 }
