@@ -1,0 +1,229 @@
+import 'package:data/src/transaction/remote_client/transaction_api_client.dart';
+import 'package:data/src/transaction/transaction_repository.dart';
+import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+
+import '../support/mock_setup.dart';
+
+void main() {
+  setUpAll(setUpTestMocks);
+
+  late MockTransactionApiClient client;
+  late TransactionRepositoryImpl repository;
+
+  final startAt = DateTime(2026, 12);
+  final endAt = DateTime(2027);
+  final transactedAt = DateTime.utc(2026, 12, 20, 10, 30);
+  final incurredAt = DateTime.utc(2026, 12, 19, 18);
+
+  final expenseDto = TransactionDto(
+    id: 'tx-1',
+    ledgerId: 'ledger-1',
+    type: 'expense',
+    transactedAt: transactedAt,
+    incurredAt: incurredAt,
+    walletId: 'wallet-1',
+    amountMinor: 150000,
+    currencyCode: 'VND',
+    exchangeRate: 1.0,
+    baseAmountMinor: 150000,
+    categoryId: 'cat-1',
+    description: 'Ăn sáng đầu tuần',
+    note: 'Phở bò',
+    createdBy: 'uid-123',
+    createdAt: transactedAt,
+    updatedAt: transactedAt,
+  );
+
+  setUp(() {
+    client = MockTransactionApiClient();
+    repository = TransactionRepositoryImpl(client);
+  });
+
+  group('TransactionDto', () {
+    test('parses numeric and string exchange_rate values cleanly', () {
+      final fromString = TransactionDto.fromJson({
+        'id': 'tx-1',
+        'ledger_id': 'ledger-1',
+        'type': 'expense',
+        'transacted_at': transactedAt.toIso8601String(),
+        'incurred_at': incurredAt.toIso8601String(),
+        'wallet_id': 'wallet-1',
+        'amount_minor': 1250,
+        'currency_code': 'USD',
+        'exchange_rate': '25400.50000000',
+        'base_amount_minor': 317506,
+        'category_id': 'cat-1',
+        'created_by': 'uid-123',
+        'created_at': transactedAt.toIso8601String(),
+        'updated_at': transactedAt.toIso8601String(),
+      });
+
+      expect(fromString.exchangeRate, 25400.5);
+      expect(fromString.toDomain().type, TransactionType.expense);
+    });
+  });
+
+  group('TransactionRepositoryImpl', () {
+    test('getAll delegates range and maps DTOs across all ledgers', () async {
+      when(client.getAll(startAt: startAt, endAt: endAt)).thenAnswer((_) async => [expenseDto]);
+
+      final result = await repository.getAll(startAt: startAt, endAt: endAt).run();
+
+      expect(result.isRight(), isTrue);
+      final items = result.fold((_) => const <Transaction>[], (value) => value);
+      expect(items, hasLength(1));
+      expect(items.first.description, 'Ăn sáng đầu tuần');
+      verify(client.getAll(startAt: startAt, endAt: endAt)).called(1);
+    });
+
+    test('getByLedgerId delegates range and maps DTOs to domain entities', () async {
+      when(
+        client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt),
+      ).thenAnswer((_) async => [expenseDto]);
+
+      final result = await repository.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt).run();
+
+      expect(result.isRight(), isTrue);
+      final items = result.fold((_) => const <Transaction>[], (value) => value);
+      expect(items, hasLength(1));
+      expect(items.first.id, 'tx-1');
+      expect(items.first.type, TransactionType.expense);
+      expect(items.first.amountMinor, 150000);
+      expect(items.first.categoryId, 'cat-1');
+      expect(items.first.note, 'Phở bò');
+      verify(client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt)).called(1);
+    });
+
+    test('create builds normalized expense request DTO and maps response', () async {
+      when(client.create(any)).thenAnswer((_) async => expenseDto);
+
+      final result = await repository
+          .create(
+            ledgerId: 'ledger-1',
+            type: TransactionType.expense,
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            amountMinor: 150000,
+            currencyCode: ' vnd ',
+            baseAmountMinor: 150000,
+            categoryId: 'cat-1',
+            description: '  Ăn sáng đầu tuần  ',
+            note: '  Phở bò  ',
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      final captured = verify(client.create(captureAny)).captured.single as TransactionCreateRequestDto;
+      expect(captured.ledgerId, 'ledger-1');
+      expect(captured.type, 'expense');
+      expect(captured.transactedAt, transactedAt.toUtc().toIso8601String());
+      expect(captured.incurredAt, incurredAt.toUtc().toIso8601String());
+      expect(captured.currencyCode, 'VND');
+      expect(captured.categoryId, 'cat-1');
+      expect(captured.destinationWalletId, isNull);
+      expect(captured.description, 'Ăn sáng đầu tuần');
+      expect(captured.note, 'Phở bò');
+    });
+
+    test('create enforces transfer shape with null category and equal incurredAt', () async {
+      final transferDto = TransactionDto(
+        id: 'tx-2',
+        ledgerId: 'ledger-1',
+        type: 'transfer',
+        transactedAt: transactedAt,
+        incurredAt: transactedAt,
+        walletId: 'wallet-1',
+        amountMinor: 500000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 500000,
+        destinationWalletId: 'wallet-2',
+        destinationAmountMinor: 500000,
+        destinationCurrencyCode: 'VND',
+        createdBy: 'uid-123',
+        createdAt: transactedAt,
+        updatedAt: transactedAt,
+      );
+      when(client.create(any)).thenAnswer((_) async => transferDto);
+
+      final result = await repository
+          .create(
+            ledgerId: 'ledger-1',
+            type: TransactionType.transfer,
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            amountMinor: 500000,
+            currencyCode: 'vnd',
+            baseAmountMinor: 500000,
+            categoryId: 'ignored-cat',
+            destinationWalletId: 'wallet-2',
+            destinationAmountMinor: 500000,
+            destinationCurrencyCode: 'vnd',
+            note: '   ',
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      final captured = verify(client.create(captureAny)).captured.single as TransactionCreateRequestDto;
+      expect(captured.type, 'transfer');
+      expect(captured.incurredAt, transactedAt.toUtc().toIso8601String());
+      expect(captured.categoryId, isNull);
+      expect(captured.destinationWalletId, 'wallet-2');
+      expect(captured.destinationAmountMinor, 500000);
+      expect(captured.destinationCurrencyCode, 'VND');
+      expect(captured.note, isNull);
+    });
+
+    test('maps database and network exceptions to typed TransactionFailures', () async {
+      final cases = <(Exception, Type, FailureType)>[
+        (
+          const DatabaseException('Cannot record a transaction using an archived source wallet.'),
+          TransactionArchivedWalletFailure,
+          FailureType.custom,
+        ),
+        (
+          const DatabaseException('Cannot record a transaction using an archived category.'),
+          TransactionArchivedCategoryFailure,
+          FailureType.custom,
+        ),
+        (
+          const DatabaseException('Category type (income) must match transaction type (expense).'),
+          TransactionInvalidReferenceFailure,
+          FailureType.custom,
+        ),
+        (
+          const DatabaseException('violates check constraint "transactions_amount_positive"'),
+          TransactionInvalidAmountFailure,
+          FailureType.custom,
+        ),
+        (const NetworkException('No connection'), TransactionDefaultFailure, FailureType.network),
+      ];
+
+      for (final (exception, expectedType, expectedFailureType) in cases) {
+        when(client.create(any)).thenThrow(exception);
+
+        final result = await repository
+            .create(
+              ledgerId: 'ledger-1',
+              type: TransactionType.expense,
+              transactedAt: transactedAt,
+              walletId: 'wallet-1',
+              amountMinor: 10000,
+              currencyCode: 'VND',
+              baseAmountMinor: 10000,
+              categoryId: 'cat-1',
+            )
+            .run();
+
+        final failure = result.fold((f) => f, (_) => null);
+        expect(failure.runtimeType, expectedType);
+        expect(failure?.type, expectedFailureType);
+      }
+    });
+  });
+}

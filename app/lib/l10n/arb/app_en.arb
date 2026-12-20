@@ -77,12 +77,79 @@
   "home_nav_loans": "Loans",
   "home_nav_settings": "Settings",
   "home_openNavigation": "Open navigation",
+  "home_createTransaction": "Add transaction",
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "This section is coming soon.",
   "language_english": "English",
   "language_system": "Follow device",
   "language_title": "Language",
   "language_vietnamese": "Tiếng Việt",
+  "ledger_allLedgers": "All ledgers",
+  "ledger_createSubmit": "Save transaction",
+  "ledger_createSuccess": "Transaction created.",
+  "ledger_createTitle": "New transaction",
+  "ledger_currentMonth": "This month",
+  "ledger_empty_subtitle": "Record an expense, income, or transfer to see it appear here.",
+  "ledger_empty_title": "No transactions in this month",
+  "ledger_error_archivedCategory": "The selected category is archived and cannot be used for new transactions.",
+  "ledger_error_archivedWallet": "The selected account is archived and cannot be used for new transactions.",
+  "ledger_error_invalidAmount": "Please enter a valid positive amount.",
+  "ledger_error_invalidReference": "The selected account or category does not match this ledger.",
+  "ledger_form_amountHint": "0",
+  "ledger_form_amountLabel": "Amount",
+  "ledger_form_categoryLabel": "Category",
+  "ledger_form_descriptionHint": "e.g. Lunch with team, Electricity bill...",
+  "ledger_form_descriptionLabel": "Description",
+  "ledger_form_descriptionTooLong": "Description must be 200 characters or fewer.",
+  "ledger_form_destinationAmountLabel": "Received amount",
+  "ledger_form_destinationWalletLabel": "To account",
+  "ledger_form_error_invalidAmount": "Enter an amount greater than 0.",
+  "ledger_form_error_invalidExchangeRate": "Enter an exchange rate greater than 0.",
+  "ledger_form_error_sameWallet": "Destination account must differ from source account.",
+  "ledger_form_exchangeRateLabel": "Exchange rate ({from} → {to})",
+  "@ledger_form_exchangeRateLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_form_incurredDateLabel": "Incurred date",
+  "ledger_form_ledgerLabel": "Ledger",
+  "ledger_form_needTwoWallets": "At least two active accounts are required for a transfer.",
+  "ledger_form_noCategories": "No active categories available for this type.",
+  "ledger_form_noWallets": "No active accounts available in this ledger.",
+  "ledger_form_noteHint": "Optional description...",
+  "ledger_form_noteLabel": "Note",
+  "ledger_form_sourceWalletLabel": "From account",
+  "ledger_form_transactedDateLabel": "Transaction date",
+  "ledger_form_typeLabel": "Transaction type",
+  "ledger_form_walletLabel": "Account / Wallet",
+  "ledger_loadError": "Unable to load transactions. Please try again.",
+  "ledger_nextMonth": "Next month",
+  "ledger_previousMonth": "Previous month",
+  "ledger_saveError": "Unable to save transaction. Please try again.",
+  "ledger_subtitle": "Track and filter your monthly transactions.",
+  "ledger_summary_expense": "Total expense",
+  "ledger_summary_income": "Total income",
+  "ledger_summary_net": "Net",
+  "ledger_title": "Ledger",
+  "ledger_transfer_route": "{from} → {to}",
+  "@ledger_transfer_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_uncategorized": "Uncategorized",
+  "ledger_unknownWallet": "Unknown account",
   "login_continueWithGoogle": "Continue with Google",
   "login_error_accountExistsWithDifferentCredential": "An account already exists with a different sign-in method.",
   "login_error_failed": "Login failed.",
@@ -252,5 +319,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "transaction_type_expense": "Expense",
+  "transaction_type_income": "Income",
+  "transaction_type_transfer": "Transfer"
 }

@@ -25,7 +25,9 @@ DTO conversion is invoked by repositories, including pagination/filter mapping a
 | Application shell | `app/` (`App`, `AppBloc`, `AppBlocObserver`) |
 | Preferences | `app/settings/` (`SettingsBloc`, `showLanguagePicker`) |
 | Authentication | `screens/login/` (`LoginScreen`, `LoginBloc`, showcase/sign-in/top-bar widgets) |
-| Home | `screens/home/` (`HomeScreen`, `HomeBloc`, signed-in account summary and sign-out) |
+| Home | `screens/home/` (`HomeScreen`, `HomeBloc`, sidebar navigation, top bar with quick create-transaction action, and sign-out) |
+| Ledger | `screens/ledger/` (`LedgerView`, `LedgerBloc`, monthly transaction list defaulting to the current month, and `showTransactionFormDialog`) |
+| Workspace settings | `screens/workspace_settings/` (`WorkspaceSettingsView`, `WorkspaceSettingsBloc`, ledgers, categories, and wallets management) |
 | Shared UI | `widgets/` (`AppAdaptiveLayout`, `AppButton`, `AppProgressIndicator`, `GlobalLoadingOverlay`) |
 | Layout tokens | `layout/` (`AppBreakpoint`, `AppWindowSize`, `AppInsets`, `AppGaps`, `AppGapSize`, `AppCorner`, `AppSize`, `AppContentWidth`, `FinancialColors`, `MonetaColors`, `AppFontFamily`, `theme.dart`) |
 
@@ -36,6 +38,10 @@ DTO conversion is invoked by repositories, including pagination/filter mapping a
 | `session` | Firebase Auth Google sign-in, current session snapshot, sign-out, and auth-state lifecycle stream |
 | `user` | Current user profile and local cache |
 | `settings` | Persisted language and appearance preferences |
+| `ledger` | Personal ledgers, bootstrap, create, update, duplicate, and delete |
+| `wallet` | Active wallets and balances per ledger |
+| `category` | Two-level expense/income categories per ledger |
+| `transaction` | Monthly transaction listing and expense/income/transfer creation |
 
 ## Startup and session lifecycle
 

@@ -1,0 +1,892 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'ledger_bloc.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$LedgerEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LedgerEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LedgerEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $LedgerEventCopyWith<$Res>  {
+$LedgerEventCopyWith(LedgerEvent _, $Res Function(LedgerEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [LedgerEvent].
+extension LedgerEventPatterns on LedgerEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LedgerStarted value)?  started,TResult Function( _LedgerRetryRequested value)?  retryRequested,TResult Function( _LedgerRefreshed value)?  refreshed,TResult Function( _LedgerSelected value)?  ledgerSelected,TResult Function( _LedgerMonthChanged value)?  monthChanged,TResult Function( _LedgerTransactionCreated value)?  transactionCreated,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _LedgerStarted() when started != null:
+return started(_that);case _LedgerRetryRequested() when retryRequested != null:
+return retryRequested(_that);case _LedgerRefreshed() when refreshed != null:
+return refreshed(_that);case _LedgerSelected() when ledgerSelected != null:
+return ledgerSelected(_that);case _LedgerMonthChanged() when monthChanged != null:
+return monthChanged(_that);case _LedgerTransactionCreated() when transactionCreated != null:
+return transactionCreated(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LedgerStarted value)  started,required TResult Function( _LedgerRetryRequested value)  retryRequested,required TResult Function( _LedgerRefreshed value)  refreshed,required TResult Function( _LedgerSelected value)  ledgerSelected,required TResult Function( _LedgerMonthChanged value)  monthChanged,required TResult Function( _LedgerTransactionCreated value)  transactionCreated,}){
+final _that = this;
+switch (_that) {
+case _LedgerStarted():
+return started(_that);case _LedgerRetryRequested():
+return retryRequested(_that);case _LedgerRefreshed():
+return refreshed(_that);case _LedgerSelected():
+return ledgerSelected(_that);case _LedgerMonthChanged():
+return monthChanged(_that);case _LedgerTransactionCreated():
+return transactionCreated(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LedgerStarted value)?  started,TResult? Function( _LedgerRetryRequested value)?  retryRequested,TResult? Function( _LedgerRefreshed value)?  refreshed,TResult? Function( _LedgerSelected value)?  ledgerSelected,TResult? Function( _LedgerMonthChanged value)?  monthChanged,TResult? Function( _LedgerTransactionCreated value)?  transactionCreated,}){
+final _that = this;
+switch (_that) {
+case _LedgerStarted() when started != null:
+return started(_that);case _LedgerRetryRequested() when retryRequested != null:
+return retryRequested(_that);case _LedgerRefreshed() when refreshed != null:
+return refreshed(_that);case _LedgerSelected() when ledgerSelected != null:
+return ledgerSelected(_that);case _LedgerMonthChanged() when monthChanged != null:
+return monthChanged(_that);case _LedgerTransactionCreated() when transactionCreated != null:
+return transactionCreated(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _LedgerStarted() when started != null:
+return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
+return retryRequested();case _LedgerRefreshed() when refreshed != null:
+return refreshed();case _LedgerSelected() when ledgerSelected != null:
+return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
+return monthChanged(_that.month);case _LedgerTransactionCreated() when transactionCreated != null:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionCreated,}) {final _that = this;
+switch (_that) {
+case _LedgerStarted():
+return started(_that.initialMonth);case _LedgerRetryRequested():
+return retryRequested();case _LedgerRefreshed():
+return refreshed();case _LedgerSelected():
+return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged():
+return monthChanged(_that.month);case _LedgerTransactionCreated():
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,}) {final _that = this;
+switch (_that) {
+case _LedgerStarted() when started != null:
+return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
+return retryRequested();case _LedgerRefreshed() when refreshed != null:
+return refreshed();case _LedgerSelected() when ledgerSelected != null:
+return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
+return monthChanged(_that.month);case _LedgerTransactionCreated() when transactionCreated != null:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _LedgerStarted implements LedgerEvent {
+  const _LedgerStarted({this.initialMonth});
+  
+
+ final  LedgerMonth? initialMonth;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerStartedCopyWith<_LedgerStarted> get copyWith => __$LedgerStartedCopyWithImpl<_LedgerStarted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerStarted&&(identical(other.initialMonth, initialMonth) || other.initialMonth == initialMonth));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,initialMonth);
+
+@override
+String toString() {
+  return 'LedgerEvent.started(initialMonth: $initialMonth)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerStartedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerStartedCopyWith(_LedgerStarted value, $Res Function(_LedgerStarted) _then) = __$LedgerStartedCopyWithImpl;
+@useResult
+$Res call({
+ LedgerMonth? initialMonth
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerStartedCopyWithImpl<$Res>
+    implements _$LedgerStartedCopyWith<$Res> {
+  __$LedgerStartedCopyWithImpl(this._self, this._then);
+
+  final _LedgerStarted _self;
+  final $Res Function(_LedgerStarted) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? initialMonth = freezed,}) {
+  return _then(_LedgerStarted(
+initialMonth: freezed == initialMonth ? _self.initialMonth : initialMonth // ignore: cast_nullable_to_non_nullable
+as LedgerMonth?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerRetryRequested implements LedgerEvent {
+  const _LedgerRetryRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerRetryRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LedgerEvent.retryRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _LedgerRefreshed implements LedgerEvent {
+  const _LedgerRefreshed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerRefreshed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LedgerEvent.refreshed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _LedgerSelected implements LedgerEvent {
+  const _LedgerSelected(this.ledgerId);
+  
+
+ final  String? ledgerId;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerSelectedCopyWith<_LedgerSelected> get copyWith => __$LedgerSelectedCopyWithImpl<_LedgerSelected>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerSelected&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId);
+
+@override
+String toString() {
+  return 'LedgerEvent.ledgerSelected(ledgerId: $ledgerId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerSelectedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerSelectedCopyWith(_LedgerSelected value, $Res Function(_LedgerSelected) _then) = __$LedgerSelectedCopyWithImpl;
+@useResult
+$Res call({
+ String? ledgerId
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerSelectedCopyWithImpl<$Res>
+    implements _$LedgerSelectedCopyWith<$Res> {
+  __$LedgerSelectedCopyWithImpl(this._self, this._then);
+
+  final _LedgerSelected _self;
+  final $Res Function(_LedgerSelected) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? ledgerId = freezed,}) {
+  return _then(_LedgerSelected(
+freezed == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerMonthChanged implements LedgerEvent {
+  const _LedgerMonthChanged(this.month);
+  
+
+ final  LedgerMonth month;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerMonthChangedCopyWith<_LedgerMonthChanged> get copyWith => __$LedgerMonthChangedCopyWithImpl<_LedgerMonthChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerMonthChanged&&(identical(other.month, month) || other.month == month));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,month);
+
+@override
+String toString() {
+  return 'LedgerEvent.monthChanged(month: $month)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerMonthChangedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerMonthChangedCopyWith(_LedgerMonthChanged value, $Res Function(_LedgerMonthChanged) _then) = __$LedgerMonthChangedCopyWithImpl;
+@useResult
+$Res call({
+ LedgerMonth month
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerMonthChangedCopyWithImpl<$Res>
+    implements _$LedgerMonthChangedCopyWith<$Res> {
+  __$LedgerMonthChangedCopyWithImpl(this._self, this._then);
+
+  final _LedgerMonthChanged _self;
+  final $Res Function(_LedgerMonthChanged) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? month = null,}) {
+  return _then(_LedgerMonthChanged(
+null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
+as LedgerMonth,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerTransactionCreated implements LedgerEvent {
+  const _LedgerTransactionCreated({required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note});
+  
+
+ final  String ledgerId;
+ final  TransactionType type;
+ final  DateTime transactedAt;
+ final  DateTime incurredAt;
+ final  String walletId;
+ final  int amountMinor;
+ final  String currencyCode;
+ final  double exchangeRate;
+ final  int baseAmountMinor;
+ final  String? categoryId;
+ final  String? destinationWalletId;
+ final  int? destinationAmountMinor;
+ final  String? destinationCurrencyCode;
+ final  String? description;
+ final  String? note;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerTransactionCreatedCopyWith<_LedgerTransactionCreated> get copyWith => __$LedgerTransactionCreatedCopyWithImpl<_LedgerTransactionCreated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+
+@override
+String toString() {
+  return 'LedgerEvent.transactionCreated(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerTransactionCreatedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerTransactionCreatedCopyWith(_LedgerTransactionCreated value, $Res Function(_LedgerTransactionCreated) _then) = __$LedgerTransactionCreatedCopyWithImpl;
+@useResult
+$Res call({
+ String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerTransactionCreatedCopyWithImpl<$Res>
+    implements _$LedgerTransactionCreatedCopyWith<$Res> {
+  __$LedgerTransactionCreatedCopyWithImpl(this._self, this._then);
+
+  final _LedgerTransactionCreated _self;
+  final $Res Function(_LedgerTransactionCreated) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_LedgerTransactionCreated(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$LedgerState {
+
+/// Status of the most recent asynchronous operation.
+ AppStatus get status;/// Presentation error emitted by the most recent failed operation.
+ AppError? get error;/// Operation associated with the current loading/error/success transition.
+ LedgerOperation? get activeOperation;/// Calendar month currently displayed in the ledger view.
+ LedgerMonth get selectedMonth;/// All ledgers owned by the signed-in user.
+ List<Ledger> get ledgers;/// Identifier of the currently active ledger.
+ String? get selectedLedgerId;/// Whether transactions are aggregated across all user ledgers instead of a single ledger.
+ bool get showAllLedgers;/// Active categories belonging to [selectedLedgerId].
+ List<Category> get categories;/// Active wallets belonging to [selectedLedgerId].
+ List<Wallet> get wallets;/// Transactions belonging to [selectedLedgerId] within [selectedMonth].
+ List<Transaction> get transactions;
+/// Create a copy of LedgerState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LedgerStateCopyWith<LedgerState> get copyWith => _$LedgerStateCopyWithImpl<LedgerState>(this as LedgerState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LedgerState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.activeOperation, activeOperation) || other.activeOperation == activeOperation)&&(identical(other.selectedMonth, selectedMonth) || other.selectedMonth == selectedMonth)&&const DeepCollectionEquality().equals(other.ledgers, ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&(identical(other.showAllLedgers, showAllLedgers) || other.showAllLedgers == showAllLedgers)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.wallets, wallets)&&const DeepCollectionEquality().equals(other.transactions, transactions));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,error,activeOperation,selectedMonth,const DeepCollectionEquality().hash(ledgers),selectedLedgerId,showAllLedgers,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(wallets),const DeepCollectionEquality().hash(transactions));
+
+@override
+String toString() {
+  return 'LedgerState(status: $status, error: $error, activeOperation: $activeOperation, selectedMonth: $selectedMonth, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, showAllLedgers: $showAllLedgers, categories: $categories, wallets: $wallets, transactions: $transactions)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LedgerStateCopyWith<$Res>  {
+  factory $LedgerStateCopyWith(LedgerState value, $Res Function(LedgerState) _then) = _$LedgerStateCopyWithImpl;
+@useResult
+$Res call({
+ AppStatus status, AppError? error, LedgerOperation? activeOperation, LedgerMonth selectedMonth, List<Ledger> ledgers, String? selectedLedgerId, bool showAllLedgers, List<Category> categories, List<Wallet> wallets, List<Transaction> transactions
+});
+
+
+
+
+}
+/// @nodoc
+class _$LedgerStateCopyWithImpl<$Res>
+    implements $LedgerStateCopyWith<$Res> {
+  _$LedgerStateCopyWithImpl(this._self, this._then);
+
+  final LedgerState _self;
+  final $Res Function(LedgerState) _then;
+
+/// Create a copy of LedgerState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? activeOperation = freezed,Object? selectedMonth = null,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? showAllLedgers = null,Object? categories = null,Object? wallets = null,Object? transactions = null,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as AppError?,activeOperation: freezed == activeOperation ? _self.activeOperation : activeOperation // ignore: cast_nullable_to_non_nullable
+as LedgerOperation?,selectedMonth: null == selectedMonth ? _self.selectedMonth : selectedMonth // ignore: cast_nullable_to_non_nullable
+as LedgerMonth,ledgers: null == ledgers ? _self.ledgers : ledgers // ignore: cast_nullable_to_non_nullable
+as List<Ledger>,selectedLedgerId: freezed == selectedLedgerId ? _self.selectedLedgerId : selectedLedgerId // ignore: cast_nullable_to_non_nullable
+as String?,showAllLedgers: null == showAllLedgers ? _self.showAllLedgers : showAllLedgers // ignore: cast_nullable_to_non_nullable
+as bool,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
+as List<Category>,wallets: null == wallets ? _self.wallets : wallets // ignore: cast_nullable_to_non_nullable
+as List<Wallet>,transactions: null == transactions ? _self.transactions : transactions // ignore: cast_nullable_to_non_nullable
+as List<Transaction>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [LedgerState].
+extension LedgerStatePatterns on LedgerState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _LedgerState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _LedgerState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _LedgerState value)  $default,){
+final _that = this;
+switch (_that) {
+case _LedgerState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _LedgerState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _LedgerState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  LedgerOperation? activeOperation,  LedgerMonth selectedMonth,  List<Ledger> ledgers,  String? selectedLedgerId,  bool showAllLedgers,  List<Category> categories,  List<Wallet> wallets,  List<Transaction> transactions)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _LedgerState() when $default != null:
+return $default(_that.status,_that.error,_that.activeOperation,_that.selectedMonth,_that.ledgers,_that.selectedLedgerId,_that.showAllLedgers,_that.categories,_that.wallets,_that.transactions);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppStatus status,  AppError? error,  LedgerOperation? activeOperation,  LedgerMonth selectedMonth,  List<Ledger> ledgers,  String? selectedLedgerId,  bool showAllLedgers,  List<Category> categories,  List<Wallet> wallets,  List<Transaction> transactions)  $default,) {final _that = this;
+switch (_that) {
+case _LedgerState():
+return $default(_that.status,_that.error,_that.activeOperation,_that.selectedMonth,_that.ledgers,_that.selectedLedgerId,_that.showAllLedgers,_that.categories,_that.wallets,_that.transactions);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppStatus status,  AppError? error,  LedgerOperation? activeOperation,  LedgerMonth selectedMonth,  List<Ledger> ledgers,  String? selectedLedgerId,  bool showAllLedgers,  List<Category> categories,  List<Wallet> wallets,  List<Transaction> transactions)?  $default,) {final _that = this;
+switch (_that) {
+case _LedgerState() when $default != null:
+return $default(_that.status,_that.error,_that.activeOperation,_that.selectedMonth,_that.ledgers,_that.selectedLedgerId,_that.showAllLedgers,_that.categories,_that.wallets,_that.transactions);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _LedgerState extends LedgerState {
+  const _LedgerState({this.status = AppStatus.initial, this.error, this.activeOperation, required this.selectedMonth, final  List<Ledger> ledgers = const <Ledger>[], this.selectedLedgerId, this.showAllLedgers = false, final  List<Category> categories = const <Category>[], final  List<Wallet> wallets = const <Wallet>[], final  List<Transaction> transactions = const <Transaction>[]}): _ledgers = ledgers,_categories = categories,_wallets = wallets,_transactions = transactions,super._();
+  
+
+/// Status of the most recent asynchronous operation.
+@override@JsonKey() final  AppStatus status;
+/// Presentation error emitted by the most recent failed operation.
+@override final  AppError? error;
+/// Operation associated with the current loading/error/success transition.
+@override final  LedgerOperation? activeOperation;
+/// Calendar month currently displayed in the ledger view.
+@override final  LedgerMonth selectedMonth;
+/// All ledgers owned by the signed-in user.
+ final  List<Ledger> _ledgers;
+/// All ledgers owned by the signed-in user.
+@override@JsonKey() List<Ledger> get ledgers {
+  if (_ledgers is EqualUnmodifiableListView) return _ledgers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_ledgers);
+}
+
+/// Identifier of the currently active ledger.
+@override final  String? selectedLedgerId;
+/// Whether transactions are aggregated across all user ledgers instead of a single ledger.
+@override@JsonKey() final  bool showAllLedgers;
+/// Active categories belonging to [selectedLedgerId].
+ final  List<Category> _categories;
+/// Active categories belonging to [selectedLedgerId].
+@override@JsonKey() List<Category> get categories {
+  if (_categories is EqualUnmodifiableListView) return _categories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_categories);
+}
+
+/// Active wallets belonging to [selectedLedgerId].
+ final  List<Wallet> _wallets;
+/// Active wallets belonging to [selectedLedgerId].
+@override@JsonKey() List<Wallet> get wallets {
+  if (_wallets is EqualUnmodifiableListView) return _wallets;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_wallets);
+}
+
+/// Transactions belonging to [selectedLedgerId] within [selectedMonth].
+ final  List<Transaction> _transactions;
+/// Transactions belonging to [selectedLedgerId] within [selectedMonth].
+@override@JsonKey() List<Transaction> get transactions {
+  if (_transactions is EqualUnmodifiableListView) return _transactions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_transactions);
+}
+
+
+/// Create a copy of LedgerState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerStateCopyWith<_LedgerState> get copyWith => __$LedgerStateCopyWithImpl<_LedgerState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.activeOperation, activeOperation) || other.activeOperation == activeOperation)&&(identical(other.selectedMonth, selectedMonth) || other.selectedMonth == selectedMonth)&&const DeepCollectionEquality().equals(other._ledgers, _ledgers)&&(identical(other.selectedLedgerId, selectedLedgerId) || other.selectedLedgerId == selectedLedgerId)&&(identical(other.showAllLedgers, showAllLedgers) || other.showAllLedgers == showAllLedgers)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._wallets, _wallets)&&const DeepCollectionEquality().equals(other._transactions, _transactions));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,error,activeOperation,selectedMonth,const DeepCollectionEquality().hash(_ledgers),selectedLedgerId,showAllLedgers,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_wallets),const DeepCollectionEquality().hash(_transactions));
+
+@override
+String toString() {
+  return 'LedgerState(status: $status, error: $error, activeOperation: $activeOperation, selectedMonth: $selectedMonth, ledgers: $ledgers, selectedLedgerId: $selectedLedgerId, showAllLedgers: $showAllLedgers, categories: $categories, wallets: $wallets, transactions: $transactions)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerStateCopyWith<$Res> implements $LedgerStateCopyWith<$Res> {
+  factory _$LedgerStateCopyWith(_LedgerState value, $Res Function(_LedgerState) _then) = __$LedgerStateCopyWithImpl;
+@override @useResult
+$Res call({
+ AppStatus status, AppError? error, LedgerOperation? activeOperation, LedgerMonth selectedMonth, List<Ledger> ledgers, String? selectedLedgerId, bool showAllLedgers, List<Category> categories, List<Wallet> wallets, List<Transaction> transactions
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerStateCopyWithImpl<$Res>
+    implements _$LedgerStateCopyWith<$Res> {
+  __$LedgerStateCopyWithImpl(this._self, this._then);
+
+  final _LedgerState _self;
+  final $Res Function(_LedgerState) _then;
+
+/// Create a copy of LedgerState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? activeOperation = freezed,Object? selectedMonth = null,Object? ledgers = null,Object? selectedLedgerId = freezed,Object? showAllLedgers = null,Object? categories = null,Object? wallets = null,Object? transactions = null,}) {
+  return _then(_LedgerState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as AppError?,activeOperation: freezed == activeOperation ? _self.activeOperation : activeOperation // ignore: cast_nullable_to_non_nullable
+as LedgerOperation?,selectedMonth: null == selectedMonth ? _self.selectedMonth : selectedMonth // ignore: cast_nullable_to_non_nullable
+as LedgerMonth,ledgers: null == ledgers ? _self._ledgers : ledgers // ignore: cast_nullable_to_non_nullable
+as List<Ledger>,selectedLedgerId: freezed == selectedLedgerId ? _self.selectedLedgerId : selectedLedgerId // ignore: cast_nullable_to_non_nullable
+as String?,showAllLedgers: null == showAllLedgers ? _self.showAllLedgers : showAllLedgers // ignore: cast_nullable_to_non_nullable
+as bool,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
+as List<Category>,wallets: null == wallets ? _self._wallets : wallets // ignore: cast_nullable_to_non_nullable
+as List<Wallet>,transactions: null == transactions ? _self._transactions : transactions // ignore: cast_nullable_to_non_nullable
+as List<Transaction>,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -8,6 +8,9 @@ abstract final class AppKeys {
 
   /// Widget identities for the workspace settings screen.
   static const workspaceSettings = _WorkspaceSettingsKeys();
+
+  /// Widget identities for the transaction ledger screen and form dialog.
+  static const ledger = _LedgerKeys();
 }
 
 /// Stable identities for the login flow.
@@ -41,6 +44,9 @@ class _HomeKeys {
 
   /// Identifies the sidebar appearance toggle button.
   String get themeToggle => 'homeThemeToggle';
+
+  /// Identifies the top app bar button that opens the create-transaction dialog.
+  String get createTransactionButton => 'homeCreateTransactionButton';
 }
 
 /// Stable identities for the workspace settings screen.
@@ -131,4 +137,70 @@ class _WorkspaceSettingsKeys {
 
   /// Identifies the income-categories filter tab.
   String get categoryFilterIncome => 'settingsCategoryFilterIncome';
+}
+
+/// Stable identities for the transaction ledger screen and transaction form dialog.
+class _LedgerKeys {
+  /// Creates ledger widget identities.
+  const _LedgerKeys();
+
+  /// Identifies the ledger switcher dropdown in the ledger header.
+  String get ledgerSelector => 'ledgerSelector';
+
+  /// Identifies the previous-month navigation icon button.
+  String get previousMonthButton => 'ledgerPreviousMonthButton';
+
+  /// Identifies the next-month navigation icon button.
+  String get nextMonthButton => 'ledgerNextMonthButton';
+
+  /// Identifies the quick-jump button returning to the current month.
+  String get currentMonthButton => 'ledgerCurrentMonthButton';
+
+  /// Identifies the create-transaction button shown in the empty state.
+  String get emptyCreateButton => 'ledgerEmptyCreateButton';
+
+  /// Identifies the rendered row for transaction [id].
+  String transactionRow(String id) => 'ledgerTransactionRow_$id';
+
+  /// Identifies the ledger dropdown in the transaction form dialog.
+  String get formLedgerField => 'ledgerTransactionFormLedgerField';
+
+  /// Identifies the transaction type segmented control in the transaction form dialog.
+  String get formTypeField => 'ledgerTransactionFormTypeField';
+
+  /// Identifies the amount text field in the transaction form dialog.
+  String get formAmountField => 'ledgerTransactionFormAmountField';
+
+  /// Identifies the source wallet dropdown in the transaction form dialog.
+  String get formWalletField => 'ledgerTransactionFormWalletField';
+
+  /// Identifies the destination wallet dropdown in the transaction form dialog.
+  String get formDestinationWalletField => 'ledgerTransactionFormDestinationWalletField';
+
+  /// Identifies the destination amount text field in the transaction form dialog.
+  String get formDestinationAmountField => 'ledgerTransactionFormDestinationAmountField';
+
+  /// Identifies the exchange rate text field in the transaction form dialog.
+  String get formExchangeRateField => 'ledgerTransactionFormExchangeRateField';
+
+  /// Identifies the category dropdown in the transaction form dialog.
+  String get formCategoryField => 'ledgerTransactionFormCategoryField';
+
+  /// Identifies the transacted date picker trigger in the transaction form dialog.
+  String get formTransactedDateField => 'ledgerTransactionFormTransactedDateField';
+
+  /// Identifies the incurred date picker trigger in the transaction form dialog.
+  String get formIncurredDateField => 'ledgerTransactionFormIncurredDateField';
+
+  /// Identifies the description text field in the transaction form dialog.
+  String get formDescriptionField => 'ledgerTransactionFormDescriptionField';
+
+  /// Identifies the note text field in the transaction form dialog.
+  String get formNoteField => 'ledgerTransactionFormNoteField';
+
+  /// Identifies the cancel button in the transaction form dialog.
+  String get formCancelButton => 'ledgerTransactionFormCancelButton';
+
+  /// Identifies the submit button in the transaction form dialog.
+  String get formSubmitButton => 'ledgerTransactionFormSubmitButton';
 }

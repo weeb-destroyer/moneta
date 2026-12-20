@@ -77,12 +77,79 @@
   "home_nav_loans": "Khoản vay",
   "home_nav_settings": "Cài đặt",
   "home_openNavigation": "Mở điều hướng",
+  "home_createTransaction": "Thêm giao dịch",
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "Tính năng đang được phát triển.",
   "language_english": "English",
   "language_system": "Theo thiết bị",
   "language_title": "Ngôn ngữ",
   "language_vietnamese": "Tiếng Việt",
+  "ledger_allLedgers": "Tất cả sổ cái",
+  "ledger_createSubmit": "Lưu giao dịch",
+  "ledger_createSuccess": "Đã tạo giao dịch.",
+  "ledger_createTitle": "Tạo giao dịch",
+  "ledger_currentMonth": "Tháng này",
+  "ledger_empty_subtitle": "Ghi lại khoản chi tiêu, thu nhập hoặc chuyển tiền để hiển thị tại đây.",
+  "ledger_empty_title": "Chưa có giao dịch nào trong tháng này",
+  "ledger_error_archivedCategory": "Danh mục đã chọn đang bị lưu trữ và không thể tạo giao dịch mới.",
+  "ledger_error_archivedWallet": "Tài khoản đã chọn đang bị lưu trữ và không thể tạo giao dịch mới.",
+  "ledger_error_invalidAmount": "Vui lòng nhập số tiền hợp lệ lớn hơn 0.",
+  "ledger_error_invalidReference": "Tài khoản hoặc danh mục đã chọn không khớp với sổ cái này.",
+  "ledger_form_amountHint": "0",
+  "ledger_form_amountLabel": "Số tiền",
+  "ledger_form_categoryLabel": "Danh mục",
+  "ledger_form_descriptionHint": "VD: Ăn trưa, Tiền điện tháng 12...",
+  "ledger_form_descriptionLabel": "Nội dung giao dịch",
+  "ledger_form_descriptionTooLong": "Nội dung giao dịch không được vượt quá 200 ký tự.",
+  "ledger_form_destinationAmountLabel": "Số tiền thực nhận",
+  "ledger_form_destinationWalletLabel": "Đến tài khoản",
+  "ledger_form_error_invalidAmount": "Nhập số tiền lớn hơn 0.",
+  "ledger_form_error_invalidExchangeRate": "Nhập tỷ giá lớn hơn 0.",
+  "ledger_form_error_sameWallet": "Tài khoản đích phải khác tài khoản nguồn.",
+  "ledger_form_exchangeRateLabel": "Tỷ giá ({from} → {to})",
+  "@ledger_form_exchangeRateLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_form_incurredDateLabel": "Ngày phát sinh",
+  "ledger_form_ledgerLabel": "Sổ cái",
+  "ledger_form_needTwoWallets": "Cần ít nhất hai tài khoản đang hoạt động để chuyển tiền.",
+  "ledger_form_noCategories": "Chưa có danh mục đang hoạt động cho loại này.",
+  "ledger_form_noWallets": "Chưa có tài khoản đang hoạt động trong sổ cái này.",
+  "ledger_form_noteHint": "Mô tả ngắn (không bắt buộc)...",
+  "ledger_form_noteLabel": "Ghi chú",
+  "ledger_form_sourceWalletLabel": "Từ tài khoản",
+  "ledger_form_transactedDateLabel": "Ngày thực hiện",
+  "ledger_form_typeLabel": "Loại giao dịch",
+  "ledger_form_walletLabel": "Tài khoản / Ví",
+  "ledger_loadError": "Không thể tải danh sách giao dịch. Vui lòng thử lại.",
+  "ledger_nextMonth": "Tháng sau",
+  "ledger_previousMonth": "Tháng trước",
+  "ledger_saveError": "Không thể lưu giao dịch. Vui lòng thử lại.",
+  "ledger_subtitle": "Theo dõi và lọc các giao dịch theo tháng.",
+  "ledger_summary_expense": "Tổng chi",
+  "ledger_summary_income": "Tổng thu",
+  "ledger_summary_net": "Chênh lệch",
+  "ledger_title": "Sổ cái",
+  "ledger_transfer_route": "{from} → {to}",
+  "@ledger_transfer_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_uncategorized": "Chưa phân loại",
+  "ledger_unknownWallet": "Tài khoản không xác định",
   "login_continueWithGoogle": "Tiếp tục với Google",
   "login_error_accountExistsWithDifferentCredential": "Email này đã được liên kết với phương thức đăng nhập khác.",
   "login_error_failed": "Đăng nhập thất bại.",
@@ -252,5 +319,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "transaction_type_expense": "Chi tiêu",
+  "transaction_type_income": "Thu nhập",
+  "transaction_type_transfer": "Chuyển tiền"
 }

@@ -1,0 +1,181 @@
+part of 'transaction_api_client.dart';
+
+/// Serialized request payload for creating a row in `public.transactions`.
+@freezed
+abstract class TransactionCreateRequestDto with _$TransactionCreateRequestDto {
+  /// Creates a transaction insert request DTO.
+  const factory TransactionCreateRequestDto({
+    /// Owning ledger UUID.
+    @JsonKey(name: 'ledger_id') required String ledgerId,
+
+    /// Backend transaction type code (`expense`, `income`, or `transfer`).
+    required String type,
+
+    /// Cash-basis timestamp serialized as UTC ISO 8601.
+    @JsonKey(name: 'transacted_at') required String transactedAt,
+
+    /// Accrual-basis timestamp serialized as UTC ISO 8601.
+    @JsonKey(name: 'incurred_at') required String incurredAt,
+
+    /// Source wallet UUID.
+    @JsonKey(name: 'wallet_id') required String walletId,
+
+    /// Positive transaction amount in minor units of [currencyCode].
+    @JsonKey(name: 'amount_minor') required int amountMinor,
+
+    /// Three-letter ISO 4217 currency code of the source wallet.
+    @JsonKey(name: 'currency_code') required String currencyCode,
+
+    /// Snapshot exchange rate to the ledger base currency.
+    @JsonKey(name: 'exchange_rate') required double exchangeRate,
+
+    /// Positive transaction amount in minor units of the ledger base currency.
+    @JsonKey(name: 'base_amount_minor') required int baseAmountMinor,
+
+    /// Category UUID for `expense` and `income` entries (`null` for `transfer`).
+    @JsonKey(name: 'category_id') String? categoryId,
+
+    /// Destination wallet UUID for `transfer` entries (`null` for `expense` and `income`).
+    @JsonKey(name: 'destination_wallet_id') String? destinationWalletId,
+
+    /// Positive received amount in minor units for `transfer` entries.
+    @JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,
+
+    /// Three-letter ISO 4217 currency code of the destination wallet for `transfer` entries.
+    @JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode,
+
+    /// Optional trimmed human-readable description.
+    String? description,
+
+    /// Optional trimmed free-form note.
+    String? note,
+  }) = _TransactionCreateRequestDto;
+
+  /// Decodes a [TransactionCreateRequestDto] from a JSON map.
+  factory TransactionCreateRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$TransactionCreateRequestDtoFromJson(json);
+}
+
+/// Serialized transaction row returned by Supabase PostgREST.
+@freezed
+abstract class TransactionDto with _$TransactionDto {
+  /// Creates a transaction DTO matching `public.transactions` columns.
+  const factory TransactionDto({
+    /// Unique transaction UUID.
+    required String id,
+
+    /// Owning ledger UUID.
+    @JsonKey(name: 'ledger_id') required String ledgerId,
+
+    /// Backend transaction type code (`expense`, `income`, or `transfer`).
+    required String type,
+
+    /// Cash-basis transaction timestamp.
+    @JsonKey(name: 'transacted_at') required DateTime transactedAt,
+
+    /// Accrual-basis transaction timestamp.
+    @JsonKey(name: 'incurred_at') required DateTime incurredAt,
+
+    /// Source wallet UUID.
+    @JsonKey(name: 'wallet_id') required String walletId,
+
+    /// Positive amount in minor units of [currencyCode].
+    @JsonKey(name: 'amount_minor') required int amountMinor,
+
+    /// Three-letter ISO 4217 currency code of the source wallet.
+    @JsonKey(name: 'currency_code') required String currencyCode,
+
+    /// Snapshot exchange rate from [currencyCode] to ledger base currency.
+    @JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) required double exchangeRate,
+
+    /// Positive amount in minor units of the ledger's base currency.
+    @JsonKey(name: 'base_amount_minor') required int baseAmountMinor,
+
+    /// Firebase Auth UID of the creator.
+    @JsonKey(name: 'created_by') required String createdBy,
+
+    /// Creation timestamp.
+    @JsonKey(name: 'created_at') required DateTime createdAt,
+
+    /// Last update timestamp.
+    @JsonKey(name: 'updated_at') required DateTime updatedAt,
+
+    /// Optional category UUID for `expense` and `income` entries.
+    @JsonKey(name: 'category_id') String? categoryId,
+
+    /// Optional destination wallet UUID for `transfer` entries.
+    @JsonKey(name: 'destination_wallet_id') String? destinationWalletId,
+
+    /// Optional received minor-unit amount for `transfer` entries.
+    @JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,
+
+    /// Optional destination currency code for `transfer` entries.
+    @JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode,
+
+    /// Optional human-readable description.
+    String? description,
+
+    /// Optional user note.
+    String? note,
+  }) = _TransactionDto;
+
+  /// Decodes a [TransactionDto] from a JSON map.
+  factory TransactionDto.fromJson(Map<String, dynamic> json) => _$TransactionDtoFromJson(json);
+}
+
+/// Domain mapping helpers for [TransactionDto].
+extension TransactionDtoX on TransactionDto {
+  /// Converts this API response to its domain [Transaction] representation.
+  Transaction toDomain() {
+    return Transaction(
+      id: id,
+      ledgerId: ledgerId,
+      type: _parseTransactionType(type),
+      transactedAt: transactedAt,
+      incurredAt: incurredAt,
+      walletId: walletId,
+      amountMinor: amountMinor,
+      currencyCode: currencyCode,
+      exchangeRate: exchangeRate,
+      baseAmountMinor: baseAmountMinor,
+      categoryId: categoryId,
+      destinationWalletId: destinationWalletId,
+      destinationAmountMinor: destinationAmountMinor,
+      destinationCurrencyCode: destinationCurrencyCode,
+      description: description,
+      note: note,
+      createdBy: createdBy,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+}
+
+/// Encodes a domain [TransactionType] into its backend code string.
+String encodeTransactionType(TransactionType type) {
+  return switch (type) {
+    TransactionType.expense => 'expense',
+    TransactionType.income => 'income',
+    TransactionType.transfer => 'transfer',
+  };
+}
+
+/// Converts a backend transaction type code to [TransactionType].
+TransactionType _parseTransactionType(String raw) {
+  return switch (raw) {
+    'expense' => TransactionType.expense,
+    'income' => TransactionType.income,
+    'transfer' => TransactionType.transfer,
+    _ => throw FormatException('Unknown transaction type: $raw'),
+  };
+}
+
+/// Parses a PostgreSQL `numeric` JSON value (encoded as `num` or `String`) into a [double].
+double _parseNumericDouble(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  if (raw is String) {
+    final parsed = double.tryParse(raw);
+    if (parsed != null) return parsed;
+  }
+  throw FormatException('Invalid numeric exchange_rate value: $raw');
+}

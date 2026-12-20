@@ -28,6 +28,17 @@ class WalletApiClient extends RemoteClient {
   /// Creates a wallet API client backed by the shared Supabase [client].
   const WalletApiClient(super.client);
 
+  /// Returns active wallets across all accessible ledgers ordered by display priority.
+  Future<List<WalletDto>> getAll() => run(() async {
+    final rows = await client
+        .from(_walletsTable)
+        .select()
+        .eq(_isArchivedColumn, false)
+        .order(_sortOrderColumn, ascending: true)
+        .order(_createdAtColumn, ascending: true);
+    return rows.map(WalletDto.fromJson).toList(growable: false);
+  });
+
   /// Returns active wallets for [ledgerId] ordered by display priority.
   Future<List<WalletDto>> getByLedgerId(String ledgerId) => run(() async {
     final rows = await client

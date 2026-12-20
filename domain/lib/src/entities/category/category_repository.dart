@@ -2,6 +2,9 @@ part of 'category.dart';
 
 /// Contract for reading, creating, updating, and deleting categories belonging to a ledger.
 abstract class CategoryRepository extends BaseRepository<CategoryFailure> {
+  /// Returns active categories across all user ledgers ordered by display priority.
+  TaskEither<CategoryFailure, List<Category>> getAll();
+
   /// Returns active categories for [ledgerId] ordered by display priority.
   TaskEither<CategoryFailure, List<Category>> getByLedgerId(String ledgerId);
 

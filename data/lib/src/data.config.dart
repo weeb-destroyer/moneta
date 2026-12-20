@@ -17,6 +17,9 @@ import 'package:data/src/ledger/ledger_repository.dart' as _i410;
 import 'package:data/src/ledger/remote_client/ledger_api_client.dart' as _i188;
 import 'package:data/src/session/session_repository.dart' as _i665;
 import 'package:data/src/settings/settings_repository.dart' as _i235;
+import 'package:data/src/transaction/remote_client/transaction_api_client.dart'
+    as _i179;
+import 'package:data/src/transaction/transaction_repository.dart' as _i932;
 import 'package:data/src/user/local_storage/user_manager.dart' as _i188;
 import 'package:data/src/user/remote_client/user_api_client.dart' as _i873;
 import 'package:data/src/user/user_repository.dart' as _i215;
@@ -50,6 +53,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i188.LedgerApiClient>(
       () => _i188.LedgerApiClient(gh<_i454.SupabaseClient>()),
     );
+    gh.factory<_i179.TransactionApiClient>(
+      () => _i179.TransactionApiClient(gh<_i454.SupabaseClient>()),
+    );
     gh.factory<_i873.UserApiClient>(
       () => _i873.UserApiClient(gh<_i454.SupabaseClient>()),
     );
@@ -67,6 +73,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i873.UserApiClient>(),
         gh<_i188.UserManager>(),
       ),
+    );
+    gh.factory<_i494.TransactionRepository>(
+      () => _i932.TransactionRepositoryImpl(gh<_i179.TransactionApiClient>()),
     );
     gh.factory<_i494.SessionRepository>(
       () => _i665.SessionRepositoryImpl(gh<_i454.GoTrueClient>()),

@@ -47,6 +47,17 @@ class CategoryApiClient extends RemoteClient {
   /// Creates a category API client backed by the shared Supabase [client].
   const CategoryApiClient(super.client);
 
+  /// Returns active categories across all accessible ledgers with embedded transaction counts.
+  Future<List<CategoryDto>> getAll() => run(() async {
+    final rows = await client
+        .from(_categoriesTable)
+        .select(_selectWithTransactionCount)
+        .eq(_isArchivedColumn, false)
+        .order(_sortOrderColumn, ascending: true)
+        .order(_createdAtColumn, ascending: true);
+    return rows.map(CategoryDto.fromJson).toList(growable: false);
+  });
+
   /// Returns active categories for [ledgerId] with embedded transaction counts.
   Future<List<CategoryDto>> getByLedgerId(String ledgerId) => run(() async {
     final rows = await client

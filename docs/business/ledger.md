@@ -166,6 +166,7 @@ Vì vậy:
 | `destination_wallet_id` | `uuid` (FK, nullable) | Ví đích — bắt buộc với `transfer` (khác `wallet_id`); phải `NULL` với `expense`/`income`. |
 | `destination_amount_minor` | `bigint` (nullable) | Số tiền thực nhận ở ví đích — bắt buộc (> 0) với `transfer`; phải `NULL` với `expense`/`income`. |
 | `destination_currency_code` | `text` (nullable) | Tiền tệ ví đích — bắt buộc với `transfer` (phải khớp `wallets.currency_code` của ví đích). |
+| `description` | `text` (nullable) | Nội dung giao dịch ngắn gọn (tùy chọn, tối đa 200 ký tự sau `trim`). |
 | `note` | `text` | Ghi chú tự do. |
 | `created_by` | `text NOT NULL` | Firebase Auth UID người tạo (mặc định `auth.jwt() ->> 'sub'`). |
 | `created_at` | `timestamptz NOT NULL` | Thời điểm ghi bản ghi vào hệ thống. |
@@ -183,6 +184,11 @@ Vì vậy:
    - Khi `type = 'transfer'` và khác tiền tệ (mở rộng Giai đoạn sau): `destination_amount_minor` cho phép lưu số tiền thực nhận theo tỷ giá thực tế ngân hàng.
 6. **Đồng bộ số dư nguyên tử**:
    - Trigger `AFTER INSERT OR UPDATE OR DELETE` thu thập toàn bộ ví bị ảnh hưởng từ `OLD` và `NEW`, khóa theo thứ tự `ORDER BY id FOR UPDATE` để tránh deadlock khi có chuyển tiền đồng thời (A→B và B→A), hoàn tác ảnh hưởng `OLD` rồi áp dụng ảnh hưởng `NEW`.
+7. **Hiển thị & thao tác trên ứng dụng (Giai đoạn 1)**:
+   - Nút **Thêm giao dịch** hiển thị trên thanh tiêu đề (AppBar) ở mọi mục trong không gian làm việc để ghi nhanh giao dịch `expense`, `income`, hoặc `transfer`.
+   - Giao dịch được hiển thị tại màn hình **Sổ cái** (`Sổ cái` / `Ledger`), **mặc định chỉ lọc và hiển thị các giao dịch trong tháng dương lịch hiện tại** theo khoảng nửa mở `[startAt, endAt)` của `transacted_at`, kèm bộ chuyển tháng trước/sau, nút quay nhanh về tháng hiện tại, và tùy chọn **Tất cả sổ cái** để xem gộp giao dịch của mọi sổ (hiển thị kèm tên sổ trên từng dòng và ẩn dải tổng hợp KPI khi các sổ dùng khác đơn vị tiền tệ gốc).
+   - Khi giao dịch có **Nội dung giao dịch** (`description`), nội dung này hiển thị làm tiêu đề chính của dòng giao dịch và danh mục/tuyến chuyển tiền hiển thị ở dòng phụ bên dưới.
+   - Các lỗi ràng buộc từ cơ sở dữ liệu được tầng domain ánh xạ sang `TransactionArchivedWalletFailure` (`TRANSACTION_ARCHIVED_WALLET`), `TransactionArchivedCategoryFailure` (`TRANSACTION_ARCHIVED_CATEGORY`), `TransactionInvalidReferenceFailure` (`TRANSACTION_INVALID_REFERENCE`), và `TransactionInvalidAmountFailure` (`TRANSACTION_INVALID_AMOUNT`).
 
 ---
 

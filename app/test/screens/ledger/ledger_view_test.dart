@@ -1,0 +1,328 @@
+import 'package:app/constants/constants.dart';
+import 'package:app/di/injection.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
+import 'package:app/layout/layout.dart';
+import 'package:app/screens/home/bloc/home_bloc.dart';
+import 'package:app/screens/home/home_screen.dart';
+import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
+import 'package:app/screens/ledger/models/models.dart';
+import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
+import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:intl/intl.dart';
+import 'package:mockito/mockito.dart';
+
+import '../../support/fake_settings_repository.dart';
+import '../../support/mock_setup.dart';
+
+void main() {
+  setUpAll(setUpTestMocks);
+
+  const activeSession = Session(userId: 'uid-1', email: 'alice@moneta.app', displayName: 'Alice Nguyen');
+  final now = DateTime.now();
+  final currentMonth = LedgerMonth.current(now);
+  final prevMonth = currentMonth.previous;
+
+  final ledger = Ledger(
+    id: 'ledger-1',
+    ownerId: 'uid-1',
+    name: 'Sổ cá nhân',
+    baseCurrencyCode: 'VND',
+    createdAt: now,
+    updatedAt: now,
+  );
+  final ledger2 = Ledger(
+    id: 'ledger-2',
+    ownerId: 'uid-1',
+    name: 'Công việc',
+    baseCurrencyCode: 'VND',
+    createdAt: now,
+    updatedAt: now,
+  );
+  final walletCash = Wallet(
+    id: 'wallet-1',
+    ledgerId: 'ledger-1',
+    name: 'Tiền mặt',
+    type: WalletType.cash,
+    currencyCode: 'VND',
+    openingBalanceMinor: 2000000,
+    currentBalanceMinor: 1850000,
+    sortOrder: 1,
+    isArchived: false,
+    createdAt: now,
+    updatedAt: now,
+  );
+  final categoryFood = Category(
+    id: 'cat-1',
+    ledgerId: 'ledger-1',
+    name: 'Ăn uống',
+    type: CategoryType.expense,
+    sortOrder: 1,
+    isSystem: true,
+    isArchived: false,
+    createdAt: now,
+    updatedAt: now,
+  );
+  final currentMonthTx = Transaction(
+    id: 'tx-1',
+    ledgerId: 'ledger-1',
+    type: TransactionType.expense,
+    transactedAt: DateTime(now.year, now.month, now.day, 10),
+    incurredAt: DateTime(now.year, now.month, now.day, 10),
+    walletId: 'wallet-1',
+    amountMinor: 150000,
+    currencyCode: 'VND',
+    exchangeRate: 1.0,
+    baseAmountMinor: 150000,
+    categoryId: 'cat-1',
+    note: 'Ăn trưa văn phòng',
+    createdBy: 'uid-1',
+    createdAt: now,
+    updatedAt: now,
+  );
+
+  late MockSessionRepository sessionRepo;
+  late MockLedgerRepository ledgerRepo;
+  late MockCategoryRepository categoryRepo;
+  late MockWalletRepository walletRepo;
+  late MockTransactionRepository transactionRepo;
+
+  setUp(() {
+    sessionRepo = MockSessionRepository();
+    ledgerRepo = MockLedgerRepository();
+    categoryRepo = MockCategoryRepository();
+    walletRepo = MockWalletRepository();
+    transactionRepo = MockTransactionRepository();
+
+    when(sessionRepo.getCurrent()).thenReturn(TaskEither.right(activeSession));
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([ledger, ledger2]));
+    when(categoryRepo.getAll()).thenReturn(TaskEither.right([categoryFood]));
+    when(categoryRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([categoryFood]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+    when(walletRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([walletCash]));
+    when(
+      transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenReturn(TaskEither.right([currentMonthTx]));
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenReturn(TaskEither.right([currentMonthTx]));
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: prevMonth.startAt, endAt: prevMonth.endAt),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+  });
+
+  Future<void> registerTestBlocs() async {
+    for (final unregister in [
+      () => getIt.isRegistered<HomeBloc>() ? getIt.unregister<HomeBloc>() : Future<void>.value(),
+      () => getIt.isRegistered<WorkspaceSettingsBloc>()
+          ? getIt.unregister<WorkspaceSettingsBloc>()
+          : Future<void>.value(),
+      () => getIt.isRegistered<LedgerBloc>() ? getIt.unregister<LedgerBloc>() : Future<void>.value(),
+    ]) {
+      await unregister();
+    }
+    getIt
+      ..registerFactory<HomeBloc>(() => HomeBloc(sessionRepo))
+      ..registerFactory<WorkspaceSettingsBloc>(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo))
+      ..registerFactory<LedgerBloc>(() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo));
+    addTearDown(() async {
+      if (getIt.isRegistered<HomeBloc>()) await getIt.unregister<HomeBloc>();
+      if (getIt.isRegistered<WorkspaceSettingsBloc>()) await getIt.unregister<WorkspaceSettingsBloc>();
+      if (getIt.isRegistered<LedgerBloc>()) await getIt.unregister<LedgerBloc>();
+    });
+  }
+
+  Future<void> pumpHome(WidgetTester tester, {Locale locale = const Locale('vi')}) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await registerTestBlocs();
+
+    await pumpWithLanguage(
+      tester,
+      MaterialApp(
+        locale: locale,
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('displays current-month transactions on ledger screen and switches months', (tester) async {
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
+    expect(find.text(currentMonthLabel), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.currentMonthButton)), findsNothing);
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.previousMonthButton)));
+    await tester.pumpAndSettle();
+
+    final prevMonthLabel = DateFormat(l10n.settings_monthYear).format(prevMonth.startAt);
+    expect(find.text(prevMonthLabel), findsOneWidget);
+    expect(find.text(l10n.ledger_empty_title), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.currentMonthButton)), findsOneWidget);
+  });
+
+  testWidgets('allows switching to all ledgers to view transactions across every ledger', (tester) async {
+    final workTx = Transaction(
+      id: 'tx-work',
+      ledgerId: ledger2.id,
+      type: TransactionType.expense,
+      transactedAt: DateTime(now.year, now.month, now.day, 15),
+      incurredAt: DateTime(now.year, now.month, now.day, 15),
+      walletId: walletCash.id,
+      amountMinor: 200000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 200000,
+      categoryId: categoryFood.id,
+      description: 'Tiếp khách hàng',
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+    when(
+      transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenReturn(TaskEither.right([workTx, currentMonthTx]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.ledgerSelector)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.ledger_allLedgers).last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(workTx.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
+    expect(find.text('Tiếp khách hàng'), findsOneWidget);
+    verify(transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt)).called(1);
+  });
+
+  testWidgets('creates a transaction from the appbar button and refreshes the ledger list', (tester) async {
+    final createdTx = Transaction(
+      id: 'tx-new',
+      ledgerId: ledger.id,
+      type: TransactionType.expense,
+      transactedAt: DateTime(now.year, now.month, now.day, 14),
+      incurredAt: DateTime(now.year, now.month, now.day, 14),
+      walletId: walletCash.id,
+      amountMinor: 75000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 75000,
+      categoryId: categoryFood.id,
+      description: 'Mua cà phê văn phòng',
+      note: 'Cà phê chiều',
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    var fetchCount = 0;
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenAnswer((_) {
+      fetchCount++;
+      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : [createdTx, currentMonthTx]);
+    });
+
+    when(
+      transactionRepo.create(
+        ledgerId: ledger.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 75000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 75000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: 'Mua cà phê văn phòng',
+        note: 'Cà phê chiều',
+      ),
+    ).thenReturn(TaskEither.right(createdTx));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '75000');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formDescriptionField)), 'Mua cà phê văn phòng');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formNoteField)), 'Cà phê chiều');
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(createdTx.id))), findsOneWidget);
+    expect(find.text('Mua cà phê văn phòng'), findsOneWidget);
+    expect(find.text('Cà phê chiều'), findsOneWidget);
+  });
+
+  testWidgets('shows localized network error via BlocErrorListener when creating a transaction fails', (tester) async {
+    when(
+      transactionRepo.create(
+        ledgerId: anyNamed('ledgerId'),
+        type: anyNamed('type'),
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: anyNamed('walletId'),
+        amountMinor: anyNamed('amountMinor'),
+        currencyCode: anyNamed('currencyCode'),
+        exchangeRate: anyNamed('exchangeRate'),
+        baseAmountMinor: anyNamed('baseAmountMinor'),
+        categoryId: anyNamed('categoryId'),
+        destinationWalletId: anyNamed('destinationWalletId'),
+        destinationAmountMinor: anyNamed('destinationAmountMinor'),
+        destinationCurrencyCode: anyNamed('destinationCurrencyCode'),
+        description: anyNamed('description'),
+        note: anyNamed('note'),
+      ),
+    ).thenReturn(TaskEither.left(const TransactionDefaultFailure(type: FailureType.network)));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '50000');
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.common_error_network), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+}

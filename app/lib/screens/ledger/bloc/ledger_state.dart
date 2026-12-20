@@ -1,0 +1,103 @@
+part of 'ledger_bloc.dart';
+
+/// Asynchronous operation currently executing in [LedgerBloc].
+enum LedgerOperation {
+  /// Initial load of ledgers, categories, wallets, and current-month transactions.
+  load,
+
+  /// Refreshing the active ledger's data.
+  refresh,
+
+  /// Switching to a different ledger.
+  selectLedger,
+
+  /// Switching to a different calendar month.
+  changeMonth,
+
+  /// Creating a new transaction.
+  createTransaction,
+}
+
+/// Presentation state for the transaction ledger screen and transaction creation flow.
+@freezed
+abstract class LedgerState with _$LedgerState, AppStatusMixin {
+  const LedgerState._();
+
+  /// Creates the ledger presentation state.
+  const factory LedgerState({
+    /// Status of the most recent asynchronous operation.
+    @Default(AppStatus.initial) AppStatus status,
+
+    /// Presentation error emitted by the most recent failed operation.
+    AppError? error,
+
+    /// Operation associated with the current loading/error/success transition.
+    LedgerOperation? activeOperation,
+
+    /// Calendar month currently displayed in the ledger view.
+    required LedgerMonth selectedMonth,
+
+    /// All ledgers owned by the signed-in user.
+    @Default(<Ledger>[]) List<Ledger> ledgers,
+
+    /// Identifier of the currently active ledger.
+    String? selectedLedgerId,
+
+    /// Whether transactions are aggregated across all user ledgers instead of a single ledger.
+    @Default(false) bool showAllLedgers,
+
+    /// Active categories belonging to [selectedLedgerId].
+    @Default(<Category>[]) List<Category> categories,
+
+    /// Active wallets belonging to [selectedLedgerId].
+    @Default(<Wallet>[]) List<Wallet> wallets,
+
+    /// Transactions belonging to [selectedLedgerId] within [selectedMonth].
+    @Default(<Transaction>[]) List<Transaction> transactions,
+  }) = _LedgerState;
+
+  /// Currently selected [Ledger], or the first available ledger when none is explicitly chosen.
+  Ledger? get selectedLedger {
+    final targetId = selectedLedgerId;
+    if (targetId != null) {
+      for (final ledger in ledgers) {
+        if (ledger.id == targetId) return ledger;
+      }
+    }
+    return ledgers.isEmpty ? null : ledgers.first;
+  }
+
+  /// Lookup table mapping ledger IDs to [Ledger] records.
+  Map<String, Ledger> get ledgerById => {for (final ledger in ledgers) ledger.id: ledger};
+
+  /// Lookup table mapping category IDs to [Category] records for the active scope.
+  Map<String, Category> get categoryById => {for (final category in categories) category.id: category};
+
+  /// Lookup table mapping wallet IDs to [Wallet] records for the active scope.
+  Map<String, Wallet> get walletById => {for (final wallet in wallets) wallet.id: wallet};
+
+  /// Shared base currency code for monthly KPI totals, or `null` when all-ledgers mode mixes currencies.
+  String? get summaryCurrencyCode {
+    if (!showAllLedgers) {
+      return selectedLedger?.baseCurrencyCode;
+    }
+    final currencies = ledgers.map((ledger) => ledger.baseCurrencyCode.toUpperCase()).toSet();
+    if (currencies.length == 1) return currencies.first;
+    return null;
+  }
+
+  /// Sum of income transactions in [transactions] expressed in base-currency minor units.
+  int get totalIncomeBaseMinor =>
+      transactions.where((tx) => tx.type == TransactionType.income).fold<int>(0, (sum, tx) => sum + tx.baseAmountMinor);
+
+  /// Sum of expense transactions in [transactions] expressed in base-currency minor units.
+  int get totalExpenseBaseMinor => transactions
+      .where((tx) => tx.type == TransactionType.expense)
+      .fold<int>(0, (sum, tx) => sum + tx.baseAmountMinor);
+
+  /// Net cash flow (`income - expense`) in base-currency minor units, excluding transfers.
+  int get netBaseMinor => totalIncomeBaseMinor - totalExpenseBaseMinor;
+
+  /// Whether a transaction creation request is currently in flight.
+  bool get isCreatingTransaction => isLoading && activeOperation == LedgerOperation.createTransaction;
+}

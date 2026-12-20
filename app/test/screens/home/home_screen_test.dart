@@ -6,6 +6,7 @@ import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/layout/layout.dart';
 import 'package:app/screens/home/bloc/home_bloc.dart';
 import 'package:app/screens/home/home_screen.dart';
+import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
 import 'package:app/screens/workspace_settings/workspace_settings_view.dart';
 import 'package:app/widgets/widgets.dart';
@@ -43,6 +44,24 @@ void main() {
     return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
   }
 
+  LedgerBloc createLedgerBloc() {
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final transactionRepo = MockTransactionRepository();
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
+    when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
+    when(walletRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: anyNamed('ledgerId'),
+        startAt: anyNamed('startAt'),
+        endAt: anyNamed('endAt'),
+      ),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+    return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo);
+  }
+
   for (final locale in ['en', 'vi']) {
     testWidgets('renders sidebar account details, disabled currency selector, and settings view in $locale', (
       tester,
@@ -51,7 +70,11 @@ void main() {
       final repository = MockSessionRepository();
       when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
       when(repository.revoke()).thenReturn(TaskEither.right(unit));
-      await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
+      await _registerTestBlocs(
+        homeFactory: () => HomeBloc(repository),
+        settingsFactory: createSettingsBloc,
+        ledgerFactory: createLedgerBloc,
+      );
 
       await pumpWithLanguage(
         tester,
@@ -75,6 +98,7 @@ void main() {
       expect(find.text('Alice Nguyen'), findsOneWidget);
       expect(find.text('alice@moneta.app'), findsOneWidget);
       expect(find.byType(WorkspaceSettingsView), findsOneWidget);
+      expect(find.byKey(Key(AppKeys.home.createTransactionButton)), findsOneWidget);
 
       final currencyButton = tester.widget<OutlinedButton>(find.byKey(Key(AppKeys.home.currencySelector)));
       expect(currencyButton.onPressed, isNull);
@@ -88,7 +112,11 @@ void main() {
     await _setViewport(tester, const Size(1440, 900));
     final repository = MockSessionRepository();
     when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
-    await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
+    await _registerTestBlocs(
+      homeFactory: () => HomeBloc(repository),
+      settingsFactory: createSettingsBloc,
+      ledgerFactory: createLedgerBloc,
+    );
 
     await pumpWithLanguage(
       tester,
@@ -118,7 +146,11 @@ void main() {
     final repository = MockSessionRepository();
     when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
     when(repository.revoke()).thenReturn(TaskEither(() => completer.future));
-    await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
+    await _registerTestBlocs(
+      homeFactory: () => HomeBloc(repository),
+      settingsFactory: createSettingsBloc,
+      ledgerFactory: createLedgerBloc,
+    );
 
     await pumpWithLanguage(
       tester,
@@ -157,7 +189,11 @@ void main() {
         final repository = MockSessionRepository();
         when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
         when(repository.revoke()).thenReturn(TaskEither.left(failure));
-        await _registerTestBlocs(homeFactory: () => HomeBloc(repository), settingsFactory: createSettingsBloc);
+        await _registerTestBlocs(
+          homeFactory: () => HomeBloc(repository),
+          settingsFactory: createSettingsBloc,
+          ledgerFactory: createLedgerBloc,
+        );
 
         await pumpWithLanguage(
           tester,
@@ -197,6 +233,7 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
 Future<void> _registerTestBlocs({
   required HomeBloc Function() homeFactory,
   required WorkspaceSettingsBloc Function() settingsFactory,
+  required LedgerBloc Function() ledgerFactory,
 }) async {
   if (getIt.isRegistered<HomeBloc>()) {
     await getIt.unregister<HomeBloc>();
@@ -204,15 +241,22 @@ Future<void> _registerTestBlocs({
   if (getIt.isRegistered<WorkspaceSettingsBloc>()) {
     await getIt.unregister<WorkspaceSettingsBloc>();
   }
+  if (getIt.isRegistered<LedgerBloc>()) {
+    await getIt.unregister<LedgerBloc>();
+  }
   getIt
     ..registerFactory<HomeBloc>(homeFactory)
-    ..registerFactory<WorkspaceSettingsBloc>(settingsFactory);
+    ..registerFactory<WorkspaceSettingsBloc>(settingsFactory)
+    ..registerFactory<LedgerBloc>(ledgerFactory);
   addTearDown(() async {
     if (getIt.isRegistered<HomeBloc>()) {
       await getIt.unregister<HomeBloc>();
     }
     if (getIt.isRegistered<WorkspaceSettingsBloc>()) {
       await getIt.unregister<WorkspaceSettingsBloc>();
+    }
+    if (getIt.isRegistered<LedgerBloc>()) {
+      await getIt.unregister<LedgerBloc>();
     }
   });
 }

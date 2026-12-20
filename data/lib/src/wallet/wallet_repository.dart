@@ -14,6 +14,14 @@ class WalletRepositoryImpl extends WalletRepository {
   WalletRepositoryImpl(this._client);
 
   @override
+  TaskEither<WalletFailure, List<Wallet>> getAll() {
+    return safeCall(() async {
+      final dtos = await _client.getAll();
+      return dtos.map((dto) => dto.toDomain()).toList(growable: false);
+    });
+  }
+
+  @override
   TaskEither<WalletFailure, List<Wallet>> getByLedgerId(String ledgerId) {
     return safeCall(() async {
       final dtos = await _client.getByLedgerId(ledgerId);

@@ -1,0 +1,406 @@
+import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../../base/base.dart';
+import '../models/models.dart';
+
+part 'ledger_event.dart';
+part 'ledger_state.dart';
+part 'ledger_bloc.freezed.dart';
+
+/// Manages ledger selection, monthly transaction listing, and transaction creation.
+class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
+  /// Repository for reading and bootstrapping user ledgers.
+  final LedgerRepository _ledgerRepository;
+
+  /// Repository for reading categories belonging to the active ledger.
+  final CategoryRepository _categoryRepository;
+
+  /// Repository for reading wallets belonging to the active ledger.
+  final WalletRepository _walletRepository;
+
+  /// Repository for reading and creating transactions in the active ledger.
+  final TransactionRepository _transactionRepository;
+
+  /// Creates the ledger BLoC defaulting to the current calendar month.
+  LedgerBloc(this._ledgerRepository, this._categoryRepository, this._walletRepository, this._transactionRepository)
+    : super(LedgerState(selectedMonth: LedgerMonth.current())) {
+    on<_LedgerStarted>(_onStarted);
+    on<_LedgerRetryRequested>(_onRetryRequested);
+    on<_LedgerRefreshed>(_onRefreshed);
+    on<_LedgerSelected>(_onLedgerSelected);
+    on<_LedgerMonthChanged>(_onMonthChanged);
+    on<_LedgerTransactionCreated>(_onTransactionCreated);
+  }
+
+  /// Loads ledgers (bootstrapping a default personal ledger when empty) and the active month's data.
+  Future<void> _onStarted(_LedgerStarted event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+    final targetMonth = event.initialMonth ?? state.selectedMonth;
+    await _loadWorkspace(emit: emit, operation: LedgerOperation.load, targetMonth: targetMonth);
+  }
+
+  /// Retries loading the workspace for the currently selected ledger and month.
+  Future<void> _onRetryRequested(_LedgerRetryRequested event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+    await _loadWorkspace(emit: emit, operation: LedgerOperation.load, targetMonth: state.selectedMonth);
+  }
+
+  /// Refreshes ledgers, categories, wallets, and transactions for the active ledger and month.
+  Future<void> _onRefreshed(_LedgerRefreshed event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+    await _loadWorkspace(emit: emit, operation: LedgerOperation.refresh, targetMonth: state.selectedMonth);
+  }
+
+  /// Switches the active ledger (or enables all-ledgers mode when `null`) and reloads categories, wallets, and transactions.
+  Future<void> _onLedgerSelected(_LedgerSelected event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+    final selectAll = event.ledgerId == null;
+    if (selectAll && state.showAllLedgers) return;
+    if (!selectAll && !state.showAllLedgers && state.selectedLedgerId == event.ledgerId) return;
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.selectLedger,
+        showAllLedgers: selectAll,
+        selectedLedgerId: selectAll ? state.selectedLedgerId : event.ledgerId,
+        error: null,
+      ),
+    );
+
+    if (selectAll) {
+      await _loadAllLedgersDetails(emit: emit, month: state.selectedMonth, ledgers: state.ledgers);
+      return;
+    }
+
+    await _loadLedgerDetails(emit: emit, ledgerId: event.ledgerId!, month: state.selectedMonth, ledgers: state.ledgers);
+  }
+
+  /// Changes the displayed calendar month and fetches transactions for that month.
+  Future<void> _onMonthChanged(_LedgerMonthChanged event, Emitter<LedgerState> emit) async {
+    if (state.isLoading || state.selectedMonth == event.month) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(selectedMonth: event.month));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.changeMonth,
+        selectedMonth: event.month,
+        error: null,
+      ),
+    );
+
+    final transactionsResult = state.showAllLedgers
+        ? await _transactionRepository.getAll(startAt: event.month.startAt, endAt: event.month.endAt).run()
+        : await _transactionRepository
+              .getByLedgerId(ledgerId: activeLedgerId!, startAt: event.month.startAt, endAt: event.month.endAt)
+              .run();
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Persists a new transaction and reloads affected ledger wallets and current-month transactions.
+  Future<void> _onTransactionCreated(_LedgerTransactionCreated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.createTransaction, error: null));
+
+    final createResult = await _transactionRepository
+        .create(
+          ledgerId: event.ledgerId,
+          type: event.type,
+          transactedAt: event.transactedAt,
+          incurredAt: event.incurredAt,
+          walletId: event.walletId,
+          amountMinor: event.amountMinor,
+          currencyCode: event.currencyCode,
+          exchangeRate: event.exchangeRate,
+          baseAmountMinor: event.baseAmountMinor,
+          categoryId: event.categoryId,
+          destinationWalletId: event.destinationWalletId,
+          destinationAmountMinor: event.destinationAmountMinor,
+          destinationCurrencyCode: event.destinationCurrencyCode,
+          description: event.description,
+          note: event.note,
+        )
+        .run();
+
+    final createFailure = createResult.fold((failure) => failure, (_) => null);
+    if (createFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: createFailure.toAppError()));
+      return;
+    }
+
+    final created = createResult.fold((_) => null, (value) => value)!;
+    if (state.showAllLedgers) {
+      final walletsFuture = _walletRepository.getAll().run();
+      final transactionsFuture = _transactionRepository
+          .getAll(startAt: state.selectedMonth.startAt, endAt: state.selectedMonth.endAt)
+          .run();
+      final walletsResult = await walletsFuture;
+      final transactionsResult = await transactionsFuture;
+
+      final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
+      final updatedTransactions = transactionsResult.fold(
+        (_) =>
+            state.selectedMonth.contains(created.transactedAt) ? [created, ...state.transactions] : state.transactions,
+        (value) => value,
+      );
+
+      emit(
+        state.copyWith(
+          status: AppStatus.success,
+          error: null,
+          wallets: updatedWallets,
+          transactions: updatedTransactions,
+        ),
+      );
+      return;
+    }
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (activeLedgerId != null && created.ledgerId == activeLedgerId) {
+      final walletsFuture = _walletRepository.getByLedgerId(activeLedgerId).run();
+      final transactionsFuture = _transactionRepository
+          .getByLedgerId(
+            ledgerId: activeLedgerId,
+            startAt: state.selectedMonth.startAt,
+            endAt: state.selectedMonth.endAt,
+          )
+          .run();
+      final walletsResult = await walletsFuture;
+      final transactionsResult = await transactionsFuture;
+
+      final updatedWallets = walletsResult.fold((_) => state.wallets, (value) => value);
+      final updatedTransactions = transactionsResult.fold(
+        (_) =>
+            state.selectedMonth.contains(created.transactedAt) ? [created, ...state.transactions] : state.transactions,
+        (value) => value,
+      );
+
+      emit(
+        state.copyWith(
+          status: AppStatus.success,
+          error: null,
+          wallets: updatedWallets,
+          transactions: updatedTransactions,
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(status: AppStatus.success, error: null));
+  }
+
+  /// Loads ledgers (with personal-ledger bootstrap fallback) and then loads details for the active ledger.
+  Future<void> _loadWorkspace({
+    required Emitter<LedgerState> emit,
+    required LedgerOperation operation,
+    required LedgerMonth targetMonth,
+  }) async {
+    emit(
+      state.copyWith(status: AppStatus.loading, activeOperation: operation, selectedMonth: targetMonth, error: null),
+    );
+
+    final initialLedgersResult = await _ledgerRepository.getAll().run();
+    final initialFailure = initialLedgersResult.fold((failure) => failure, (_) => null);
+    if (initialFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: initialFailure.toAppError()));
+      return;
+    }
+
+    var ledgers = initialLedgersResult.fold((_) => const <Ledger>[], (value) => value);
+    if (ledgers.isEmpty) {
+      final bootstrapResult = await _ledgerRepository.bootstrapPersonalLedger().run();
+      final bootstrapFailure = bootstrapResult.fold((failure) => failure, (_) => null);
+      if (bootstrapFailure != null) {
+        emit(state.copyWith(status: AppStatus.failure, error: bootstrapFailure.toAppError()));
+        return;
+      }
+
+      final refreshedLedgersResult = await _ledgerRepository.getAll().run();
+      final refreshedFailure = refreshedLedgersResult.fold((failure) => failure, (_) => null);
+      if (refreshedFailure != null) {
+        emit(state.copyWith(status: AppStatus.failure, error: refreshedFailure.toAppError()));
+        return;
+      }
+      ledgers = refreshedLedgersResult.fold((_) => const <Ledger>[], (value) => value);
+    }
+
+    if (ledgers.isEmpty) {
+      emit(
+        state.copyWith(
+          status: AppStatus.success,
+          error: null,
+          ledgers: const <Ledger>[],
+          selectedLedgerId: null,
+          categories: const <Category>[],
+          wallets: const <Wallet>[],
+          transactions: const <Transaction>[],
+        ),
+      );
+      return;
+    }
+
+    final existingSelection = state.selectedLedgerId;
+    final hasExistingSelection = existingSelection != null && ledgers.any((ledger) => ledger.id == existingSelection);
+    final activeLedgerId = hasExistingSelection ? existingSelection : ledgers.first.id;
+
+    if (state.showAllLedgers) {
+      await _loadAllLedgersDetails(emit: emit, month: targetMonth, ledgers: ledgers);
+      return;
+    }
+
+    await _loadLedgerDetails(emit: emit, ledgerId: activeLedgerId, month: targetMonth, ledgers: ledgers);
+  }
+
+  /// Loads categories, wallets, and monthly transactions across all user ledgers in parallel.
+  Future<void> _loadAllLedgersDetails({
+    required Emitter<LedgerState> emit,
+    required LedgerMonth month,
+    required List<Ledger> ledgers,
+  }) async {
+    final categoriesFuture = _categoryRepository.getAll().run();
+    final walletsFuture = _walletRepository.getAll().run();
+    final transactionsFuture = _transactionRepository.getAll(startAt: month.startAt, endAt: month.endAt).run();
+
+    final categoriesResult = await categoriesFuture;
+    final walletsResult = await walletsFuture;
+    final transactionsResult = await transactionsFuture;
+
+    final categoriesFailure = categoriesResult.fold((failure) => failure, (_) => null);
+    if (categoriesFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: categoriesFailure.toAppError(),
+          ledgers: ledgers,
+          showAllLedgers: true,
+        ),
+      );
+      return;
+    }
+
+    final walletsFailure = walletsResult.fold((failure) => failure, (_) => null);
+    if (walletsFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: walletsFailure.toAppError(),
+          ledgers: ledgers,
+          showAllLedgers: true,
+        ),
+      );
+      return;
+    }
+
+    final transactionsFailure = transactionsResult.fold((failure) => failure, (_) => null);
+    if (transactionsFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: transactionsFailure.toAppError(),
+          ledgers: ledgers,
+          showAllLedgers: true,
+          categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+          wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.success,
+        error: null,
+        ledgers: ledgers,
+        showAllLedgers: true,
+        categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+        wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        transactions: transactionsResult.fold((_) => const <Transaction>[], (value) => value),
+      ),
+    );
+  }
+
+  /// Loads categories, wallets, and monthly transactions for [ledgerId] in parallel.
+  Future<void> _loadLedgerDetails({
+    required Emitter<LedgerState> emit,
+    required String ledgerId,
+    required LedgerMonth month,
+    required List<Ledger> ledgers,
+  }) async {
+    final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
+    final walletsFuture = _walletRepository.getByLedgerId(ledgerId).run();
+    final transactionsFuture = _transactionRepository
+        .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt)
+        .run();
+
+    final categoriesResult = await categoriesFuture;
+    final walletsResult = await walletsFuture;
+    final transactionsResult = await transactionsFuture;
+
+    final categoriesFailure = categoriesResult.fold((failure) => failure, (_) => null);
+    if (categoriesFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: categoriesFailure.toAppError(),
+          ledgers: ledgers,
+          selectedLedgerId: ledgerId,
+        ),
+      );
+      return;
+    }
+
+    final walletsFailure = walletsResult.fold((failure) => failure, (_) => null);
+    if (walletsFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: walletsFailure.toAppError(),
+          ledgers: ledgers,
+          selectedLedgerId: ledgerId,
+        ),
+      );
+      return;
+    }
+
+    final transactionsFailure = transactionsResult.fold((failure) => failure, (_) => null);
+    if (transactionsFailure != null) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          error: transactionsFailure.toAppError(),
+          ledgers: ledgers,
+          selectedLedgerId: ledgerId,
+          categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+          wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.success,
+        error: null,
+        ledgers: ledgers,
+        selectedLedgerId: ledgerId,
+        categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+        wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        transactions: transactionsResult.fold((_) => const <Transaction>[], (value) => value),
+      ),
+    );
+  }
+}

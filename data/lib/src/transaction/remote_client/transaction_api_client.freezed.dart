@@ -1,0 +1,704 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'transaction_api_client.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$TransactionCreateRequestDto {
+
+/// Owning ledger UUID.
+@JsonKey(name: 'ledger_id') String get ledgerId;/// Backend transaction type code (`expense`, `income`, or `transfer`).
+ String get type;/// Cash-basis timestamp serialized as UTC ISO 8601.
+@JsonKey(name: 'transacted_at') String get transactedAt;/// Accrual-basis timestamp serialized as UTC ISO 8601.
+@JsonKey(name: 'incurred_at') String get incurredAt;/// Source wallet UUID.
+@JsonKey(name: 'wallet_id') String get walletId;/// Positive transaction amount in minor units of [currencyCode].
+@JsonKey(name: 'amount_minor') int get amountMinor;/// Three-letter ISO 4217 currency code of the source wallet.
+@JsonKey(name: 'currency_code') String get currencyCode;/// Snapshot exchange rate to the ledger base currency.
+@JsonKey(name: 'exchange_rate') double get exchangeRate;/// Positive transaction amount in minor units of the ledger base currency.
+@JsonKey(name: 'base_amount_minor') int get baseAmountMinor;/// Category UUID for `expense` and `income` entries (`null` for `transfer`).
+@JsonKey(name: 'category_id') String? get categoryId;/// Destination wallet UUID for `transfer` entries (`null` for `expense` and `income`).
+@JsonKey(name: 'destination_wallet_id') String? get destinationWalletId;/// Positive received amount in minor units for `transfer` entries.
+@JsonKey(name: 'destination_amount_minor') int? get destinationAmountMinor;/// Three-letter ISO 4217 currency code of the destination wallet for `transfer` entries.
+@JsonKey(name: 'destination_currency_code') String? get destinationCurrencyCode;/// Optional trimmed human-readable description.
+ String? get description;/// Optional trimmed free-form note.
+ String? get note;
+/// Create a copy of TransactionCreateRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionCreateRequestDtoCopyWith<TransactionCreateRequestDto> get copyWith => _$TransactionCreateRequestDtoCopyWithImpl<TransactionCreateRequestDto>(this as TransactionCreateRequestDto, _$identity);
+
+  /// Serializes this TransactionCreateRequestDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionCreateRequestDto&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+
+@override
+String toString() {
+  return 'TransactionCreateRequestDto(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionCreateRequestDtoCopyWith<$Res>  {
+  factory $TransactionCreateRequestDtoCopyWith(TransactionCreateRequestDto value, $Res Function(TransactionCreateRequestDto) _then) = _$TransactionCreateRequestDtoCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'ledger_id') String ledgerId, String type,@JsonKey(name: 'transacted_at') String transactedAt,@JsonKey(name: 'incurred_at') String incurredAt,@JsonKey(name: 'wallet_id') String walletId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'exchange_rate') double exchangeRate,@JsonKey(name: 'base_amount_minor') int baseAmountMinor,@JsonKey(name: 'category_id') String? categoryId,@JsonKey(name: 'destination_wallet_id') String? destinationWalletId,@JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,@JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransactionCreateRequestDtoCopyWithImpl<$Res>
+    implements $TransactionCreateRequestDtoCopyWith<$Res> {
+  _$TransactionCreateRequestDtoCopyWithImpl(this._self, this._then);
+
+  final TransactionCreateRequestDto _self;
+  final $Res Function(TransactionCreateRequestDto) _then;
+
+/// Create a copy of TransactionCreateRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_self.copyWith(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as String,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as String,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TransactionCreateRequestDto].
+extension TransactionCreateRequestDtoPatterns on TransactionCreateRequestDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionCreateRequestDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionCreateRequestDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionCreateRequestDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  String transactedAt, @JsonKey(name: 'incurred_at')  String incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate')  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto() when $default != null:
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  String transactedAt, @JsonKey(name: 'incurred_at')  String incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate')  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)  $default,) {final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto():
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  String transactedAt, @JsonKey(name: 'incurred_at')  String incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate')  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)?  $default,) {final _that = this;
+switch (_that) {
+case _TransactionCreateRequestDto() when $default != null:
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TransactionCreateRequestDto implements TransactionCreateRequestDto {
+  const _TransactionCreateRequestDto({@JsonKey(name: 'ledger_id') required this.ledgerId, required this.type, @JsonKey(name: 'transacted_at') required this.transactedAt, @JsonKey(name: 'incurred_at') required this.incurredAt, @JsonKey(name: 'wallet_id') required this.walletId, @JsonKey(name: 'amount_minor') required this.amountMinor, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'exchange_rate') required this.exchangeRate, @JsonKey(name: 'base_amount_minor') required this.baseAmountMinor, @JsonKey(name: 'category_id') this.categoryId, @JsonKey(name: 'destination_wallet_id') this.destinationWalletId, @JsonKey(name: 'destination_amount_minor') this.destinationAmountMinor, @JsonKey(name: 'destination_currency_code') this.destinationCurrencyCode, this.description, this.note});
+  factory _TransactionCreateRequestDto.fromJson(Map<String, dynamic> json) => _$TransactionCreateRequestDtoFromJson(json);
+
+/// Owning ledger UUID.
+@override@JsonKey(name: 'ledger_id') final  String ledgerId;
+/// Backend transaction type code (`expense`, `income`, or `transfer`).
+@override final  String type;
+/// Cash-basis timestamp serialized as UTC ISO 8601.
+@override@JsonKey(name: 'transacted_at') final  String transactedAt;
+/// Accrual-basis timestamp serialized as UTC ISO 8601.
+@override@JsonKey(name: 'incurred_at') final  String incurredAt;
+/// Source wallet UUID.
+@override@JsonKey(name: 'wallet_id') final  String walletId;
+/// Positive transaction amount in minor units of [currencyCode].
+@override@JsonKey(name: 'amount_minor') final  int amountMinor;
+/// Three-letter ISO 4217 currency code of the source wallet.
+@override@JsonKey(name: 'currency_code') final  String currencyCode;
+/// Snapshot exchange rate to the ledger base currency.
+@override@JsonKey(name: 'exchange_rate') final  double exchangeRate;
+/// Positive transaction amount in minor units of the ledger base currency.
+@override@JsonKey(name: 'base_amount_minor') final  int baseAmountMinor;
+/// Category UUID for `expense` and `income` entries (`null` for `transfer`).
+@override@JsonKey(name: 'category_id') final  String? categoryId;
+/// Destination wallet UUID for `transfer` entries (`null` for `expense` and `income`).
+@override@JsonKey(name: 'destination_wallet_id') final  String? destinationWalletId;
+/// Positive received amount in minor units for `transfer` entries.
+@override@JsonKey(name: 'destination_amount_minor') final  int? destinationAmountMinor;
+/// Three-letter ISO 4217 currency code of the destination wallet for `transfer` entries.
+@override@JsonKey(name: 'destination_currency_code') final  String? destinationCurrencyCode;
+/// Optional trimmed human-readable description.
+@override final  String? description;
+/// Optional trimmed free-form note.
+@override final  String? note;
+
+/// Create a copy of TransactionCreateRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransactionCreateRequestDtoCopyWith<_TransactionCreateRequestDto> get copyWith => __$TransactionCreateRequestDtoCopyWithImpl<_TransactionCreateRequestDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TransactionCreateRequestDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionCreateRequestDto&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+
+@override
+String toString() {
+  return 'TransactionCreateRequestDto(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransactionCreateRequestDtoCopyWith<$Res> implements $TransactionCreateRequestDtoCopyWith<$Res> {
+  factory _$TransactionCreateRequestDtoCopyWith(_TransactionCreateRequestDto value, $Res Function(_TransactionCreateRequestDto) _then) = __$TransactionCreateRequestDtoCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'ledger_id') String ledgerId, String type,@JsonKey(name: 'transacted_at') String transactedAt,@JsonKey(name: 'incurred_at') String incurredAt,@JsonKey(name: 'wallet_id') String walletId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'exchange_rate') double exchangeRate,@JsonKey(name: 'base_amount_minor') int baseAmountMinor,@JsonKey(name: 'category_id') String? categoryId,@JsonKey(name: 'destination_wallet_id') String? destinationWalletId,@JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,@JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class __$TransactionCreateRequestDtoCopyWithImpl<$Res>
+    implements _$TransactionCreateRequestDtoCopyWith<$Res> {
+  __$TransactionCreateRequestDtoCopyWithImpl(this._self, this._then);
+
+  final _TransactionCreateRequestDto _self;
+  final $Res Function(_TransactionCreateRequestDto) _then;
+
+/// Create a copy of TransactionCreateRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_TransactionCreateRequestDto(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as String,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as String,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TransactionDto {
+
+/// Unique transaction UUID.
+ String get id;/// Owning ledger UUID.
+@JsonKey(name: 'ledger_id') String get ledgerId;/// Backend transaction type code (`expense`, `income`, or `transfer`).
+ String get type;/// Cash-basis transaction timestamp.
+@JsonKey(name: 'transacted_at') DateTime get transactedAt;/// Accrual-basis transaction timestamp.
+@JsonKey(name: 'incurred_at') DateTime get incurredAt;/// Source wallet UUID.
+@JsonKey(name: 'wallet_id') String get walletId;/// Positive amount in minor units of [currencyCode].
+@JsonKey(name: 'amount_minor') int get amountMinor;/// Three-letter ISO 4217 currency code of the source wallet.
+@JsonKey(name: 'currency_code') String get currencyCode;/// Snapshot exchange rate from [currencyCode] to ledger base currency.
+@JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) double get exchangeRate;/// Positive amount in minor units of the ledger's base currency.
+@JsonKey(name: 'base_amount_minor') int get baseAmountMinor;/// Firebase Auth UID of the creator.
+@JsonKey(name: 'created_by') String get createdBy;/// Creation timestamp.
+@JsonKey(name: 'created_at') DateTime get createdAt;/// Last update timestamp.
+@JsonKey(name: 'updated_at') DateTime get updatedAt;/// Optional category UUID for `expense` and `income` entries.
+@JsonKey(name: 'category_id') String? get categoryId;/// Optional destination wallet UUID for `transfer` entries.
+@JsonKey(name: 'destination_wallet_id') String? get destinationWalletId;/// Optional received minor-unit amount for `transfer` entries.
+@JsonKey(name: 'destination_amount_minor') int? get destinationAmountMinor;/// Optional destination currency code for `transfer` entries.
+@JsonKey(name: 'destination_currency_code') String? get destinationCurrencyCode;/// Optional human-readable description.
+ String? get description;/// Optional user note.
+ String? get note;
+/// Create a copy of TransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionDtoCopyWith<TransactionDto> get copyWith => _$TransactionDtoCopyWithImpl<TransactionDto>(this as TransactionDto, _$identity);
+
+  /// Serializes this TransactionDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note]);
+
+@override
+String toString() {
+  return 'TransactionDto(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionDtoCopyWith<$Res>  {
+  factory $TransactionDtoCopyWith(TransactionDto value, $Res Function(TransactionDto) _then) = _$TransactionDtoCopyWithImpl;
+@useResult
+$Res call({
+ String id,@JsonKey(name: 'ledger_id') String ledgerId, String type,@JsonKey(name: 'transacted_at') DateTime transactedAt,@JsonKey(name: 'incurred_at') DateTime incurredAt,@JsonKey(name: 'wallet_id') String walletId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) double exchangeRate,@JsonKey(name: 'base_amount_minor') int baseAmountMinor,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'category_id') String? categoryId,@JsonKey(name: 'destination_wallet_id') String? destinationWalletId,@JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,@JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransactionDtoCopyWithImpl<$Res>
+    implements $TransactionDtoCopyWith<$Res> {
+  _$TransactionDtoCopyWithImpl(this._self, this._then);
+
+  final TransactionDto _self;
+  final $Res Function(TransactionDto) _then;
+
+/// Create a copy of TransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TransactionDto].
+extension TransactionDtoPatterns on TransactionDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransactionDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  DateTime transactedAt, @JsonKey(name: 'incurred_at')  DateTime incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble)  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransactionDto() when $default != null:
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  DateTime transactedAt, @JsonKey(name: 'incurred_at')  DateTime incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble)  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)  $default,) {final _that = this;
+switch (_that) {
+case _TransactionDto():
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'ledger_id')  String ledgerId,  String type, @JsonKey(name: 'transacted_at')  DateTime transactedAt, @JsonKey(name: 'incurred_at')  DateTime incurredAt, @JsonKey(name: 'wallet_id')  String walletId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble)  double exchangeRate, @JsonKey(name: 'base_amount_minor')  int baseAmountMinor, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'category_id')  String? categoryId, @JsonKey(name: 'destination_wallet_id')  String? destinationWalletId, @JsonKey(name: 'destination_amount_minor')  int? destinationAmountMinor, @JsonKey(name: 'destination_currency_code')  String? destinationCurrencyCode,  String? description,  String? note)?  $default,) {final _that = this;
+switch (_that) {
+case _TransactionDto() when $default != null:
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TransactionDto implements TransactionDto {
+  const _TransactionDto({required this.id, @JsonKey(name: 'ledger_id') required this.ledgerId, required this.type, @JsonKey(name: 'transacted_at') required this.transactedAt, @JsonKey(name: 'incurred_at') required this.incurredAt, @JsonKey(name: 'wallet_id') required this.walletId, @JsonKey(name: 'amount_minor') required this.amountMinor, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) required this.exchangeRate, @JsonKey(name: 'base_amount_minor') required this.baseAmountMinor, @JsonKey(name: 'created_by') required this.createdBy, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, @JsonKey(name: 'category_id') this.categoryId, @JsonKey(name: 'destination_wallet_id') this.destinationWalletId, @JsonKey(name: 'destination_amount_minor') this.destinationAmountMinor, @JsonKey(name: 'destination_currency_code') this.destinationCurrencyCode, this.description, this.note});
+  factory _TransactionDto.fromJson(Map<String, dynamic> json) => _$TransactionDtoFromJson(json);
+
+/// Unique transaction UUID.
+@override final  String id;
+/// Owning ledger UUID.
+@override@JsonKey(name: 'ledger_id') final  String ledgerId;
+/// Backend transaction type code (`expense`, `income`, or `transfer`).
+@override final  String type;
+/// Cash-basis transaction timestamp.
+@override@JsonKey(name: 'transacted_at') final  DateTime transactedAt;
+/// Accrual-basis transaction timestamp.
+@override@JsonKey(name: 'incurred_at') final  DateTime incurredAt;
+/// Source wallet UUID.
+@override@JsonKey(name: 'wallet_id') final  String walletId;
+/// Positive amount in minor units of [currencyCode].
+@override@JsonKey(name: 'amount_minor') final  int amountMinor;
+/// Three-letter ISO 4217 currency code of the source wallet.
+@override@JsonKey(name: 'currency_code') final  String currencyCode;
+/// Snapshot exchange rate from [currencyCode] to ledger base currency.
+@override@JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) final  double exchangeRate;
+/// Positive amount in minor units of the ledger's base currency.
+@override@JsonKey(name: 'base_amount_minor') final  int baseAmountMinor;
+/// Firebase Auth UID of the creator.
+@override@JsonKey(name: 'created_by') final  String createdBy;
+/// Creation timestamp.
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+/// Last update timestamp.
+@override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
+/// Optional category UUID for `expense` and `income` entries.
+@override@JsonKey(name: 'category_id') final  String? categoryId;
+/// Optional destination wallet UUID for `transfer` entries.
+@override@JsonKey(name: 'destination_wallet_id') final  String? destinationWalletId;
+/// Optional received minor-unit amount for `transfer` entries.
+@override@JsonKey(name: 'destination_amount_minor') final  int? destinationAmountMinor;
+/// Optional destination currency code for `transfer` entries.
+@override@JsonKey(name: 'destination_currency_code') final  String? destinationCurrencyCode;
+/// Optional human-readable description.
+@override final  String? description;
+/// Optional user note.
+@override final  String? note;
+
+/// Create a copy of TransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransactionDtoCopyWith<_TransactionDto> get copyWith => __$TransactionDtoCopyWithImpl<_TransactionDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TransactionDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note]);
+
+@override
+String toString() {
+  return 'TransactionDto(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransactionDtoCopyWith<$Res> implements $TransactionDtoCopyWith<$Res> {
+  factory _$TransactionDtoCopyWith(_TransactionDto value, $Res Function(_TransactionDto) _then) = __$TransactionDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String id,@JsonKey(name: 'ledger_id') String ledgerId, String type,@JsonKey(name: 'transacted_at') DateTime transactedAt,@JsonKey(name: 'incurred_at') DateTime incurredAt,@JsonKey(name: 'wallet_id') String walletId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'exchange_rate', fromJson: _parseNumericDouble) double exchangeRate,@JsonKey(name: 'base_amount_minor') int baseAmountMinor,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'category_id') String? categoryId,@JsonKey(name: 'destination_wallet_id') String? destinationWalletId,@JsonKey(name: 'destination_amount_minor') int? destinationAmountMinor,@JsonKey(name: 'destination_currency_code') String? destinationCurrencyCode, String? description, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class __$TransactionDtoCopyWithImpl<$Res>
+    implements _$TransactionDtoCopyWith<$Res> {
+  __$TransactionDtoCopyWithImpl(this._self, this._then);
+
+  final _TransactionDto _self;
+  final $Res Function(_TransactionDto) _then;
+
+/// Create a copy of TransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+  return _then(_TransactionDto(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,destinationWalletId: freezed == destinationWalletId ? _self.destinationWalletId : destinationWalletId // ignore: cast_nullable_to_non_nullable
+as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.destinationAmountMinor : destinationAmountMinor // ignore: cast_nullable_to_non_nullable
+as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

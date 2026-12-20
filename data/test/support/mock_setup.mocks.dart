@@ -6,13 +6,15 @@
 import 'dart:async' as _i4;
 
 import 'package:data/src/base/base.dart' as _i5;
-import 'package:data/src/user/local_storage/user_manager.dart' as _i8;
-import 'package:data/src/user/local_storage/user_orm.dart' as _i9;
-import 'package:data/src/user/remote_client/user_api_client.dart' as _i3;
-import 'package:flutter/foundation.dart' as _i10;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i6;
+import 'package:data/src/transaction/remote_client/transaction_api_client.dart'
+    as _i3;
+import 'package:data/src/user/local_storage/user_manager.dart' as _i9;
+import 'package:data/src/user/local_storage/user_orm.dart' as _i10;
+import 'package:data/src/user/remote_client/user_api_client.dart' as _i6;
+import 'package:flutter/foundation.dart' as _i11;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i7;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i7;
+import 'package:mockito/src/dummies.dart' as _i8;
 import 'package:supabase_flutter/supabase_flutter.dart' as _i2;
 
 // ignore_for_file: type=lint
@@ -36,8 +38,9 @@ class _FakeSupabaseClient_0 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeUserDto_1 extends _i1.SmartFake implements _i3.UserDto {
-  _FakeUserDto_1(Object parent, Invocation parentInvocation)
+class _FakeTransactionDto_1 extends _i1.SmartFake
+    implements _i3.TransactionDto {
+  _FakeTransactionDto_1(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -52,113 +55,119 @@ class _FakePaginatedResultDto_3<T1> extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeIOSOptions_4 extends _i1.SmartFake implements _i6.IOSOptions {
-  _FakeIOSOptions_4(Object parent, Invocation parentInvocation)
+class _FakeUserDto_4 extends _i1.SmartFake implements _i6.UserDto {
+  _FakeUserDto_4(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAndroidOptions_5 extends _i1.SmartFake
-    implements _i6.AndroidOptions {
-  _FakeAndroidOptions_5(Object parent, Invocation parentInvocation)
+class _FakeIOSOptions_5 extends _i1.SmartFake implements _i7.IOSOptions {
+  _FakeIOSOptions_5(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeLinuxOptions_6 extends _i1.SmartFake implements _i6.LinuxOptions {
-  _FakeLinuxOptions_6(Object parent, Invocation parentInvocation)
+class _FakeAndroidOptions_6 extends _i1.SmartFake
+    implements _i7.AndroidOptions {
+  _FakeAndroidOptions_6(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeWindowsOptions_7 extends _i1.SmartFake
-    implements _i6.WindowsOptions {
-  _FakeWindowsOptions_7(Object parent, Invocation parentInvocation)
+class _FakeLinuxOptions_7 extends _i1.SmartFake implements _i7.LinuxOptions {
+  _FakeLinuxOptions_7(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeWebOptions_8 extends _i1.SmartFake implements _i6.WebOptions {
-  _FakeWebOptions_8(Object parent, Invocation parentInvocation)
+class _FakeWindowsOptions_8 extends _i1.SmartFake
+    implements _i7.WindowsOptions {
+  _FakeWindowsOptions_8(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAppleOptions_9 extends _i1.SmartFake implements _i6.AppleOptions {
-  _FakeAppleOptions_9(Object parent, Invocation parentInvocation)
+class _FakeWebOptions_9 extends _i1.SmartFake implements _i7.WebOptions {
+  _FakeWebOptions_9(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGoTrueAdminApi_10 extends _i1.SmartFake
+class _FakeAppleOptions_10 extends _i1.SmartFake implements _i7.AppleOptions {
+  _FakeAppleOptions_10(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeGoTrueAdminApi_11 extends _i1.SmartFake
     implements _i2.GoTrueAdminApi {
-  _FakeGoTrueAdminApi_10(Object parent, Invocation parentInvocation)
+  _FakeGoTrueAdminApi_11(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGoTrueMFAApi_11 extends _i1.SmartFake implements _i2.GoTrueMFAApi {
-  _FakeGoTrueMFAApi_11(Object parent, Invocation parentInvocation)
+class _FakeGoTrueMFAApi_12 extends _i1.SmartFake implements _i2.GoTrueMFAApi {
+  _FakeGoTrueMFAApi_12(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGoTrueOAuthApi_12 extends _i1.SmartFake
+class _FakeGoTrueOAuthApi_13 extends _i1.SmartFake
     implements _i2.GoTrueOAuthApi {
-  _FakeGoTrueOAuthApi_12(Object parent, Invocation parentInvocation)
+  _FakeGoTrueOAuthApi_13(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGoTruePasskeyApi_13 extends _i1.SmartFake
+class _FakeGoTruePasskeyApi_14 extends _i1.SmartFake
     implements _i2.GoTruePasskeyApi {
-  _FakeGoTruePasskeyApi_13(Object parent, Invocation parentInvocation)
+  _FakeGoTruePasskeyApi_14(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAuthResponse_14 extends _i1.SmartFake implements _i2.AuthResponse {
-  _FakeAuthResponse_14(Object parent, Invocation parentInvocation)
+class _FakeAuthResponse_15 extends _i1.SmartFake implements _i2.AuthResponse {
+  _FakeAuthResponse_15(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeOAuthResponse_15 extends _i1.SmartFake implements _i2.OAuthResponse {
-  _FakeOAuthResponse_15(Object parent, Invocation parentInvocation)
+class _FakeOAuthResponse_16 extends _i1.SmartFake implements _i2.OAuthResponse {
+  _FakeOAuthResponse_16(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAuthSessionUrlResponse_16 extends _i1.SmartFake
+class _FakeAuthSessionUrlResponse_17 extends _i1.SmartFake
     implements _i2.AuthSessionUrlResponse {
-  _FakeAuthSessionUrlResponse_16(Object parent, Invocation parentInvocation)
+  _FakeAuthSessionUrlResponse_17(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeResendResponse_17 extends _i1.SmartFake
+class _FakeResendResponse_18 extends _i1.SmartFake
     implements _i2.ResendResponse {
-  _FakeResendResponse_17(Object parent, Invocation parentInvocation)
+  _FakeResendResponse_18(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUserResponse_18 extends _i1.SmartFake implements _i2.UserResponse {
-  _FakeUserResponse_18(Object parent, Invocation parentInvocation)
+class _FakeUserResponse_19 extends _i1.SmartFake implements _i2.UserResponse {
+  _FakeUserResponse_19(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeObject_19 extends _i1.SmartFake implements Object {
-  _FakeObject_19(Object parent, Invocation parentInvocation)
+class _FakeObject_20 extends _i1.SmartFake implements Object {
+  _FakeObject_20(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGetClaimsResponse_20 extends _i1.SmartFake
+class _FakeGetClaimsResponse_21 extends _i1.SmartFake
     implements _i2.GetClaimsResponse {
-  _FakeGetClaimsResponse_20(Object parent, Invocation parentInvocation)
+  _FakeGetClaimsResponse_21(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUser_21 extends _i1.SmartFake implements _i2.User {
-  _FakeUser_21(Object parent, Invocation parentInvocation)
+class _FakeUser_22 extends _i1.SmartFake implements _i2.User {
+  _FakeUser_22(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSession_22 extends _i1.SmartFake implements _i2.Session {
-  _FakeSession_22(Object parent, Invocation parentInvocation)
+class _FakeSession_23 extends _i1.SmartFake implements _i2.Session {
+  _FakeSession_23(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-/// A class which mocks [UserApiClient].
+/// A class which mocks [TransactionApiClient].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
+class MockTransactionApiClient extends _i1.Mock
+    implements _i3.TransactionApiClient {
   @override
   _i2.SupabaseClient get client =>
       (super.noSuchMethod(
@@ -175,25 +184,72 @@ class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
           as _i2.SupabaseClient);
 
   @override
-  _i4.Future<_i3.UserDto> get() =>
+  _i4.Future<List<_i3.TransactionDto>> getAll({
+    required DateTime? startAt,
+    required DateTime? endAt,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#get, []),
-            returnValue: _i4.Future<_i3.UserDto>.value(
-              _FakeUserDto_1(this, Invocation.method(#get, [])),
+            Invocation.method(#getAll, [], {#startAt: startAt, #endAt: endAt}),
+            returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
+              <_i3.TransactionDto>[],
             ),
-            returnValueForMissingStub: _i4.Future<_i3.UserDto>.value(
-              _FakeUserDto_1(this, Invocation.method(#get, [])),
+            returnValueForMissingStub:
+                _i4.Future<List<_i3.TransactionDto>>.value(
+                  <_i3.TransactionDto>[],
+                ),
+          )
+          as _i4.Future<List<_i3.TransactionDto>>);
+
+  @override
+  _i4.Future<List<_i3.TransactionDto>> getByLedgerId({
+    required String? ledgerId,
+    required DateTime? startAt,
+    required DateTime? endAt,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#getByLedgerId, [], {
+              #ledgerId: ledgerId,
+              #startAt: startAt,
+              #endAt: endAt,
+            }),
+            returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
+              <_i3.TransactionDto>[],
+            ),
+            returnValueForMissingStub:
+                _i4.Future<List<_i3.TransactionDto>>.value(
+                  <_i3.TransactionDto>[],
+                ),
+          )
+          as _i4.Future<List<_i3.TransactionDto>>);
+
+  @override
+  _i4.Future<_i3.TransactionDto> create(
+    _i3.TransactionCreateRequestDto? request,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#create, [request]),
+            returnValue: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#create, [request]),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#create, [request]),
+              ),
             ),
           )
-          as _i4.Future<_i3.UserDto>);
+          as _i4.Future<_i3.TransactionDto>);
 
   @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),
             returnValue:
-                _i7.ifNotNull(
-                  _i7.dummyValueOrNull<T>(
+                _i8.ifNotNull(
+                  _i8.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -201,8 +257,93 @@ class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
                 ) ??
                 _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
             returnValueForMissingStub:
-                _i7.ifNotNull(
-                  _i7.dummyValueOrNull<T>(
+                _i8.ifNotNull(
+                  _i8.dummyValueOrNull<T>(
+                    this,
+                    Invocation.method(#run, [action]),
+                  ),
+                  (T v) => _i4.Future<T>.value(v),
+                ) ??
+                _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
+          )
+          as _i4.Future<T>);
+
+  @override
+  ({int from, int to}) pageRange(_i5.PaginationInputDto? input) =>
+      (super.noSuchMethod(
+            Invocation.method(#pageRange, [input]),
+            returnValue: (from: 0, to: 0),
+            returnValueForMissingStub: (from: 0, to: 0),
+          )
+          as ({int from, int to}));
+
+  @override
+  _i5.PaginatedResultDto<T> toPaginatedDto<T>(
+    _i2.PostgrestResponse<List<Map<String, dynamic>>>? response,
+    T Function(Map<String, dynamic>)? fromJson,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#toPaginatedDto, [response, fromJson]),
+            returnValue: _FakePaginatedResultDto_3<T>(
+              this,
+              Invocation.method(#toPaginatedDto, [response, fromJson]),
+            ),
+            returnValueForMissingStub: _FakePaginatedResultDto_3<T>(
+              this,
+              Invocation.method(#toPaginatedDto, [response, fromJson]),
+            ),
+          )
+          as _i5.PaginatedResultDto<T>);
+}
+
+/// A class which mocks [UserApiClient].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockUserApiClient extends _i1.Mock implements _i6.UserApiClient {
+  @override
+  _i2.SupabaseClient get client =>
+      (super.noSuchMethod(
+            Invocation.getter(#client),
+            returnValue: _FakeSupabaseClient_0(
+              this,
+              Invocation.getter(#client),
+            ),
+            returnValueForMissingStub: _FakeSupabaseClient_0(
+              this,
+              Invocation.getter(#client),
+            ),
+          )
+          as _i2.SupabaseClient);
+
+  @override
+  _i4.Future<_i6.UserDto> get() =>
+      (super.noSuchMethod(
+            Invocation.method(#get, []),
+            returnValue: _i4.Future<_i6.UserDto>.value(
+              _FakeUserDto_4(this, Invocation.method(#get, [])),
+            ),
+            returnValueForMissingStub: _i4.Future<_i6.UserDto>.value(
+              _FakeUserDto_4(this, Invocation.method(#get, [])),
+            ),
+          )
+          as _i4.Future<_i6.UserDto>);
+
+  @override
+  _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
+      (super.noSuchMethod(
+            Invocation.method(#run, [action]),
+            returnValue:
+                _i8.ifNotNull(
+                  _i8.dummyValueOrNull<T>(
+                    this,
+                    Invocation.method(#run, [action]),
+                  ),
+                  (T v) => _i4.Future<T>.value(v),
+                ) ??
+                _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
+            returnValueForMissingStub:
+                _i8.ifNotNull(
+                  _i8.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -243,18 +384,18 @@ class MockUserApiClient extends _i1.Mock implements _i3.UserApiClient {
 /// A class which mocks [UserManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserManager extends _i1.Mock implements _i8.UserManager {
+class MockUserManager extends _i1.Mock implements _i9.UserManager {
   @override
-  _i4.Future<_i9.UserOrm?> getCurrent() =>
+  _i4.Future<_i10.UserOrm?> getCurrent() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrent, []),
-            returnValue: _i4.Future<_i9.UserOrm?>.value(),
-            returnValueForMissingStub: _i4.Future<_i9.UserOrm?>.value(),
+            returnValue: _i4.Future<_i10.UserOrm?>.value(),
+            returnValueForMissingStub: _i4.Future<_i10.UserOrm?>.value(),
           )
-          as _i4.Future<_i9.UserOrm?>);
+          as _i4.Future<_i10.UserOrm?>);
 
   @override
-  _i4.Future<void> save(_i9.UserOrm? user) =>
+  _i4.Future<void> save(_i10.UserOrm? user) =>
       (super.noSuchMethod(
             Invocation.method(#save, [user]),
             returnValue: _i4.Future<void>.value(),
@@ -276,108 +417,108 @@ class MockUserManager extends _i1.Mock implements _i8.UserManager {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockFlutterSecureStorage extends _i1.Mock
-    implements _i6.FlutterSecureStorage {
+    implements _i7.FlutterSecureStorage {
   @override
-  _i6.IOSOptions get iOptions =>
+  _i7.IOSOptions get iOptions =>
       (super.noSuchMethod(
             Invocation.getter(#iOptions),
-            returnValue: _FakeIOSOptions_4(this, Invocation.getter(#iOptions)),
-            returnValueForMissingStub: _FakeIOSOptions_4(
+            returnValue: _FakeIOSOptions_5(this, Invocation.getter(#iOptions)),
+            returnValueForMissingStub: _FakeIOSOptions_5(
               this,
               Invocation.getter(#iOptions),
             ),
           )
-          as _i6.IOSOptions);
+          as _i7.IOSOptions);
 
   @override
-  _i6.AndroidOptions get aOptions =>
+  _i7.AndroidOptions get aOptions =>
       (super.noSuchMethod(
             Invocation.getter(#aOptions),
-            returnValue: _FakeAndroidOptions_5(
+            returnValue: _FakeAndroidOptions_6(
               this,
               Invocation.getter(#aOptions),
             ),
-            returnValueForMissingStub: _FakeAndroidOptions_5(
+            returnValueForMissingStub: _FakeAndroidOptions_6(
               this,
               Invocation.getter(#aOptions),
             ),
           )
-          as _i6.AndroidOptions);
+          as _i7.AndroidOptions);
 
   @override
-  _i6.LinuxOptions get lOptions =>
+  _i7.LinuxOptions get lOptions =>
       (super.noSuchMethod(
             Invocation.getter(#lOptions),
-            returnValue: _FakeLinuxOptions_6(
+            returnValue: _FakeLinuxOptions_7(
               this,
               Invocation.getter(#lOptions),
             ),
-            returnValueForMissingStub: _FakeLinuxOptions_6(
+            returnValueForMissingStub: _FakeLinuxOptions_7(
               this,
               Invocation.getter(#lOptions),
             ),
           )
-          as _i6.LinuxOptions);
+          as _i7.LinuxOptions);
 
   @override
-  _i6.WindowsOptions get wOptions =>
+  _i7.WindowsOptions get wOptions =>
       (super.noSuchMethod(
             Invocation.getter(#wOptions),
-            returnValue: _FakeWindowsOptions_7(
+            returnValue: _FakeWindowsOptions_8(
               this,
               Invocation.getter(#wOptions),
             ),
-            returnValueForMissingStub: _FakeWindowsOptions_7(
+            returnValueForMissingStub: _FakeWindowsOptions_8(
               this,
               Invocation.getter(#wOptions),
             ),
           )
-          as _i6.WindowsOptions);
+          as _i7.WindowsOptions);
 
   @override
-  _i6.WebOptions get webOptions =>
+  _i7.WebOptions get webOptions =>
       (super.noSuchMethod(
             Invocation.getter(#webOptions),
-            returnValue: _FakeWebOptions_8(
+            returnValue: _FakeWebOptions_9(
               this,
               Invocation.getter(#webOptions),
             ),
-            returnValueForMissingStub: _FakeWebOptions_8(
+            returnValueForMissingStub: _FakeWebOptions_9(
               this,
               Invocation.getter(#webOptions),
             ),
           )
-          as _i6.WebOptions);
+          as _i7.WebOptions);
 
   @override
-  _i6.AppleOptions get mOptions =>
+  _i7.AppleOptions get mOptions =>
       (super.noSuchMethod(
             Invocation.getter(#mOptions),
-            returnValue: _FakeAppleOptions_9(
+            returnValue: _FakeAppleOptions_10(
               this,
               Invocation.getter(#mOptions),
             ),
-            returnValueForMissingStub: _FakeAppleOptions_9(
+            returnValueForMissingStub: _FakeAppleOptions_10(
               this,
               Invocation.getter(#mOptions),
             ),
           )
-          as _i6.AppleOptions);
+          as _i7.AppleOptions);
 
   @override
-  Map<String, List<_i10.ValueChanged<String?>>> get getListeners =>
+  Map<String, List<_i11.ValueChanged<String?>>> get getListeners =>
       (super.noSuchMethod(
             Invocation.getter(#getListeners),
-            returnValue: <String, List<_i10.ValueChanged<String?>>>{},
+            returnValue: <String, List<_i11.ValueChanged<String?>>>{},
             returnValueForMissingStub:
-                <String, List<_i10.ValueChanged<String?>>>{},
+                <String, List<_i11.ValueChanged<String?>>>{},
           )
-          as Map<String, List<_i10.ValueChanged<String?>>>);
+          as Map<String, List<_i11.ValueChanged<String?>>>);
 
   @override
   void registerListener({
     required String? key,
-    required _i10.ValueChanged<String?>? listener,
+    required _i11.ValueChanged<String?>? listener,
   }) => super.noSuchMethod(
     Invocation.method(#registerListener, [], {#key: key, #listener: listener}),
     returnValueForMissingStub: null,
@@ -386,7 +527,7 @@ class MockFlutterSecureStorage extends _i1.Mock
   @override
   void unregisterListener({
     required String? key,
-    required _i10.ValueChanged<String?>? listener,
+    required _i11.ValueChanged<String?>? listener,
   }) => super.noSuchMethod(
     Invocation.method(#unregisterListener, [], {
       #key: key,
@@ -412,12 +553,12 @@ class MockFlutterSecureStorage extends _i1.Mock
   _i4.Future<void> write({
     required String? key,
     required String? value,
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#write, [], {
@@ -438,12 +579,12 @@ class MockFlutterSecureStorage extends _i1.Mock
   @override
   _i4.Future<String?> read({
     required String? key,
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#read, [], {
@@ -463,12 +604,12 @@ class MockFlutterSecureStorage extends _i1.Mock
   @override
   _i4.Future<bool> containsKey({
     required String? key,
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#containsKey, [], {
@@ -488,12 +629,12 @@ class MockFlutterSecureStorage extends _i1.Mock
   @override
   _i4.Future<void> delete({
     required String? key,
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [], {
@@ -512,12 +653,12 @@ class MockFlutterSecureStorage extends _i1.Mock
 
   @override
   _i4.Future<Map<String, String>> readAll({
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#readAll, [], {
@@ -539,12 +680,12 @@ class MockFlutterSecureStorage extends _i1.Mock
 
   @override
   _i4.Future<void> deleteAll({
-    _i6.AppleOptions? iOptions,
-    _i6.AndroidOptions? aOptions,
-    _i6.LinuxOptions? lOptions,
-    _i6.WebOptions? webOptions,
-    _i6.AppleOptions? mOptions,
-    _i6.WindowsOptions? wOptions,
+    _i7.AppleOptions? iOptions,
+    _i7.AndroidOptions? aOptions,
+    _i7.LinuxOptions? lOptions,
+    _i7.WebOptions? webOptions,
+    _i7.AppleOptions? mOptions,
+    _i7.WindowsOptions? wOptions,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#deleteAll, [], {
@@ -578,11 +719,11 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   _i2.GoTrueAdminApi get admin =>
       (super.noSuchMethod(
             Invocation.getter(#admin),
-            returnValue: _FakeGoTrueAdminApi_10(
+            returnValue: _FakeGoTrueAdminApi_11(
               this,
               Invocation.getter(#admin),
             ),
-            returnValueForMissingStub: _FakeGoTrueAdminApi_10(
+            returnValueForMissingStub: _FakeGoTrueAdminApi_11(
               this,
               Invocation.getter(#admin),
             ),
@@ -593,8 +734,8 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   _i2.GoTrueMFAApi get mfa =>
       (super.noSuchMethod(
             Invocation.getter(#mfa),
-            returnValue: _FakeGoTrueMFAApi_11(this, Invocation.getter(#mfa)),
-            returnValueForMissingStub: _FakeGoTrueMFAApi_11(
+            returnValue: _FakeGoTrueMFAApi_12(this, Invocation.getter(#mfa)),
+            returnValueForMissingStub: _FakeGoTrueMFAApi_12(
               this,
               Invocation.getter(#mfa),
             ),
@@ -605,11 +746,11 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   _i2.GoTrueOAuthApi get oauth =>
       (super.noSuchMethod(
             Invocation.getter(#oauth),
-            returnValue: _FakeGoTrueOAuthApi_12(
+            returnValue: _FakeGoTrueOAuthApi_13(
               this,
               Invocation.getter(#oauth),
             ),
-            returnValueForMissingStub: _FakeGoTrueOAuthApi_12(
+            returnValueForMissingStub: _FakeGoTrueOAuthApi_13(
               this,
               Invocation.getter(#oauth),
             ),
@@ -620,11 +761,11 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   _i2.GoTruePasskeyApi get passkey =>
       (super.noSuchMethod(
             Invocation.getter(#passkey),
-            returnValue: _FakeGoTruePasskeyApi_13(
+            returnValue: _FakeGoTruePasskeyApi_14(
               this,
               Invocation.getter(#passkey),
             ),
-            returnValueForMissingStub: _FakeGoTruePasskeyApi_13(
+            returnValueForMissingStub: _FakeGoTruePasskeyApi_14(
               this,
               Invocation.getter(#passkey),
             ),
@@ -702,7 +843,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInAnonymously, [], {
                   #data: data,
@@ -711,7 +852,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInAnonymously, [], {
                   #data: data,
@@ -743,7 +884,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #channel: channel,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signUp, [], {
                   #email: email,
@@ -757,7 +898,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signUp, [], {
                   #email: email,
@@ -788,7 +929,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithPassword, [], {
                   #email: email,
@@ -799,7 +940,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithPassword, [], {
                   #email: email,
@@ -827,7 +968,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #queryParams: queryParams,
             }),
             returnValue: _i4.Future<_i2.OAuthResponse>.value(
-              _FakeOAuthResponse_15(
+              _FakeOAuthResponse_16(
                 this,
                 Invocation.method(#getOAuthSignInUrl, [], {
                   #provider: provider,
@@ -838,7 +979,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.OAuthResponse>.value(
-              _FakeOAuthResponse_15(
+              _FakeOAuthResponse_16(
                 this,
                 Invocation.method(#getOAuthSignInUrl, [], {
                   #provider: provider,
@@ -858,14 +999,14 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
       (super.noSuchMethod(
             Invocation.method(#exchangeCodeForSession, [authCode]),
             returnValue: _i4.Future<_i2.AuthSessionUrlResponse>.value(
-              _FakeAuthSessionUrlResponse_16(
+              _FakeAuthSessionUrlResponse_17(
                 this,
                 Invocation.method(#exchangeCodeForSession, [authCode]),
               ),
             ),
             returnValueForMissingStub:
                 _i4.Future<_i2.AuthSessionUrlResponse>.value(
-                  _FakeAuthSessionUrlResponse_16(
+                  _FakeAuthSessionUrlResponse_17(
                     this,
                     Invocation.method(#exchangeCodeForSession, [authCode]),
                   ),
@@ -890,7 +1031,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithIdToken, [], {
                   #provider: provider,
@@ -902,7 +1043,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithIdToken, [], {
                   #provider: provider,
@@ -931,7 +1072,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithWeb3, [], {
                   #chain: chain,
@@ -942,7 +1083,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#signInWithWeb3, [], {
                   #chain: chain,
@@ -1001,7 +1142,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #tokenHash: tokenHash,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#verifyOTP, [], {
                   #email: email,
@@ -1015,7 +1156,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#verifyOTP, [], {
                   #email: email,
@@ -1046,7 +1187,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<String>.value(
-              _i7.dummyValue<String>(
+              _i8.dummyValue<String>(
                 this,
                 Invocation.method(#getSSOSignInUrl, [], {
                   #providerId: providerId,
@@ -1057,7 +1198,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<String>.value(
-              _i7.dummyValue<String>(
+              _i8.dummyValue<String>(
                 this,
                 Invocation.method(#getSSOSignInUrl, [], {
                   #providerId: providerId,
@@ -1075,13 +1216,13 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
       (super.noSuchMethod(
             Invocation.method(#refreshSession, [refreshToken]),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#refreshSession, [refreshToken]),
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#refreshSession, [refreshToken]),
               ),
@@ -1115,7 +1256,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.ResendResponse>.value(
-              _FakeResendResponse_17(
+              _FakeResendResponse_18(
                 this,
                 Invocation.method(#resend, [], {
                   #email: email,
@@ -1127,7 +1268,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.ResendResponse>.value(
-              _FakeResendResponse_17(
+              _FakeResendResponse_18(
                 this,
                 Invocation.method(#resend, [], {
                   #email: email,
@@ -1146,10 +1287,10 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
       (super.noSuchMethod(
             Invocation.method(#getUser, [jwt]),
             returnValue: _i4.Future<_i2.UserResponse>.value(
-              _FakeUserResponse_18(this, Invocation.method(#getUser, [jwt])),
+              _FakeUserResponse_19(this, Invocation.method(#getUser, [jwt])),
             ),
             returnValueForMissingStub: _i4.Future<_i2.UserResponse>.value(
-              _FakeUserResponse_18(this, Invocation.method(#getUser, [jwt])),
+              _FakeUserResponse_19(this, Invocation.method(#getUser, [jwt])),
             ),
           )
           as _i4.Future<_i2.UserResponse>);
@@ -1166,7 +1307,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               {#emailRedirectTo: emailRedirectTo},
             ),
             returnValue: _i4.Future<_i2.UserResponse>.value(
-              _FakeUserResponse_18(
+              _FakeUserResponse_19(
                 this,
                 Invocation.method(
                   #updateUser,
@@ -1176,7 +1317,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.UserResponse>.value(
-              _FakeUserResponse_18(
+              _FakeUserResponse_19(
                 this,
                 Invocation.method(
                   #updateUser,
@@ -1200,7 +1341,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               {#accessToken: accessToken},
             ),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(
                   #setSession,
@@ -1210,7 +1351,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(
                   #setSession,
@@ -1234,7 +1375,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               {#storeSession: storeSession},
             ),
             returnValue: _i4.Future<_i2.AuthSessionUrlResponse>.value(
-              _FakeAuthSessionUrlResponse_16(
+              _FakeAuthSessionUrlResponse_17(
                 this,
                 Invocation.method(
                   #getSessionFromUrl,
@@ -1245,7 +1386,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
             ),
             returnValueForMissingStub:
                 _i4.Future<_i2.AuthSessionUrlResponse>.value(
-                  _FakeAuthSessionUrlResponse_16(
+                  _FakeAuthSessionUrlResponse_17(
                     this,
                     Invocation.method(
                       #getSessionFromUrl,
@@ -1315,7 +1456,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#linkIdentityWithIdToken, [], {
                   #provider: provider,
@@ -1327,7 +1468,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#linkIdentityWithIdToken, [], {
                   #provider: provider,
@@ -1359,7 +1500,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               },
             ),
             returnValue: _i4.Future<_i2.OAuthResponse>.value(
-              _FakeOAuthResponse_15(
+              _FakeOAuthResponse_16(
                 this,
                 Invocation.method(
                   #getLinkIdentityUrl,
@@ -1373,7 +1514,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.OAuthResponse>.value(
-              _FakeOAuthResponse_15(
+              _FakeOAuthResponse_16(
                 this,
                 Invocation.method(
                   #getLinkIdentityUrl,
@@ -1412,13 +1553,13 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
       (super.noSuchMethod(
             Invocation.method(#recoverSession, [jsonStr]),
             returnValue: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#recoverSession, [jsonStr]),
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.AuthResponse>.value(
-              _FakeAuthResponse_14(
+              _FakeAuthResponse_15(
                 this,
                 Invocation.method(#recoverSession, [jsonStr]),
               ),
@@ -1463,11 +1604,11 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
   Object notifyException(Object? exception, [StackTrace? stackTrace]) =>
       (super.noSuchMethod(
             Invocation.method(#notifyException, [exception, stackTrace]),
-            returnValue: _FakeObject_19(
+            returnValue: _FakeObject_20(
               this,
               Invocation.method(#notifyException, [exception, stackTrace]),
             ),
-            returnValueForMissingStub: _FakeObject_19(
+            returnValueForMissingStub: _FakeObject_20(
               this,
               Invocation.method(#notifyException, [exception, stackTrace]),
             ),
@@ -1482,13 +1623,13 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
       (super.noSuchMethod(
             Invocation.method(#getClaims, [jwt, options]),
             returnValue: _i4.Future<_i2.GetClaimsResponse>.value(
-              _FakeGetClaimsResponse_20(
+              _FakeGetClaimsResponse_21(
                 this,
                 Invocation.method(#getClaims, [jwt, options]),
               ),
             ),
             returnValueForMissingStub: _i4.Future<_i2.GetClaimsResponse>.value(
-              _FakeGetClaimsResponse_20(
+              _FakeGetClaimsResponse_21(
                 this,
                 Invocation.method(#getClaims, [jwt, options]),
               ),
@@ -1505,11 +1646,11 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
   String get accessToken =>
       (super.noSuchMethod(
             Invocation.getter(#accessToken),
-            returnValue: _i7.dummyValue<String>(
+            returnValue: _i8.dummyValue<String>(
               this,
               Invocation.getter(#accessToken),
             ),
-            returnValueForMissingStub: _i7.dummyValue<String>(
+            returnValueForMissingStub: _i8.dummyValue<String>(
               this,
               Invocation.getter(#accessToken),
             ),
@@ -1520,11 +1661,11 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
   String get tokenType =>
       (super.noSuchMethod(
             Invocation.getter(#tokenType),
-            returnValue: _i7.dummyValue<String>(
+            returnValue: _i8.dummyValue<String>(
               this,
               Invocation.getter(#tokenType),
             ),
-            returnValueForMissingStub: _i7.dummyValue<String>(
+            returnValueForMissingStub: _i8.dummyValue<String>(
               this,
               Invocation.getter(#tokenType),
             ),
@@ -1535,8 +1676,8 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
   _i2.User get user =>
       (super.noSuchMethod(
             Invocation.getter(#user),
-            returnValue: _FakeUser_21(this, Invocation.getter(#user)),
-            returnValueForMissingStub: _FakeUser_21(
+            returnValue: _FakeUser_22(this, Invocation.getter(#user)),
+            returnValueForMissingStub: _FakeUser_22(
               this,
               Invocation.getter(#user),
             ),
@@ -1596,7 +1737,7 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
               #providerRefreshToken: providerRefreshToken,
               #user: user,
             }),
-            returnValue: _FakeSession_22(
+            returnValue: _FakeSession_23(
               this,
               Invocation.method(#copyWith, [], {
                 #accessToken: accessToken,
@@ -1608,7 +1749,7 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
                 #user: user,
               }),
             ),
-            returnValueForMissingStub: _FakeSession_22(
+            returnValueForMissingStub: _FakeSession_23(
               this,
               Invocation.method(#copyWith, [], {
                 #accessToken: accessToken,

@@ -37,6 +37,14 @@ class CategoryRepositoryImpl extends CategoryRepository {
   CategoryRepositoryImpl(this._client);
 
   @override
+  TaskEither<CategoryFailure, List<Category>> getAll() {
+    return safeCall(() async {
+      final dtos = await _client.getAll();
+      return dtos.map((dto) => dto.toDomain()).toList(growable: false);
+    });
+  }
+
+  @override
   TaskEither<CategoryFailure, List<Category>> getByLedgerId(String ledgerId) {
     return safeCall(() async {
       final dtos = await _client.getByLedgerId(ledgerId);

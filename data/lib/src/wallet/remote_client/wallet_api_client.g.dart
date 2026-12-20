@@ -22,19 +22,18 @@ _WalletDto _$WalletDtoFromJson(Map<String, dynamic> json) => _WalletDto(
   color: json['color'] as String?,
 );
 
-Map<String, dynamic> _$WalletDtoToJson(_WalletDto instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'ledger_id': instance.ledgerId,
-      'name': instance.name,
-      'type': instance.type,
-      'currency_code': instance.currencyCode,
-      'opening_balance_minor': instance.openingBalanceMinor,
-      'current_balance_minor': instance.currentBalanceMinor,
-      'sort_order': instance.sortOrder,
-      'is_archived': instance.isArchived,
-      'created_at': instance.createdAt.toIso8601String(),
-      'updated_at': instance.updatedAt.toIso8601String(),
-      'icon': instance.icon,
-      'color': instance.color,
-    };
+Map<String, dynamic> _$WalletDtoToJson(_WalletDto instance) => <String, dynamic>{
+  'id': instance.id,
+  'ledger_id': instance.ledgerId,
+  'name': instance.name,
+  'type': instance.type,
+  'currency_code': instance.currencyCode,
+  'opening_balance_minor': instance.openingBalanceMinor,
+  'current_balance_minor': instance.currentBalanceMinor,
+  'sort_order': instance.sortOrder,
+  'is_archived': instance.isArchived,
+  'created_at': instance.createdAt.toIso8601String(),
+  'updated_at': instance.updatedAt.toIso8601String(),
+  'icon': instance.icon,
+  'color': instance.color,
+};

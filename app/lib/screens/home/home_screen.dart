@@ -5,10 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../base/base.dart';
+import '../../constants/constants.dart';
 import '../../di/injection.dart';
 import '../../l10n/l10n.dart';
 import '../../layout/layout.dart';
 import '../../widgets/widgets.dart';
+import '../ledger/bloc/ledger_bloc.dart';
+import '../ledger/ledger_view.dart';
 import '../workspace_settings/workspace_settings_view.dart';
 import 'bloc/home_bloc.dart';
 import 'widgets/home_sidebar.dart';
@@ -29,46 +32,77 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
 
-    return BlocProvider(
-      create: (_) => getIt<HomeBloc>()..add(const HomeEvent.started()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<HomeBloc>()..add(const HomeEvent.started())),
+        BlocProvider(create: (_) => getIt<LedgerBloc>()),
+      ],
       child: BlocErrorListener<HomeBloc, HomeState>(
         messageBuilder: (context, error, _) =>
             error.type == FailureType.network ? null : context.l10n.home_signOutError,
-        child: AppAdaptiveLayout.builder(
-          builder: (context, windowSize) {
-            final isExpanded = windowSize.isExpanded;
+        child: BlocErrorListener<LedgerBloc, LedgerState>(
+          messageBuilder: _ledgerErrorMessage,
+          child: AppAdaptiveLayout.builder(
+            builder: (context, windowSize) {
+              final isExpanded = windowSize.isExpanded;
 
-            return Scaffold(
-              backgroundColor: colors.surface,
-              drawer: isExpanded
-                  ? null
-                  : Drawer(
-                      width: AppSize.sidebarWidth,
-                      child: HomeSidebar(onDestinationSelected: () => Navigator.of(context).pop()),
+              return Scaffold(
+                backgroundColor: colors.surface,
+                drawer: isExpanded
+                    ? null
+                    : Drawer(
+                        width: AppSize.sidebarWidth,
+                        child: HomeSidebar(onDestinationSelected: () => Navigator.of(context).pop()),
+                      ),
+                body: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (isExpanded) ...[
+                      const SizedBox(width: AppSize.sidebarWidth, child: HomeSidebar()),
+                      VerticalDivider(width: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HomeBreadcrumbBar(showMenuButton: !isExpanded),
+                          const Expanded(child: SafeArea(top: false, child: _HomeSectionBody())),
+                        ],
+                      ),
                     ),
-              body: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (isExpanded) ...[
-                    const SizedBox(width: AppSize.sidebarWidth, child: HomeSidebar()),
-                    VerticalDivider(width: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
                   ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _HomeBreadcrumbBar(showMenuButton: !isExpanded),
-                        const Expanded(child: SafeArea(top: false, child: _HomeSectionBody())),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+
+  /// Resolves a localized error message for [LedgerBloc] failures, returning `null` for shared network errors.
+  String? _ledgerErrorMessage(BuildContext context, AppError error, LedgerState state) {
+    if (error.type == FailureType.network) return null;
+    if (error.code == TransactionArchivedWalletFailure.failureCode) {
+      return context.l10n.ledger_error_archivedWallet;
+    }
+    if (error.code == TransactionArchivedCategoryFailure.failureCode) {
+      return context.l10n.ledger_error_archivedCategory;
+    }
+    if (error.code == TransactionInvalidReferenceFailure.failureCode) {
+      return context.l10n.ledger_error_invalidReference;
+    }
+    if (error.code == TransactionInvalidAmountFailure.failureCode) {
+      return context.l10n.ledger_error_invalidAmount;
+    }
+    return switch (state.activeOperation) {
+      LedgerOperation.createTransaction => context.l10n.ledger_saveError,
+      null ||
+      LedgerOperation.load ||
+      LedgerOperation.refresh ||
+      LedgerOperation.selectLedger ||
+      LedgerOperation.changeMonth => context.l10n.ledger_loadError,
+    };
   }
 }
 
@@ -128,6 +162,20 @@ class _HomeBreadcrumbBar extends StatelessWidget {
                         },
                       ),
                     ),
+                    AppGaps.inlineControl,
+                    BlocSelector<LedgerBloc, LedgerState, bool>(
+                      selector: (state) => state.isCreatingTransaction,
+                      builder: (context, isCreating) {
+                        return AppButton(
+                          key: Key(AppKeys.home.createTransactionButton),
+                          size: AppButtonSize.small,
+                          icon: const Icon(LucideIcons.plus, size: AppSize.smallIconSize),
+                          label: l10n.home_createTransaction,
+                          isLoading: isCreating,
+                          onPressed: isCreating ? null : () => openCreateTransactionDialog(context),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -151,11 +199,9 @@ class _HomeSectionBody extends StatelessWidget {
       selector: (state) => state.activeSection,
       builder: (context, activeSection) {
         return switch (activeSection) {
+          HomeSection.ledger => const LedgerView(),
           HomeSection.settings => const WorkspaceSettingsView(),
-          HomeSection.overview ||
-          HomeSection.ledger ||
-          HomeSection.budgets ||
-          HomeSection.loans => const SizedBox.shrink(),
+          HomeSection.overview || HomeSection.budgets || HomeSection.loans => const SizedBox.shrink(),
         };
       },
     );
