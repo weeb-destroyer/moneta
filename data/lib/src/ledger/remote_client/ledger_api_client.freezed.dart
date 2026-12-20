@@ -287,7 +287,8 @@ mixin _$LedgerDto {
 @JsonKey(name: 'base_currency_code') String get baseCurrencyCode;/// Creation timestamp.
 @JsonKey(name: 'created_at') DateTime get createdAt;/// Last update timestamp.
 @JsonKey(name: 'updated_at') DateTime get updatedAt;/// Embedded PostgREST aggregate list for related transactions.
- List<TransactionCountDto> get transactions;
+ List<TransactionCountDto> get transactions;/// Embedded PostgREST aggregate list for related active categories.
+ List<TransactionCountDto> get categories;
 /// Create a copy of LedgerDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -300,16 +301,16 @@ $LedgerDtoCopyWith<LedgerDto> get copyWith => _$LedgerDtoCopyWithImpl<LedgerDto>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LedgerDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.transactions, transactions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LedgerDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.transactions, transactions)&&const DeepCollectionEquality().equals(other.categories, categories));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,const DeepCollectionEquality().hash(transactions));
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,const DeepCollectionEquality().hash(transactions),const DeepCollectionEquality().hash(categories));
 
 @override
 String toString() {
-  return 'LedgerDto(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactions: $transactions)';
+  return 'LedgerDto(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactions: $transactions, categories: $categories)';
 }
 
 
@@ -320,7 +321,7 @@ abstract mixin class $LedgerDtoCopyWith<$Res>  {
   factory $LedgerDtoCopyWith(LedgerDto value, $Res Function(LedgerDto) _then) = _$LedgerDtoCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId, String name,@JsonKey(name: 'base_currency_code') String baseCurrencyCode,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, List<TransactionCountDto> transactions
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name,@JsonKey(name: 'base_currency_code') String baseCurrencyCode,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, List<TransactionCountDto> transactions, List<TransactionCountDto> categories
 });
 
 
@@ -337,7 +338,7 @@ class _$LedgerDtoCopyWithImpl<$Res>
 
 /// Create a copy of LedgerDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactions = null,Object? categories = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -346,6 +347,7 @@ as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : 
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,transactions: null == transactions ? _self.transactions : transactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as List<TransactionCountDto>,
   ));
 }
@@ -431,10 +433,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions,  List<TransactionCountDto> categories)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LedgerDto() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions,_that.categories);case _:
   return orElse();
 
 }
@@ -452,10 +454,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions,  List<TransactionCountDto> categories)  $default,) {final _that = this;
 switch (_that) {
 case _LedgerDto():
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions,_that.categories);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -472,10 +474,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name, @JsonKey(name: 'base_currency_code')  String baseCurrencyCode, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  List<TransactionCountDto> transactions,  List<TransactionCountDto> categories)?  $default,) {final _that = this;
 switch (_that) {
 case _LedgerDto() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactions,_that.categories);case _:
   return null;
 
 }
@@ -487,7 +489,7 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 @JsonSerializable()
 
 class _LedgerDto implements LedgerDto {
-  const _LedgerDto({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, required this.name, @JsonKey(name: 'base_currency_code') required this.baseCurrencyCode, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, final  List<TransactionCountDto> transactions = const <TransactionCountDto>[]}): _transactions = transactions;
+  const _LedgerDto({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, required this.name, @JsonKey(name: 'base_currency_code') required this.baseCurrencyCode, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, final  List<TransactionCountDto> transactions = const <TransactionCountDto>[], final  List<TransactionCountDto> categories = const <TransactionCountDto>[]}): _transactions = transactions,_categories = categories;
   factory _LedgerDto.fromJson(Map<String, dynamic> json) => _$LedgerDtoFromJson(json);
 
 /// Unique ledger UUID.
@@ -511,6 +513,15 @@ class _LedgerDto implements LedgerDto {
   return EqualUnmodifiableListView(_transactions);
 }
 
+/// Embedded PostgREST aggregate list for related active categories.
+ final  List<TransactionCountDto> _categories;
+/// Embedded PostgREST aggregate list for related active categories.
+@override@JsonKey() List<TransactionCountDto> get categories {
+  if (_categories is EqualUnmodifiableListView) return _categories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_categories);
+}
+
 
 /// Create a copy of LedgerDto
 /// with the given fields replaced by the non-null parameter values.
@@ -525,16 +536,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._transactions, _transactions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._transactions, _transactions)&&const DeepCollectionEquality().equals(other._categories, _categories));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,const DeepCollectionEquality().hash(_transactions));
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,const DeepCollectionEquality().hash(_transactions),const DeepCollectionEquality().hash(_categories));
 
 @override
 String toString() {
-  return 'LedgerDto(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactions: $transactions)';
+  return 'LedgerDto(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactions: $transactions, categories: $categories)';
 }
 
 
@@ -545,7 +556,7 @@ abstract mixin class _$LedgerDtoCopyWith<$Res> implements $LedgerDtoCopyWith<$Re
   factory _$LedgerDtoCopyWith(_LedgerDto value, $Res Function(_LedgerDto) _then) = __$LedgerDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId, String name,@JsonKey(name: 'base_currency_code') String baseCurrencyCode,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, List<TransactionCountDto> transactions
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name,@JsonKey(name: 'base_currency_code') String baseCurrencyCode,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, List<TransactionCountDto> transactions, List<TransactionCountDto> categories
 });
 
 
@@ -562,7 +573,7 @@ class __$LedgerDtoCopyWithImpl<$Res>
 
 /// Create a copy of LedgerDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactions = null,Object? categories = null,}) {
   return _then(_LedgerDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -571,6 +582,7 @@ as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : 
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,transactions: null == transactions ? _self._transactions : transactions // ignore: cast_nullable_to_non_nullable
+as List<TransactionCountDto>,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<TransactionCountDto>,
   ));
 }

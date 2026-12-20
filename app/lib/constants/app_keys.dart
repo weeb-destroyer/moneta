@@ -81,8 +81,47 @@ class _WorkspaceSettingsKeys {
   /// Identifies the add-category button.
   String get createCategoryButton => 'settingsCreateCategoryButton';
 
+  /// Identifies the edit-category icon button for the category with [id].
+  String editCategoryButton(String id) => 'settingsEditCategoryButton_$id';
+
+  /// Identifies the delete-category icon button for the category with [id].
+  String deleteCategoryButton(String id) => 'settingsDeleteCategoryButton_$id';
+
+  /// Identifies the category ledger dropdown in the category form dialog.
+  String get categoryLedgerField => 'settingsCategoryLedgerField';
+
+  /// Identifies the category name input field in the category form dialog.
+  String get categoryNameField => 'settingsCategoryNameField';
+
+  /// Identifies the category type dropdown in the category form dialog.
+  String get categoryTypeField => 'settingsCategoryTypeField';
+
+  /// Identifies the parent category dropdown in the category form dialog.
+  String get categoryParentField => 'settingsCategoryParentField';
+
+  /// Identifies the default color swatch option in the category form dialog.
+  String get categoryColorDefault => 'settingsCategoryColorDefault';
+
+  /// Identifies a preset color swatch option in the category form dialog for [hex].
+  String categoryColorOption(String hex) => 'settingsCategoryColorOption_$hex';
+
+  /// Identifies the cancel button in the category form dialog.
+  String get categoryFormCancelButton => 'settingsCategoryFormCancelButton';
+
+  /// Identifies the submit button in the category form dialog.
+  String get categoryFormSubmitButton => 'settingsCategoryFormSubmitButton';
+
+  /// Identifies the cancel button in the delete-category confirmation dialog.
+  String get deleteCategoryCancelButton => 'settingsDeleteCategoryCancelButton';
+
+  /// Identifies the confirm button in the delete-category confirmation dialog.
+  String get deleteCategoryConfirmButton => 'settingsDeleteCategoryConfirmButton';
+
   /// Identifies the add-wallet button.
   String get createWalletButton => 'settingsCreateWalletButton';
+
+  /// Identifies the category ledger pill tab for the ledger with [id].
+  String categoryLedgerTab(String id) => 'settingsCategoryLedgerTab_$id';
 
   /// Identifies the all-categories filter tab.
   String get categoryFilterAll => 'settingsCategoryFilterAll';

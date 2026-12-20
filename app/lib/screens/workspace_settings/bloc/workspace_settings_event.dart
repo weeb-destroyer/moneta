@@ -33,4 +33,28 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
 
   /// Deletes an existing ledger identified by [id].
   const factory WorkspaceSettingsEvent.ledgerDeleted(String id) = _WorkspaceSettingsLedgerDeleted;
+
+  /// Selects [ledgerId] as the active ledger and loads its categories and wallets.
+  const factory WorkspaceSettingsEvent.ledgerSelected(String ledgerId) = _WorkspaceSettingsLedgerSelected;
+
+  /// Creates a new category (or subcategory when [parentId] is set) in [ledgerId].
+  const factory WorkspaceSettingsEvent.categoryCreated({
+    required String ledgerId,
+    required String name,
+    required CategoryType type,
+    String? parentId,
+    String? color,
+  }) = _WorkspaceSettingsCategoryCreated;
+
+  /// Updates an existing category identified by [id].
+  const factory WorkspaceSettingsEvent.categoryUpdated({
+    required String id,
+    required String name,
+    required CategoryType type,
+    String? parentId,
+    String? color,
+  }) = _WorkspaceSettingsCategoryUpdated;
+
+  /// Deletes an existing unused category identified by [id].
+  const factory WorkspaceSettingsEvent.categoryDeleted(String id) = _WorkspaceSettingsCategoryDeleted;
 }

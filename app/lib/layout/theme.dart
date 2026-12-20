@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_corner.dart';
+import 'app_size.dart';
 import 'financial_colors.dart';
 
 const _flatElevation = 0.0;
 const _dividerSpacing = 1.0;
 const _progressIndicatorStrokeWidth = 2.0;
+const _disabledForegroundAlpha = 0.38;
 const _buttonShape = RoundedRectangleBorder(borderRadius: AppCorner.button);
+const _segmentedButtonShape = RoundedRectangleBorder(borderRadius: AppCorner.compactControl);
 
 /// Optical letter-spacing increase (0.005em) applied to dark-mode text styles for legibility.
 const _darkModeOpticalLetterSpacingEm = 0.005;
@@ -182,16 +185,57 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: _buttonShape)),
     elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(shape: _buttonShape)),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: _buttonShape)),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      selectedIcon: const Icon(LucideIcons.check, size: AppSize.smallIconSize),
+      style: ButtonStyle(
+        shape: const WidgetStatePropertyAll<OutlinedBorder>(_segmentedButtonShape),
+        side: WidgetStateProperty.resolveWith<BorderSide>((states) {
+          if (states.contains(WidgetState.selected) && !states.contains(WidgetState.disabled)) {
+            return BorderSide(color: colorScheme.primary);
+          }
+          return BorderSide(color: colorScheme.outlineVariant);
+        }),
+        backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return states.contains(WidgetState.selected)
+                ? colorScheme.surfaceContainerHighest
+                : colorScheme.surfaceContainerLow;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primaryContainer;
+          }
+          return colorScheme.surfaceContainerLowest;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.onSurface.withValues(alpha: _disabledForegroundAlpha);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.onPrimaryContainer;
+          }
+          return colorScheme.onSurfaceVariant;
+        }),
+        textStyle: WidgetStatePropertyAll<TextStyle?>(textTheme.labelLarge?.semiBold),
+        minimumSize: const WidgetStatePropertyAll<Size>(Size(0, AppSize.buttonHeight)),
+      ),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       showDragHandle: false,
       backgroundColor: colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppCorner.bottomSheet),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppCorner.dialog),
       titleTextStyle: textTheme.titleLarge,
     ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow)),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow)),
+    ),
+    popupMenuTheme: PopupMenuThemeData(color: colorScheme.surfaceContainerLow),
     dividerTheme: const DividerThemeData(space: _dividerSpacing),
     progressIndicatorTheme: const ProgressIndicatorThemeData(strokeWidth: _progressIndicatorStrokeWidth),
     cardTheme: CardThemeData(

@@ -17,6 +17,9 @@ void main() {
         'transactions': [
           {'count': 32},
         ],
+        'categories': [
+          {'count': 15},
+        ],
       });
 
       final domain = dto.toDomain();
@@ -25,6 +28,7 @@ void main() {
       expect(domain.name, 'Cá nhân');
       expect(domain.baseCurrencyCode, 'VND');
       expect(domain.transactionCount, 32);
+      expect(domain.categoryCount, 15);
     });
   });
 

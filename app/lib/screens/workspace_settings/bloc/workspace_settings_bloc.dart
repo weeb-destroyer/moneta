@@ -31,6 +31,10 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
     on<_WorkspaceSettingsLedgerUpdated>(_onLedgerUpdated);
     on<_WorkspaceSettingsLedgerDuplicated>(_onLedgerDuplicated);
     on<_WorkspaceSettingsLedgerDeleted>(_onLedgerDeleted);
+    on<_WorkspaceSettingsLedgerSelected>(_onLedgerSelected);
+    on<_WorkspaceSettingsCategoryCreated>(_onCategoryCreated);
+    on<_WorkspaceSettingsCategoryUpdated>(_onCategoryUpdated);
+    on<_WorkspaceSettingsCategoryDeleted>(_onCategoryDeleted);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty), then loads categories and wallets.
@@ -322,5 +326,186 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
     }
 
     emit(state.copyWith(status: AppStatus.success, error: null, ledgers: remainingLedgers));
+  }
+
+  /// Switches the active ledger and loads its categories and wallets.
+  Future<void> _onLedgerSelected(_WorkspaceSettingsLedgerSelected event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading || state.selectedLedgerId == event.ledgerId) return;
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.selectLedger,
+        selectedLedgerId: event.ledgerId,
+        error: null,
+      ),
+    );
+
+    final categoriesFuture = _categoryRepository.getByLedgerId(event.ledgerId).run();
+    final walletsFuture = _walletRepository.getByLedgerId(event.ledgerId).run();
+    final categoriesResult = await categoriesFuture;
+    final walletsResult = await walletsFuture;
+
+    final categoriesFailure = categoriesResult.fold((f) => f, (_) => null);
+    if (categoriesFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: categoriesFailure.toAppError()));
+      return;
+    }
+
+    final walletsFailure = walletsResult.fold((f) => f, (_) => null);
+    if (walletsFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: walletsFailure.toAppError()));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.success,
+        error: null,
+        selectedLedgerId: event.ledgerId,
+        categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+        wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+      ),
+    );
+  }
+
+  /// Creates a new category (or subcategory) in the requested ledger and appends it when matching the active ledger.
+  Future<void> _onCategoryCreated(_WorkspaceSettingsCategoryCreated event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        error: null,
+      ),
+    );
+
+    final isActiveLedger = event.ledgerId == state.selectedLedgerId;
+    final nextSortOrder = isActiveLedger
+        ? (state.categories.isEmpty
+              ? 1
+              : state.categories.map((category) => category.sortOrder).reduce((a, b) => a > b ? a : b) + 1)
+        : null;
+
+    final result = await _categoryRepository
+        .create(
+          ledgerId: event.ledgerId,
+          name: event.name,
+          type: event.type,
+          parentId: event.parentId,
+          color: event.color,
+          sortOrder: nextSortOrder,
+        )
+        .run();
+
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final created = result.fold((_) => null, (value) => value)!;
+    final updatedCategories = isActiveLedger ? [...state.categories, created] : state.categories;
+    final updatedLedgers = _adjustLedgerCategoryCount(state.ledgers, event.ledgerId, 1);
+    emit(
+      state.copyWith(status: AppStatus.success, error: null, ledgers: updatedLedgers, categories: updatedCategories),
+    );
+  }
+
+  /// Updates an existing category and replaces it in [WorkspaceSettingsState.categories].
+  Future<void> _onCategoryUpdated(_WorkspaceSettingsCategoryUpdated event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.updateCategory,
+        error: null,
+      ),
+    );
+
+    final result = await _categoryRepository
+        .update(id: event.id, name: event.name, type: event.type, parentId: event.parentId, color: event.color)
+        .run();
+
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final updated = result.fold((_) => null, (value) => value)!;
+    final updatedCategories = [for (final category in state.categories) category.id == updated.id ? updated : category];
+    emit(state.copyWith(status: AppStatus.success, error: null, categories: updatedCategories));
+  }
+
+  /// Deletes an unused category when it has no direct subcategories or recorded transactions.
+  Future<void> _onCategoryDeleted(_WorkspaceSettingsCategoryDeleted event, Emitter<WorkspaceSettingsState> emit) async {
+    if (state.isLoading) return;
+
+    if (state.hasSubcategories(event.id)) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          activeOperation: WorkspaceSettingsOperation.deleteCategory,
+          error: const CategoryHasChildrenFailure().toAppError(),
+        ),
+      );
+      return;
+    }
+
+    Category? target;
+    for (final category in state.categories) {
+      if (category.id == event.id) {
+        target = category;
+        break;
+      }
+    }
+
+    if (target != null && target.transactionCount > 0) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          activeOperation: WorkspaceSettingsOperation.deleteCategory,
+          error: const CategoryInUseFailure().toAppError(),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        error: null,
+      ),
+    );
+
+    final result = await _categoryRepository.delete(event.id).run();
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final remainingCategories = state.categories.where((category) => category.id != event.id).toList(growable: false);
+    final updatedLedgers = target == null
+        ? state.ledgers
+        : _adjustLedgerCategoryCount(state.ledgers, target.ledgerId, -1);
+    emit(
+      state.copyWith(status: AppStatus.success, error: null, ledgers: updatedLedgers, categories: remainingCategories),
+    );
+  }
+
+  /// Returns [ledgers] with the matching ledger's `categoryCount` shifted by [delta], clamped at zero.
+  List<Ledger> _adjustLedgerCategoryCount(List<Ledger> ledgers, String ledgerId, int delta) {
+    return [
+      for (final ledger in ledgers)
+        if (ledger.id == ledgerId)
+          ledger.copyWith(categoryCount: (ledger.categoryCount + delta).clamp(0, 1 << 30))
+        else
+          ledger,
+    ];
   }
 }

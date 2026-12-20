@@ -162,12 +162,44 @@
   "settings_ledgers_cannotDeleteLastTooltip": "Không thể xóa sổ cái duy nhất còn lại",
   "settings_ledgers_error_lastRemaining": "Bạn phải giữ lại ít nhất một sổ cái.",
   "settings_categories_title": "Danh mục & Danh mục phụ",
-  "settings_categories_subtitle": "Tạo mới, đổi tên hoặc sắp xếp danh mục chi tiêu, thu nhập và danh mục phụ.",
+  "settings_categories_subtitle": "Mỗi sổ cái sở hữu bộ danh mục chi tiêu, thu nhập và danh mục phụ riêng biệt.",
   "settings_categories_createAction": "Thêm danh mục",
   "settings_categories_empty": "Chưa có danh mục nào.",
   "settings_categories_filterAll": "Tất cả",
   "settings_categories_filterExpense": "Chi tiêu",
   "settings_categories_filterIncome": "Thu nhập",
+  "settings_categories_createTitle": "Thêm danh mục",
+  "settings_categories_editTitle": "Chỉnh sửa danh mục",
+  "settings_categories_ledgerLabel": "Sổ cái",
+  "settings_categories_ledgerLockedHint": "Không thể chuyển danh mục sang sổ cái khác.",
+  "settings_categories_nameLabel": "Tên danh mục",
+  "settings_categories_nameHint": "VD: Ăn uống, Đi chợ, Lương",
+  "settings_categories_nameTooLong": "Tên danh mục không được vượt quá 100 ký tự.",
+  "settings_categories_typeLabel": "Loại danh mục",
+  "settings_categories_typeLockedHint": "Không thể đổi loại danh mục khi đã có giao dịch hoặc danh mục phụ.",
+  "settings_categories_parentLabel": "Danh mục cha",
+  "settings_categories_parentNone": "Không có (Danh mục gốc)",
+  "settings_categories_parentLockedHint": "Không thể gán danh mục cha cho danh mục đang có danh mục phụ.",
+  "settings_categories_colorLabel": "Màu sắc",
+  "settings_categories_colorDefault": "Mặc định",
+  "settings_categories_createSubmit": "Thêm danh mục",
+  "settings_categories_editSubmit": "Lưu thay đổi",
+  "settings_categories_deleteTitle": "Xóa danh mục?",
+  "settings_categories_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa danh mục \"{name}\"? Hành động này không thể hoàn tác.",
+  "@settings_categories_deleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_categories_cannotDeleteHasChildrenTooltip": "Hãy xóa hoặc di chuyển danh mục phụ trước",
+  "settings_categories_cannotDeleteInUseTooltip": "Không thể xóa danh mục đã có giao dịch",
+  "settings_categories_saveError": "Không thể lưu thay đổi danh mục. Vui lòng thử lại.",
+  "settings_categories_error_typeLocked": "Không thể đổi loại danh mục khi đã có giao dịch hoặc danh mục phụ.",
+  "settings_categories_error_hasChildren": "Danh mục này vẫn còn danh mục phụ. Hãy xóa hoặc di chuyển chúng trước.",
+  "settings_categories_error_inUse": "Không thể xóa danh mục đã có giao dịch.",
+  "settings_categories_error_invalidParent": "Danh mục cha đã chọn không hợp lệ.",
   "settings_categoryType_expense": "Chi tiêu",
   "settings_categoryType_income": "Thu nhập",
   "settings_wallets_title": "Tài khoản & Ví tiền",
@@ -189,6 +221,14 @@
   "settings_walletType_savings": "Tiết kiệm",
   "settings_transactionCount": "{count} giao dịch",
   "@settings_transactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_categoryCount": "{count} danh mục",
+  "@settings_categoryCount": {
     "placeholders": {
       "count": {
         "type": "int"

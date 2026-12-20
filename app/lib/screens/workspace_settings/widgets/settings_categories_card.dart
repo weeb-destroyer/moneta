@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,8 @@ import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
 import '../bloc/workspace_settings_bloc.dart';
 import '../models/models.dart';
+import 'category_delete_dialog.dart';
+import 'category_form_dialog.dart';
 import 'settings_section_card.dart';
 
 /// Hairline thickness for row dividers.
@@ -25,55 +28,206 @@ const _activeTabShadowBlurRadius = 4.0;
 /// Vertical offset for the selected filter pill shadow.
 const _activeTabShadowOffsetY = 1.0;
 
-/// Displays grouped categories and subcategories with an interactive type filter and disabled CRUD controls.
+/// Opacity applied to the category count suffix inside a selected ledger pill.
+const _selectedLedgerCountAlpha = 0.85;
+
+/// Displays grouped categories and subcategories with interactive filtering and CRUD controls.
 class SettingsCategoriesCard extends StatelessWidget {
   /// Creates the categories settings card.
   const SettingsCategoriesCard({super.key});
+
+  /// Opens the create-category dialog and dispatches creation when confirmed.
+  Future<void> _onCreatePressed(
+    BuildContext context, {
+    required List<Ledger> ledgers,
+    required String selectedLedgerId,
+    required CategoryFilter activeFilter,
+  }) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final initialType = activeFilter == CategoryFilter.income ? CategoryType.income : CategoryType.expense;
+    final result = await showCategoryFormDialog(
+      context,
+      mode: CategoryFormMode.create,
+      availableLedgers: ledgers,
+      initialLedgerId: selectedLedgerId,
+      initialType: initialType,
+    );
+    if (result != null && !bloc.isClosed) {
+      bloc.add(
+        WorkspaceSettingsEvent.categoryCreated(
+          ledgerId: result.ledgerId,
+          name: result.name,
+          type: result.type,
+          parentId: result.parentId,
+          color: result.color,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colorScheme;
 
-    return SettingsSectionCard(
-      icon: LucideIcons.tag,
-      title: l10n.settings_categories_title,
-      subtitle: l10n.settings_categories_subtitle,
-      actionLabel: l10n.settings_categories_createAction,
-      actionKey: Key(AppKeys.workspaceSettings.createCategoryButton),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const _CategoryFilterBar(),
-          AppGaps.items,
-          BlocSelector<WorkspaceSettingsBloc, WorkspaceSettingsState, List<CategoryGroupViewModel>>(
-            selector: (state) => state.filteredCategoryGroups,
-            builder: (context, groups) {
-              if (groups.isEmpty) {
-                return Padding(
+    return BlocSelector<
+      WorkspaceSettingsBloc,
+      WorkspaceSettingsState,
+      ({
+        List<CategoryGroupViewModel> groups,
+        List<Ledger> ledgers,
+        String? selectedLedgerId,
+        CategoryFilter filter,
+        bool isBusy,
+        bool isCreating,
+      })
+    >(
+      selector: (state) => (
+        groups: state.filteredCategoryGroups,
+        ledgers: state.ledgers,
+        selectedLedgerId: state.selectedLedgerId,
+        filter: state.categoryFilter,
+        isBusy: state.isLoading,
+        isCreating: state.isLoading && state.activeOperation == WorkspaceSettingsOperation.createCategory,
+      ),
+      builder: (context, view) {
+        final selectedLedgerId = view.selectedLedgerId;
+
+        return SettingsSectionCard(
+          icon: LucideIcons.tag,
+          title: l10n.settings_categories_title,
+          subtitle: l10n.settings_categories_subtitle,
+          actionLabel: l10n.settings_categories_createAction,
+          actionKey: Key(AppKeys.workspaceSettings.createCategoryButton),
+          isActionLoading: view.isCreating,
+          onActionPressed: (view.isBusy || selectedLedgerId == null)
+              ? null
+              : () => _onCreatePressed(
+                  context,
+                  ledgers: view.ledgers,
+                  selectedLedgerId: selectedLedgerId,
+                  activeFilter: view.filter,
+                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (view.ledgers.isNotEmpty) ...[
+                _CategoryLedgerBar(ledgers: view.ledgers, selectedLedgerId: selectedLedgerId, isBusy: view.isBusy),
+                AppGaps.formField,
+              ],
+              const _CategoryFilterBar(),
+              AppGaps.items,
+              if (view.groups.isEmpty)
+                Padding(
                   padding: AppInsets.listRow,
                   child: Text(
                     l10n.settings_categories_empty,
                     style: context.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
-                );
-              }
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var index = 0; index < groups.length; index++) ...[
-                    _CategoryRow(group: groups[index]),
-                    if (index < groups.length - 1)
-                      Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                )
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var index = 0; index < view.groups.length; index++) ...[
+                      _CategoryRow(group: view.groups[index], ledgers: view.ledgers, isBusy: view.isBusy),
+                      if (index < view.groups.length - 1)
+                        Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                    ],
                   ],
-                ],
-              );
-            },
+                ),
+            ],
           ),
-        ],
+        );
+      },
+    );
+  }
+}
+
+/// Horizontal wrap of ledger selector pills switching which ledger's categories are displayed.
+class _CategoryLedgerBar extends StatelessWidget {
+  /// Creates the ledger selector bar.
+  const _CategoryLedgerBar({required this.ledgers, required this.selectedLedgerId, required this.isBusy});
+
+  /// Ledgers owned by the user.
+  final List<Ledger> ledgers;
+
+  /// Currently selected ledger identifier.
+  final String? selectedLedgerId;
+
+  /// Whether an asynchronous workspace settings operation is currently in progress.
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppGapSize.inlineItems,
+      runSpacing: AppGapSize.inlineItems,
+      children: [
+        for (final ledger in ledgers)
+          _CategoryLedgerPill(ledger: ledger, isSelected: ledger.id == selectedLedgerId, isBusy: isBusy),
+      ],
+    );
+  }
+}
+
+/// Individual ledger selector pill inside [_CategoryLedgerBar].
+class _CategoryLedgerPill extends StatelessWidget {
+  /// Creates a ledger pill for [ledger].
+  const _CategoryLedgerPill({required this.ledger, required this.isSelected, required this.isBusy});
+
+  /// Ledger represented by this pill.
+  final Ledger ledger;
+
+  /// Whether this ledger is currently active.
+  final bool isSelected;
+
+  /// Whether an asynchronous workspace settings operation is currently in progress.
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+    final foregroundColor = isSelected ? colors.onPrimary : colors.onSurface;
+    final iconColor = isSelected ? colors.onPrimary : colors.primary;
+    final countColor = isSelected
+        ? colors.onPrimary.withValues(alpha: _selectedLedgerCountAlpha)
+        : colors.onSurfaceVariant;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isSelected ? colors.primary : colors.surfaceContainerLowest,
+        borderRadius: AppCorner.compactControl,
+        border: isSelected ? null : Border.all(color: colors.outlineVariant, width: _hairlineWidth),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppCorner.compactControl,
+        child: InkWell(
+          key: Key(AppKeys.workspaceSettings.categoryLedgerTab(ledger.id)),
+          borderRadius: AppCorner.compactControl,
+          onTap: (isBusy || isSelected)
+              ? null
+              : () => context.read<WorkspaceSettingsBloc>().add(WorkspaceSettingsEvent.ledgerSelected(ledger.id)),
+          child: Padding(
+            padding: AppInsets.segmentedTab,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.bookOpen, size: AppSize.smallIconSize, color: iconColor),
+                AppGaps.inlineItems,
+                Text(ledger.name, style: context.textTheme.labelLarge?.semiBold.copyWith(color: foregroundColor)),
+                AppGaps.tightInlineItems,
+                Text(
+                  '(${ledger.categoryCount})',
+                  style: context.textTheme.labelMedium?.medium.copyWith(color: countColor),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -174,13 +328,52 @@ class _CategoryFilterTab extends StatelessWidget {
   }
 }
 
-/// Single root category row displaying its color indicator, type, transaction count, and subcategories.
+/// Single root category row displaying its color indicator, type, transaction count, actions, and subcategories.
 class _CategoryRow extends StatelessWidget {
   /// Creates a category row for [group].
-  const _CategoryRow({required this.group});
+  const _CategoryRow({required this.group, required this.ledgers, required this.isBusy});
 
   /// Root category paired with its direct subcategories.
   final CategoryGroupViewModel group;
+
+  /// Ledgers owned by the user, displayed in the edit dialog's locked ledger field.
+  final List<Ledger> ledgers;
+
+  /// Whether an asynchronous workspace settings operation is currently in progress.
+  final bool isBusy;
+
+  /// Opens the edit-category dialog and dispatches update when confirmed.
+  Future<void> _onEditPressed(BuildContext context, Category category, {required bool hasChildren}) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final result = await showCategoryFormDialog(
+      context,
+      mode: CategoryFormMode.edit,
+      availableLedgers: ledgers,
+      initialLedgerId: category.ledgerId,
+      category: category,
+      hasChildren: hasChildren,
+    );
+    if (result != null && !bloc.isClosed) {
+      bloc.add(
+        WorkspaceSettingsEvent.categoryUpdated(
+          id: category.id,
+          name: result.name,
+          type: result.type,
+          parentId: result.parentId,
+          color: result.color,
+        ),
+      );
+    }
+  }
+
+  /// Opens the delete-category confirmation dialog and dispatches deletion when confirmed.
+  Future<void> _onDeletePressed(BuildContext context, Category category) async {
+    final bloc = context.read<WorkspaceSettingsBloc>();
+    final confirmed = await showDeleteCategoryDialog(context, category);
+    if (confirmed && !bloc.isClosed) {
+      bloc.add(WorkspaceSettingsEvent.categoryDeleted(category.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -190,20 +383,139 @@ class _CategoryRow extends StatelessWidget {
     final category = group.category;
     final typeColor = category.type == CategoryType.income ? financial.positive : financial.negative;
     final dotColor = resolveOptionalHexColor(category.color, fallback: typeColor);
-    final subcategorySummary = group.subcategories.map((child) => child.name).join(' · ');
+    final hasChildren = group.subcategories.isNotEmpty;
+    final inUse = category.transactionCount > 0;
+    final canDelete = !hasChildren && !inUse;
+    final deleteTooltip = hasChildren
+        ? l10n.settings_categories_cannotDeleteHasChildrenTooltip
+        : inUse
+        ? l10n.settings_categories_cannotDeleteInUseTooltip
+        : l10n.settings_action_delete;
 
     return Padding(
       padding: AppInsets.listRow,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: AppInsets.segmentedControl,
-            child: SizedBox.square(
-              dimension: AppSize.colorDotSize,
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: dotColor, borderRadius: AppCorner.colorDot),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: AppInsets.segmentedControl,
+                child: SizedBox.square(
+                  dimension: AppSize.colorDotSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: dotColor, borderRadius: AppCorner.colorDot),
+                  ),
+                ),
               ),
+              AppGaps.inlineItems,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      category.name,
+                      maxLines: _singleLine,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                    ),
+                    AppGaps.textPair,
+                    Wrap(
+                      spacing: AppGapSize.textPair,
+                      runSpacing: AppGapSize.textPair,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          l10n.categoryTypeLabel(category.type),
+                          style: context.textTheme.labelMedium?.semiBold.copyWith(color: typeColor),
+                        ),
+                        Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                        Text(
+                          l10n.settings_transactionCount(group.totalTransactionCount),
+                          style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: Key(AppKeys.workspaceSettings.editCategoryButton(category.id)),
+                tooltip: l10n.settings_action_edit,
+                onPressed: isBusy ? null : () => _onEditPressed(context, category, hasChildren: hasChildren),
+                icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+              ),
+              if (!category.isSystem)
+                IconButton(
+                  key: Key(AppKeys.workspaceSettings.deleteCategoryButton(category.id)),
+                  tooltip: deleteTooltip,
+                  onPressed: (isBusy || !canDelete) ? null : () => _onDeletePressed(context, category),
+                  icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+                ),
+            ],
+          ),
+          if (hasChildren)
+            for (final child in group.subcategories)
+              _SubcategoryRow(
+                subcategory: child,
+                fallbackColor: dotColor,
+                isBusy: isBusy,
+                onEdit: () => _onEditPressed(context, child, hasChildren: false),
+                onDelete: () => _onDeletePressed(context, child),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact indented row displaying a direct subcategory and its edit/delete actions.
+class _SubcategoryRow extends StatelessWidget {
+  /// Creates a subcategory row.
+  const _SubcategoryRow({
+    required this.subcategory,
+    required this.fallbackColor,
+    required this.isBusy,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  /// Direct subcategory record displayed by this row.
+  final Category subcategory;
+
+  /// Parent dot color used when the subcategory does not override its own color.
+  final Color fallbackColor;
+
+  /// Whether an asynchronous workspace settings operation is currently in progress.
+  final bool isBusy;
+
+  /// Callback invoked when the edit action is tapped.
+  final VoidCallback onEdit;
+
+  /// Callback invoked when the delete action is tapped.
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+    final l10n = context.l10n;
+    final dotColor = resolveOptionalHexColor(subcategory.color, fallback: fallbackColor);
+    final inUse = subcategory.transactionCount > 0;
+
+    return Padding(
+      padding: AppInsets.compactDivider,
+      child: Row(
+        children: [
+          AppGaps.mediaContent,
+          Icon(LucideIcons.cornerDownRight, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+          AppGaps.inlineItems,
+          SizedBox.square(
+            dimension: AppSize.colorDotSize,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: dotColor, borderRadius: AppCorner.colorDot),
             ),
           ),
           AppGaps.inlineItems,
@@ -213,47 +525,29 @@ class _CategoryRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  category.name,
+                  subcategory.name,
                   maxLines: _singleLine,
                   overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                  style: context.textTheme.bodyMedium?.medium.copyWith(color: colors.onSurface),
                 ),
-                AppGaps.textPair,
-                Wrap(
-                  spacing: AppGapSize.textPair,
-                  runSpacing: AppGapSize.textPair,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.categoryTypeLabel(category.type),
-                      style: context.textTheme.labelMedium?.semiBold.copyWith(color: typeColor),
-                    ),
-                    Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                    Text(
-                      l10n.settings_transactionCount(group.totalTransactionCount),
-                      style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ],
+                Text(
+                  l10n.settings_transactionCount(subcategory.transactionCount),
+                  style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
-                if (subcategorySummary.isNotEmpty) ...[
-                  AppGaps.textPair,
-                  Text(
-                    subcategorySummary,
-                    style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                ],
               ],
             ),
           ),
           IconButton(
+            key: Key(AppKeys.workspaceSettings.editCategoryButton(subcategory.id)),
             tooltip: l10n.settings_action_edit,
-            onPressed: null,
+            onPressed: isBusy ? null : onEdit,
             icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
           ),
-          if (!category.isSystem)
+          if (!subcategory.isSystem)
             IconButton(
-              tooltip: l10n.settings_action_delete,
-              onPressed: null,
+              key: Key(AppKeys.workspaceSettings.deleteCategoryButton(subcategory.id)),
+              tooltip: inUse ? l10n.settings_categories_cannotDeleteInUseTooltip : l10n.settings_action_delete,
+              onPressed: (isBusy || inUse) ? null : onDelete,
               icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
             ),
         ],

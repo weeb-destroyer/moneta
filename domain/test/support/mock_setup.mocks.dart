@@ -27,12 +27,15 @@ import 'package:mockito/src/dummies.dart' as _i5;
 // ignore_for_file: subtype_of_sealed_class
 // ignore_for_file: invalid_use_of_internal_member
 
-class _FakeSessionFailure_0 extends _i1.SmartFake implements _i2.SessionFailure {
-  _FakeSessionFailure_0(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+class _FakeSessionFailure_0 extends _i1.SmartFake
+    implements _i2.SessionFailure {
+  _FakeSessionFailure_0(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _FakeUserFailure_1 extends _i1.SmartFake implements _i3.UserFailure {
-  _FakeUserFailure_1(Object parent, Invocation parentInvocation) : super(parent, parentInvocation);
+  _FakeUserFailure_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 /// A class which mocks [SessionRepository].
@@ -43,14 +46,16 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   _i4.TaskEither<_i2.SessionFailure, _i2.Session> signInWithGoogle() =>
       (super.noSuchMethod(
             Invocation.method(#signInWithGoogle, []),
-            returnValue: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session>>(
-              this,
-              Invocation.method(#signInWithGoogle, []),
-            ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session>>(
-              this,
-              Invocation.method(#signInWithGoogle, []),
-            ),
+            returnValue: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session>>(
+                  this,
+                  Invocation.method(#signInWithGoogle, []),
+                ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session>>(
+                  this,
+                  Invocation.method(#signInWithGoogle, []),
+                ),
           )
           as _i4.TaskEither<_i2.SessionFailure, _i2.Session>);
 
@@ -58,14 +63,16 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   _i4.TaskEither<_i2.SessionFailure, _i2.Session?> getCurrent() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrent, []),
-            returnValue: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session?>>(
-              this,
-              Invocation.method(#getCurrent, []),
-            ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session?>>(
-              this,
-              Invocation.method(#getCurrent, []),
-            ),
+            returnValue: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session?>>(
+                  this,
+                  Invocation.method(#getCurrent, []),
+                ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i2.Session?>>(
+                  this,
+                  Invocation.method(#getCurrent, []),
+                ),
           )
           as _i4.TaskEither<_i2.SessionFailure, _i2.Session?>);
 
@@ -73,14 +80,16 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   _i4.TaskEither<_i2.SessionFailure, _i4.Unit> revoke() =>
       (super.noSuchMethod(
             Invocation.method(#revoke, []),
-            returnValue: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i4.Unit>>(
-              this,
-              Invocation.method(#revoke, []),
-            ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, _i4.Unit>>(
-              this,
-              Invocation.method(#revoke, []),
-            ),
+            returnValue: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i4.Unit>>(
+                  this,
+                  Invocation.method(#revoke, []),
+                ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, _i4.Unit>>(
+                  this,
+                  Invocation.method(#revoke, []),
+                ),
           )
           as _i4.TaskEither<_i2.SessionFailure, _i4.Unit>);
 
@@ -88,8 +97,14 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   _i6.Stream<_i4.Either<_i2.SessionFailure, _i7.SessionStatus>> watchStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchStatus, []),
-            returnValue: _i6.Stream<_i4.Either<_i2.SessionFailure, _i7.SessionStatus>>.empty(),
-            returnValueForMissingStub: _i6.Stream<_i4.Either<_i2.SessionFailure, _i7.SessionStatus>>.empty(),
+            returnValue:
+                _i6.Stream<
+                  _i4.Either<_i2.SessionFailure, _i7.SessionStatus>
+                >.empty(),
+            returnValueForMissingStub:
+                _i6.Stream<
+                  _i4.Either<_i2.SessionFailure, _i7.SessionStatus>
+                >.empty(),
           )
           as _i6.Stream<_i4.Either<_i2.SessionFailure, _i7.SessionStatus>>);
 
@@ -97,8 +112,14 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   _i2.SessionFailure provideDefaultFailure(Object? error) =>
       (super.noSuchMethod(
             Invocation.method(#provideDefaultFailure, [error]),
-            returnValue: _FakeSessionFailure_0(this, Invocation.method(#provideDefaultFailure, [error])),
-            returnValueForMissingStub: _FakeSessionFailure_0(this, Invocation.method(#provideDefaultFailure, [error])),
+            returnValue: _FakeSessionFailure_0(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+            returnValueForMissingStub: _FakeSessionFailure_0(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
           )
           as _i2.SessionFailure);
 
@@ -113,10 +134,11 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
               this,
               Invocation.method(#safeCall, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i2.SessionFailure, T>>(
-              this,
-              Invocation.method(#safeCall, [action], {#onError: onError}),
-            ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i2.SessionFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
           )
           as _i4.TaskEither<_i2.SessionFailure, T>);
 
@@ -131,10 +153,15 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.Either<_i2.SessionFailure, T>>(
-              this,
-              Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.Either<_i2.SessionFailure, T>>(
+                  this,
+                  Invocation.method(
+                    #safeCallSync,
+                    [action],
+                    {#onError: onError},
+                  ),
+                ),
           )
           as _i4.Either<_i2.SessionFailure, T>);
 
@@ -146,7 +173,8 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
             returnValue: _i6.Stream<_i4.Either<_i2.SessionFailure, T>>.empty(),
-            returnValueForMissingStub: _i6.Stream<_i4.Either<_i2.SessionFailure, T>>.empty(),
+            returnValueForMissingStub:
+                _i6.Stream<_i4.Either<_i2.SessionFailure, T>>.empty(),
           )
           as _i6.Stream<_i4.Either<_i2.SessionFailure, T>>);
 }
@@ -159,14 +187,16 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
   _i4.TaskEither<_i3.UserFailure, _i3.User> get({bool? forceRefresh = false}) =>
       (super.noSuchMethod(
             Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
-            returnValue: _i5.dummyValue<_i4.TaskEither<_i3.UserFailure, _i3.User>>(
-              this,
-              Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
-            ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i3.UserFailure, _i3.User>>(
-              this,
-              Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
-            ),
+            returnValue: _i5
+                .dummyValue<_i4.TaskEither<_i3.UserFailure, _i3.User>>(
+                  this,
+                  Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
+                ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i3.UserFailure, _i3.User>>(
+                  this,
+                  Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
+                ),
           )
           as _i4.TaskEither<_i3.UserFailure, _i3.User>);
 
@@ -174,8 +204,14 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
   _i3.UserFailure provideDefaultFailure(Object? error) =>
       (super.noSuchMethod(
             Invocation.method(#provideDefaultFailure, [error]),
-            returnValue: _FakeUserFailure_1(this, Invocation.method(#provideDefaultFailure, [error])),
-            returnValueForMissingStub: _FakeUserFailure_1(this, Invocation.method(#provideDefaultFailure, [error])),
+            returnValue: _FakeUserFailure_1(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+            returnValueForMissingStub: _FakeUserFailure_1(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
           )
           as _i3.UserFailure);
 
@@ -190,25 +226,34 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
               this,
               Invocation.method(#safeCall, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.TaskEither<_i3.UserFailure, T>>(
-              this,
-              Invocation.method(#safeCall, [action], {#onError: onError}),
-            ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.TaskEither<_i3.UserFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
           )
           as _i4.TaskEither<_i3.UserFailure, T>);
 
   @override
-  _i4.Either<_i3.UserFailure, T> safeCallSync<T>(T Function()? action, {_i3.UserFailure Function(Object)? onError}) =>
+  _i4.Either<_i3.UserFailure, T> safeCallSync<T>(
+    T Function()? action, {
+    _i3.UserFailure Function(Object)? onError,
+  }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
             returnValue: _i5.dummyValue<_i4.Either<_i3.UserFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i5.dummyValue<_i4.Either<_i3.UserFailure, T>>(
-              this,
-              Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            ),
+            returnValueForMissingStub: _i5
+                .dummyValue<_i4.Either<_i3.UserFailure, T>>(
+                  this,
+                  Invocation.method(
+                    #safeCallSync,
+                    [action],
+                    {#onError: onError},
+                  ),
+                ),
           )
           as _i4.Either<_i3.UserFailure, T>);
 
@@ -220,7 +265,8 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
             returnValue: _i6.Stream<_i4.Either<_i3.UserFailure, T>>.empty(),
-            returnValueForMissingStub: _i6.Stream<_i4.Either<_i3.UserFailure, T>>.empty(),
+            returnValueForMissingStub:
+                _i6.Stream<_i4.Either<_i3.UserFailure, T>>.empty(),
           )
           as _i6.Stream<_i4.Either<_i3.UserFailure, T>>);
 }

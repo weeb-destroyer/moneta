@@ -26,6 +26,9 @@ abstract final class AppSize {
 
   /// The height of compact labeled buttons in dense layouts.
   static const double smallButtonHeight = 36.0;
+
+  /// The maximum height of a scrollable dropdown menu popup.
+  static const double dropdownMenuMaxHeight = 240.0;
 }
 
 /// Semantic maximum content widths for responsive containers.

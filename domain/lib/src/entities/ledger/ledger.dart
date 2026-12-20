@@ -32,5 +32,8 @@ abstract class Ledger with _$Ledger {
 
     /// Total number of transactions recorded in this ledger.
     @Default(0) int transactionCount,
+
+    /// Total number of active categories belonging to this ledger.
+    @Default(0) int categoryCount,
   }) = _Ledger;
 }

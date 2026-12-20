@@ -81,7 +81,7 @@ void main() {
 
   for (final size in [const Size(390, 844), const Size(840, 900), const Size(1440, 900)]) {
     testWidgets(
-      'renders ledgers with enabled create/edit/duplicate controls while other CRUD stays disabled at ${size.width}x${size.height}',
+      'renders ledgers and categories with enabled controls while wallet CRUD stays disabled at ${size.width}x${size.height}',
       (tester) async {
         await _setViewport(tester, size);
         final ledgerRepo = MockLedgerRepository();
@@ -106,7 +106,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Cá nhân'), findsOneWidget);
+        expect(find.text('Cá nhân'), findsNWidgets(2));
         expect(find.text('Lương thưởng'), findsOneWidget);
         expect(find.text('Thưởng & Hoa hồng'), findsOneWidget);
         expect(find.text('Ăn uống'), findsOneWidget);
@@ -118,23 +118,24 @@ void main() {
         );
         final createWallet = tester.widget<AppButton>(find.byKey(Key(AppKeys.workspaceSettings.createWalletButton)));
         expect(createLedger.onPressed, isNotNull);
-        expect(createCategory.onPressed, isNull);
+        expect(createCategory.onPressed, isNotNull);
         expect(createWallet.onPressed, isNull);
 
-        final editLedger = tester.widget<IconButton>(
-          find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id))),
-        );
-        final duplicateLedger = tester.widget<IconButton>(
-          find.byKey(Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id))),
-        );
-        expect(editLedger.onPressed, isNotNull);
-        expect(duplicateLedger.onPressed, isNotNull);
+        final enabledKeys = <Key>{
+          Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id)),
+          Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id)),
+          Key(AppKeys.workspaceSettings.editCategoryButton(salaryCategory.id)),
+          Key(AppKeys.workspaceSettings.editCategoryButton(bonusSubcategory.id)),
+          Key(AppKeys.workspaceSettings.editCategoryButton(foodCategory.id)),
+        };
 
-        // Other icon buttons (ledger delete, category/wallet edit/delete) remain disabled.
-        final editKey = Key(AppKeys.workspaceSettings.editLedgerButton(personalLedger.id));
-        final duplicateKey = Key(AppKeys.workspaceSettings.duplicateLedgerButton(personalLedger.id));
+        for (final key in enabledKeys) {
+          expect(tester.widget<IconButton>(find.byKey(key)).onPressed, isNotNull);
+        }
+
+        // Other icon buttons (last ledger delete, categories with children/transactions, wallet edit/delete) remain disabled.
         for (final iconButton in tester.widgetList<IconButton>(find.byType(IconButton))) {
-          if (iconButton.key == editKey || iconButton.key == duplicateKey) continue;
+          if (enabledKeys.contains(iconButton.key)) continue;
           expect(iconButton.onPressed, isNull);
         }
 
@@ -189,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(ledgerRepo.create(name: 'Du lịch', baseCurrencyCode: 'VND')).called(1);
-    expect(find.text('Du lịch'), findsOneWidget);
+    expect(find.text('Du lịch'), findsNWidgets(2));
   });
 
   testWidgets('locks base currency when editing a ledger with transactions and allows editing when zero', (
@@ -241,7 +242,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(ledgerRepo.update(id: personalLedger.id, name: 'Cá nhân Mới', baseCurrencyCode: 'VND')).called(1);
-    expect(find.text('Cá nhân Mới'), findsOneWidget);
+    expect(find.text('Cá nhân Mới'), findsNWidgets(2));
 
     // Edit ledger with zero transactions -> currency unlocked (no locked hint)
     await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editLedgerButton(emptyLedger.id))));
@@ -299,7 +300,7 @@ void main() {
     verify(
       ledgerRepo.duplicate(sourceLedgerId: personalLedger.id, name: 'Cá nhân (Bản sao)', baseCurrencyCode: 'VND'),
     ).called(1);
-    expect(find.text('Cá nhân (Bản sao)'), findsOneWidget);
+    expect(find.text('Cá nhân (Bản sao)'), findsNWidgets(2));
   });
 
   testWidgets('shows localized snackbar when base currency is locked error occurs', (tester) async {
@@ -501,6 +502,472 @@ void main() {
     final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
     expect(find.text(l10n.common_error_network), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('creates a new root category and subcategory from the modal dialog', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final createdRoot = Category(
+      id: 'cat-travel',
+      ledgerId: personalLedger.id,
+      name: 'Du lịch',
+      type: CategoryType.expense,
+      sortOrder: 2,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      color: '#0284C7',
+    );
+    final createdSub = Category(
+      id: 'cat-cafe',
+      ledgerId: personalLedger.id,
+      parentId: foodCategory.id,
+      name: 'Cà phê',
+      type: CategoryType.expense,
+      sortOrder: 3,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      categoryRepo.create(
+        ledgerId: personalLedger.id,
+        name: 'Du lịch',
+        type: CategoryType.expense,
+        parentId: null,
+        color: '#0284C7',
+        sortOrder: 2,
+      ),
+    ).thenReturn(TaskEither.right(createdRoot));
+    when(
+      categoryRepo.create(
+        ledgerId: personalLedger.id,
+        name: 'Cà phê',
+        type: CategoryType.expense,
+        parentId: foodCategory.id,
+        color: null,
+        sortOrder: 3,
+      ),
+    ).thenReturn(TaskEither.right(createdSub));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Create root category with custom color
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.createCategoryButton)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), '  Du lịch  ');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryColorOption('#0284C7'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      categoryRepo.create(
+        ledgerId: personalLedger.id,
+        name: 'Du lịch',
+        type: CategoryType.expense,
+        parentId: null,
+        color: '#0284C7',
+        sortOrder: 2,
+      ),
+    ).called(1);
+    expect(find.text('Du lịch'), findsOneWidget);
+
+    // Create subcategory under existing root
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.createCategoryButton)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Cà phê');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryParentField)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ăn uống').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      categoryRepo.create(
+        ledgerId: personalLedger.id,
+        name: 'Cà phê',
+        type: CategoryType.expense,
+        parentId: foodCategory.id,
+        color: null,
+        sortOrder: 3,
+      ),
+    ).called(1);
+    expect(find.text('Cà phê'), findsOneWidget);
+  });
+
+  testWidgets('locks type and parent when editing a category with children and allows editing unused category', (
+    tester,
+  ) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final unusedCategory = Category(
+      id: 'cat-unused',
+      ledgerId: personalLedger.id,
+      name: 'Khác',
+      type: CategoryType.expense,
+      sortOrder: 3,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    final updatedUnused = unusedCategory.copyWith(name: 'Mua sắm');
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(
+      categoryRepo.getByLedgerId(personalLedger.id),
+    ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, unusedCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      categoryRepo.update(
+        id: unusedCategory.id,
+        name: 'Mua sắm',
+        type: CategoryType.expense,
+        parentId: null,
+        color: null,
+      ),
+    ).thenReturn(TaskEither.right(updatedUnused));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+
+    // Edit parent category with children -> ledger, type, and parent locked hints shown
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editCategoryButton(salaryCategory.id))));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settings_categories_ledgerLockedHint), findsOneWidget);
+    expect(find.text(l10n.settings_categories_typeLockedHint), findsOneWidget);
+    expect(find.text(l10n.settings_categories_parentLockedHint), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormCancelButton)));
+    await tester.pumpAndSettle();
+
+    // Edit unused category -> no locked hints, save updates row
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editCategoryButton(unusedCategory.id))));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settings_categories_typeLockedHint), findsNothing);
+    expect(find.text(l10n.settings_categories_parentLockedHint), findsNothing);
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Mua sắm');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      categoryRepo.update(
+        id: unusedCategory.id,
+        name: 'Mua sắm',
+        type: CategoryType.expense,
+        parentId: null,
+        color: null,
+      ),
+    ).called(1);
+    expect(find.text('Mua sắm'), findsOneWidget);
+  });
+
+  testWidgets('disables delete for categories with children or transactions and deletes unused category', (
+    tester,
+  ) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final unusedCategory = Category(
+      id: 'cat-unused',
+      ledgerId: personalLedger.id,
+      name: 'Danh mục tạm',
+      type: CategoryType.expense,
+      sortOrder: 3,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(
+      categoryRepo.getByLedgerId(personalLedger.id),
+    ).thenReturn(TaskEither.right([salaryCategory, bonusSubcategory, unusedCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(categoryRepo.delete(unusedCategory.id)).thenReturn(TaskEither.right(unit));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+
+    final deleteParent = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(salaryCategory.id))),
+    );
+    expect(deleteParent.onPressed, isNull);
+    expect(deleteParent.tooltip, l10n.settings_categories_cannotDeleteHasChildrenTooltip);
+
+    final deleteInUseSub = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(bonusSubcategory.id))),
+    );
+    expect(deleteInUseSub.onPressed, isNull);
+    expect(deleteInUseSub.tooltip, l10n.settings_categories_cannotDeleteInUseTooltip);
+
+    final deleteUnusedButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(unusedCategory.id)));
+    expect(tester.widget<IconButton>(deleteUnusedButton).onPressed, isNotNull);
+
+    // Cancel first
+    await tester.tap(deleteUnusedButton);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settings_categories_deleteTitle), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryCancelButton)));
+    await tester.pumpAndSettle();
+    verifyNever(categoryRepo.delete(unusedCategory.id));
+
+    // Confirm deletion
+    await tester.tap(deleteUnusedButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
+    await tester.pumpAndSettle();
+
+    verify(categoryRepo.delete(unusedCategory.id)).called(1);
+    expect(find.text('Danh mục tạm'), findsNothing);
+  });
+
+  testWidgets('shows localized snackbar when category operation fails with in-use error', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final unusedCategory = Category(
+      id: 'cat-unused',
+      ledgerId: personalLedger.id,
+      name: 'Danh mục tạm',
+      type: CategoryType.expense,
+      sortOrder: 3,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([unusedCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(categoryRepo.delete(unusedCategory.id)).thenReturn(TaskEither.left(const CategoryInUseFailure()));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(unusedCategory.id))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+    expect(find.text(l10n.settings_categories_error_inUse), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('allows selecting another ledger when creating a category and loads its parent options', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final workLedger = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Công việc',
+      baseCurrencyCode: 'USD',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final workRootCategory = Category(
+      id: 'cat-work-ops',
+      ledgerId: workLedger.id,
+      name: 'Vận hành',
+      type: CategoryType.expense,
+      sortOrder: 1,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final createdWorkSub = Category(
+      id: 'cat-work-hosting',
+      ledgerId: workLedger.id,
+      parentId: workRootCategory.id,
+      name: 'Máy chủ',
+      type: CategoryType.expense,
+      sortOrder: 2,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger, workLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(categoryRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right([workRootCategory]));
+    when(walletRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(
+      categoryRepo.create(
+        ledgerId: workLedger.id,
+        name: 'Máy chủ',
+        type: CategoryType.expense,
+        parentId: workRootCategory.id,
+        color: null,
+        sortOrder: 2,
+      ),
+    ).thenReturn(TaskEither.right(createdWorkSub));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.createCategoryButton)));
+    await tester.pumpAndSettle();
+
+    // Switch ledger to Công việc inside the dialog
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryLedgerField)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Công việc').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Máy chủ');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryParentField)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vận hành').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      categoryRepo.create(
+        ledgerId: workLedger.id,
+        name: 'Máy chủ',
+        type: CategoryType.expense,
+        parentId: workRootCategory.id,
+        color: null,
+        sortOrder: 2,
+      ),
+    ).called(1);
+    expect(find.text('Máy chủ'), findsOneWidget);
+  });
+
+  testWidgets('switches active ledger categories via ledger pills and displays category counts', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final personalWithCount = personalLedger.copyWith(categoryCount: 15);
+    final loveLedger = Ledger(
+      id: 'ledger-love',
+      ownerId: 'uid-123',
+      name: 'Yêu đương',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      categoryCount: 12,
+    );
+    final loveCategory = Category(
+      id: 'cat-love-date',
+      ledgerId: loveLedger.id,
+      name: 'Hẹn hò',
+      type: CategoryType.expense,
+      sortOrder: 1,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalWithCount, loveLedger]));
+    when(categoryRepo.getByLedgerId(personalWithCount.id)).thenReturn(TaskEither.right([foodCategory]));
+    when(walletRepo.getByLedgerId(personalWithCount.id)).thenReturn(TaskEither.right([cashWallet]));
+    when(categoryRepo.getByLedgerId(loveLedger.id)).thenReturn(TaskEither.right([loveCategory]));
+    when(walletRepo.getByLedgerId(loveLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('15 danh mục'), findsOneWidget);
+    expect(find.text('12 danh mục'), findsOneWidget);
+    expect(find.text('(15)'), findsOneWidget);
+    expect(find.text('(12)'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.text('Hẹn hò'), findsNothing);
+
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryLedgerTab(loveLedger.id))));
+    await tester.pumpAndSettle();
+
+    verify(categoryRepo.getByLedgerId(loveLedger.id)).called(1);
+    expect(find.text('Hẹn hò'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsNothing);
   });
 }
 

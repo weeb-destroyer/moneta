@@ -25,6 +25,11 @@ _LedgerDto _$LedgerDtoFromJson(Map<String, dynamic> json) => _LedgerDto(
           ?.map((e) => TransactionCountDto.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <TransactionCountDto>[],
+  categories:
+      (json['categories'] as List<dynamic>?)
+          ?.map((e) => TransactionCountDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <TransactionCountDto>[],
 );
 
 Map<String, dynamic> _$LedgerDtoToJson(_LedgerDto instance) =>
@@ -36,4 +41,5 @@ Map<String, dynamic> _$LedgerDtoToJson(_LedgerDto instance) =>
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
       'transactions': instance.transactions,
+      'categories': instance.categories,
     };

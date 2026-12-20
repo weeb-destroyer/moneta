@@ -24,8 +24,11 @@ class LedgerApiClient extends RemoteClient {
   /// Supabase RPC that deletes a ledger and its dependent rows while preserving at least one ledger.
   static const _deleteRpc = 'delete_ledger';
 
-  /// PostgREST select projection including embedded transaction count.
-  static const _selectWithTransactionCount = '*, transactions(count)';
+  /// PostgREST select projection including embedded transaction and active category counts.
+  static const _selectWithCounts = '*, transactions(count), categories(count)';
+
+  /// Embedded filter column excluding archived categories from the count aggregate.
+  static const _categoriesArchivedColumn = 'categories.is_archived';
 
   /// Column identifying a ledger row.
   static const _idColumn = 'id';
@@ -49,11 +52,12 @@ class LedgerApiClient extends RemoteClient {
     return result as String;
   });
 
-  /// Returns all ledgers visible to the authenticated user with embedded transaction counts.
+  /// Returns all ledgers visible to the authenticated user with embedded transaction and category counts.
   Future<List<LedgerDto>> getAll() => run(() async {
     final rows = await client
         .from(_ledgersTable)
-        .select(_selectWithTransactionCount)
+        .select(_selectWithCounts)
+        .eq(_categoriesArchivedColumn, false)
         .order(_createdAtColumn, ascending: true);
     return rows.map(LedgerDto.fromJson).toList(growable: false);
   });
@@ -69,7 +73,12 @@ class LedgerApiClient extends RemoteClient {
               },
             )
             as String;
-    final row = await client.from(_ledgersTable).select(_selectWithTransactionCount).eq(_idColumn, ledgerId).single();
+    final row = await client
+        .from(_ledgersTable)
+        .select(_selectWithCounts)
+        .eq(_categoriesArchivedColumn, false)
+        .eq(_idColumn, ledgerId)
+        .single();
     return LedgerDto.fromJson(row);
   });
 
@@ -83,7 +92,8 @@ class LedgerApiClient extends RemoteClient {
               _baseCurrencyCodeColumn: baseCurrencyCode.trim().toUpperCase(),
             })
             .eq(_idColumn, id)
-            .select(_selectWithTransactionCount)
+            .eq(_categoriesArchivedColumn, false)
+            .select(_selectWithCounts)
             .single();
         return LedgerDto.fromJson(row);
       });
@@ -104,7 +114,12 @@ class LedgerApiClient extends RemoteClient {
               },
             )
             as String;
-    final row = await client.from(_ledgersTable).select(_selectWithTransactionCount).eq(_idColumn, ledgerId).single();
+    final row = await client
+        .from(_ledgersTable)
+        .select(_selectWithCounts)
+        .eq(_categoriesArchivedColumn, false)
+        .eq(_idColumn, ledgerId)
+        .single();
     return LedgerDto.fromJson(row);
   });
 

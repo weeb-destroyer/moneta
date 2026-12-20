@@ -172,6 +172,11 @@ class _LedgerRow extends StatelessWidget {
                       l10n.settings_transactionCount(ledger.transactionCount),
                       style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                     ),
+                    Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    Text(
+                      l10n.settings_categoryCount(ledger.categoryCount),
+                      style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                    ),
                   ],
                 ),
               ],

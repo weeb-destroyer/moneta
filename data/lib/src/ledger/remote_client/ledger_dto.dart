@@ -38,6 +38,9 @@ abstract class LedgerDto with _$LedgerDto {
 
     /// Embedded PostgREST aggregate list for related transactions.
     @Default(<TransactionCountDto>[]) List<TransactionCountDto> transactions,
+
+    /// Embedded PostgREST aggregate list for related active categories.
+    @Default(<TransactionCountDto>[]) List<TransactionCountDto> categories,
   }) = _LedgerDto;
 
   /// Decodes a [LedgerDto] from a JSON map.
@@ -48,7 +51,8 @@ abstract class LedgerDto with _$LedgerDto {
 extension LedgerDtoX on LedgerDto {
   /// Converts this API response to its domain [Ledger] representation.
   Ledger toDomain() {
-    final count = transactions.isEmpty ? 0 : transactions.first.count;
+    final transactionTotal = transactions.isEmpty ? 0 : transactions.first.count;
+    final categoryTotal = categories.isEmpty ? 0 : categories.first.count;
     return Ledger(
       id: id,
       ownerId: ownerId,
@@ -56,7 +60,8 @@ extension LedgerDtoX on LedgerDto {
       baseCurrencyCode: baseCurrencyCode,
       createdAt: createdAt,
       updatedAt: updatedAt,
-      transactionCount: count,
+      transactionCount: transactionTotal,
+      categoryCount: categoryTotal,
     );
   }
 }

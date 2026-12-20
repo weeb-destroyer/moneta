@@ -138,13 +138,13 @@ Vì vậy:
 **Quy tắc nghiệp vụ:**
 - **Không gắn tiền tệ**: cùng một danh mục (VD: *"Ăn uống"*) dùng chung cho cả giao dịch VND, USD, JPY...
 - **Phân cấp tối đa 2 cấp (Cha → Con)**:
-  - `parent_id` không được trỏ về chính nó.
-  - Danh mục cha phải thuộc cùng `ledger_id`, cùng `type`, và chính danh mục cha đó không được có `parent_id`.
-  - Một danh mục đang có danh mục con không được gắn `parent_id` để trở thành con của danh mục khác.
+  - `parent_id` không được trỏ về chính nó (`categories_no_self_parent`).
+  - Danh mục cha phải thuộc cùng `ledger_id`, cùng `type`, và chính danh mục cha đó không được có `parent_id`. Tầng domain ánh xạ các lỗi này sang `CategoryInvalidParentFailure` (`CATEGORY_INVALID_PARENT`).
+  - Một danh mục đang có danh mục con không được gắn `parent_id` để trở thành con của danh mục khác. Tầng domain ánh xạ lỗi này (cùng ràng buộc xóa danh mục đang có con `categories_parent_id_fkey`) sang `CategoryHasChildrenFailure` (`CATEGORY_HAS_CHILDREN`).
 - **Bất biến**:
   - Không cho phép đổi `ledger_id`.
-  - Không cho phép đổi `type` khi danh mục đã có danh mục con hoặc đã có giao dịch.
-- **Lưu trữ thay vì xóa cứng**: `ON DELETE RESTRICT` ngăn xóa cứng danh mục đã có danh mục con hoặc đã được sử dụng trong `transactions`.
+  - Không cho phép đổi `type` khi danh mục đã có danh mục con hoặc đã có giao dịch. Tầng domain ánh xạ lỗi này sang `CategoryTypeLockedFailure` (`CATEGORY_TYPE_LOCKED`).
+- **Xóa danh mục & lưu trữ**: `ON DELETE RESTRICT` ngăn xóa cứng danh mục đã có danh mục con (`CategoryHasChildrenFailure` / `CATEGORY_HAS_CHILDREN`) hoặc đã được sử dụng trong `transactions` (`CategoryInUseFailure` / `CATEGORY_IN_USE`). Người dùng có thể xóa danh mục chưa sử dụng (không phải danh mục hệ thống) từ màn hình Cài đặt. Với danh mục đã phát sinh giao dịch, dùng `is_archived = true` khi luồng lưu trữ được triển khai.
 
 ---
 

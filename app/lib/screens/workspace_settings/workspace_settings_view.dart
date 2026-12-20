@@ -30,10 +30,30 @@ class WorkspaceSettingsView extends StatelessWidget {
           if (error.code == LedgerLastRemainingFailure.failureCode) {
             return context.l10n.settings_ledgers_error_lastRemaining;
           }
-          if (state.activeOperation == null || state.activeOperation == WorkspaceSettingsOperation.load) {
-            return context.l10n.settings_loadError;
+          if (error.code == CategoryTypeLockedFailure.failureCode) {
+            return context.l10n.settings_categories_error_typeLocked;
           }
-          return context.l10n.settings_ledgers_saveError;
+          if (error.code == CategoryHasChildrenFailure.failureCode) {
+            return context.l10n.settings_categories_error_hasChildren;
+          }
+          if (error.code == CategoryInUseFailure.failureCode) {
+            return context.l10n.settings_categories_error_inUse;
+          }
+          if (error.code == CategoryInvalidParentFailure.failureCode) {
+            return context.l10n.settings_categories_error_invalidParent;
+          }
+          return switch (state.activeOperation) {
+            null ||
+            WorkspaceSettingsOperation.load ||
+            WorkspaceSettingsOperation.selectLedger => context.l10n.settings_loadError,
+            WorkspaceSettingsOperation.createCategory ||
+            WorkspaceSettingsOperation.updateCategory ||
+            WorkspaceSettingsOperation.deleteCategory => context.l10n.settings_categories_saveError,
+            WorkspaceSettingsOperation.createLedger ||
+            WorkspaceSettingsOperation.updateLedger ||
+            WorkspaceSettingsOperation.duplicateLedger ||
+            WorkspaceSettingsOperation.deleteLedger => context.l10n.settings_ledgers_saveError,
+          };
         },
         child: AppAdaptiveLayout.builder(
           builder: (context, windowSize) {

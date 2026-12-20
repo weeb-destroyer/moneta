@@ -453,4 +453,397 @@ void main() {
       ),
     ],
   );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'creates a category and appends it to state',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      final created = Category(
+        id: 'cat-new',
+        ledgerId: personalLedger.id,
+        name: 'Du lịch',
+        type: CategoryType.expense,
+        sortOrder: 3,
+        isSystem: false,
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        color: '#0284C7',
+      );
+      when(
+        categoryRepo.create(
+          ledgerId: personalLedger.id,
+          name: 'Du lịch',
+          type: CategoryType.expense,
+          parentId: null,
+          color: '#0284C7',
+          sortOrder: 3,
+        ),
+      ).thenReturn(TaskEither.right(created));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [salaryCategory, bonusSubcategory],
+    ),
+    act: (bloc) => bloc.add(
+      WorkspaceSettingsEvent.categoryCreated(
+        ledgerId: personalLedger.id,
+        name: 'Du lịch',
+        type: CategoryType.expense,
+        color: '#0284C7',
+      ),
+    ),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [salaryCategory, bonusSubcategory],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        ledgers: [personalLedger.copyWith(categoryCount: 1)],
+        selectedLedgerId: personalLedger.id,
+        categories: [
+          salaryCategory,
+          bonusSubcategory,
+          Category(
+            id: 'cat-new',
+            ledgerId: personalLedger.id,
+            name: 'Du lịch',
+            type: CategoryType.expense,
+            sortOrder: 3,
+            isSystem: false,
+            isArchived: false,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+            color: '#0284C7',
+          ),
+        ],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'emits failure on categoryCreated error and clears stale error on retry',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      var calls = 0;
+      when(
+        categoryRepo.create(
+          ledgerId: personalLedger.id,
+          name: 'Du lịch',
+          type: CategoryType.expense,
+          parentId: null,
+          color: null,
+          sortOrder: 1,
+        ),
+      ).thenAnswer((_) {
+        calls++;
+        if (calls == 1) {
+          return TaskEither.left(const CategoryDefaultFailure(type: FailureType.network));
+        }
+        return TaskEither.right(
+          Category(
+            id: 'cat-new',
+            ledgerId: personalLedger.id,
+            name: 'Du lịch',
+            type: CategoryType.expense,
+            sortOrder: 1,
+            isSystem: false,
+            isArchived: false,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          ),
+        );
+      });
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+    ),
+    act: (bloc) async {
+      final failed = bloc.stream.firstWhere((state) => state.isFailure);
+      bloc.add(
+        WorkspaceSettingsEvent.categoryCreated(
+          ledgerId: personalLedger.id,
+          name: 'Du lịch',
+          type: CategoryType.expense,
+        ),
+      );
+      await failed;
+      bloc.add(
+        WorkspaceSettingsEvent.categoryCreated(
+          ledgerId: personalLedger.id,
+          name: 'Du lịch',
+          type: CategoryType.expense,
+        ),
+      );
+    },
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        error: const AppError(FailureType.network),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        error: null,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.createCategory,
+        error: null,
+        ledgers: [personalLedger.copyWith(categoryCount: 1)],
+        selectedLedgerId: personalLedger.id,
+        categories: [
+          Category(
+            id: 'cat-new',
+            ledgerId: personalLedger.id,
+            name: 'Du lịch',
+            type: CategoryType.expense,
+            sortOrder: 1,
+            isSystem: false,
+            isArchived: false,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'updates a category and replaces it in state',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      final updated = foodCategory.copyWith(name: 'Ăn uống & Cafe', color: '#EA580C');
+      when(
+        categoryRepo.update(
+          id: foodCategory.id,
+          name: 'Ăn uống & Cafe',
+          type: CategoryType.expense,
+          parentId: null,
+          color: '#EA580C',
+        ),
+      ).thenReturn(TaskEither.right(updated));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [foodCategory],
+    ),
+    act: (bloc) => bloc.add(
+      WorkspaceSettingsEvent.categoryUpdated(
+        id: foodCategory.id,
+        name: 'Ăn uống & Cafe',
+        type: CategoryType.expense,
+        color: '#EA580C',
+      ),
+    ),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.updateCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.updateCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory.copyWith(name: 'Ăn uống & Cafe', color: '#EA580C')],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'emits CategoryTypeLockedFailure when updating category type is rejected',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      when(
+        categoryRepo.update(
+          id: foodCategory.id,
+          name: foodCategory.name,
+          type: CategoryType.income,
+          parentId: null,
+          color: null,
+        ),
+      ).thenReturn(TaskEither.left(const CategoryTypeLockedFailure()));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [foodCategory],
+    ),
+    act: (bloc) => bloc.add(
+      WorkspaceSettingsEvent.categoryUpdated(id: foodCategory.id, name: foodCategory.name, type: CategoryType.income),
+    ),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.updateCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.updateCategory,
+        error: const AppError(FailureType.custom, code: CategoryTypeLockedFailure.failureCode),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'deletes an unused category and removes it from state',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      when(categoryRepo.delete('cat-unused')).thenReturn(TaskEither.right(unit));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [
+        foodCategory,
+        foodCategory.copyWith(id: 'cat-unused', name: 'Tạm', isSystem: false, transactionCount: 0),
+      ],
+    ),
+    act: (bloc) => bloc.add(const WorkspaceSettingsEvent.categoryDeleted('cat-unused')),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [
+          foodCategory,
+          foodCategory.copyWith(id: 'cat-unused', name: 'Tạm', isSystem: false, transactionCount: 0),
+        ],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'rejects deleting a category with subcategories without calling repository',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [salaryCategory, bonusSubcategory],
+    ),
+    act: (bloc) => bloc.add(WorkspaceSettingsEvent.categoryDeleted(salaryCategory.id)),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        error: const AppError(FailureType.custom, code: CategoryHasChildrenFailure.failureCode),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [salaryCategory, bonusSubcategory],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'rejects deleting a category with transactions without calling repository',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [foodCategory],
+    ),
+    act: (bloc) => bloc.add(WorkspaceSettingsEvent.categoryDeleted(foodCategory.id)),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.failure,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        error: const AppError(FailureType.custom, code: CategoryInUseFailure.failureCode),
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'switches active ledger and loads its categories and wallets on ledgerSelected',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      final walletRepo = MockWalletRepository();
+      when(categoryRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right([salaryCategory]));
+      when(walletRepo.getByLedgerId(workLedger.id)).thenReturn(TaskEither.right(const <Wallet>[]));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, walletRepo);
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger, workLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [foodCategory],
+      wallets: [cashWallet],
+    ),
+    act: (bloc) => bloc.add(WorkspaceSettingsEvent.ledgerSelected(workLedger.id)),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.selectLedger,
+        ledgers: [personalLedger, workLedger],
+        selectedLedgerId: workLedger.id,
+        categories: [foodCategory],
+        wallets: [cashWallet],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.selectLedger,
+        ledgers: [personalLedger, workLedger],
+        selectedLedgerId: workLedger.id,
+        categories: [salaryCategory],
+        wallets: const <Wallet>[],
+      ),
+    ],
+  );
 }

@@ -17,6 +17,9 @@ enum WorkspaceSettingsOperation {
   /// Initial load, bootstrap, or retry of workspace settings.
   load,
 
+  /// Switching the active ledger and loading its categories and wallets.
+  selectLedger,
+
   /// Creating a new ledger.
   createLedger,
 
@@ -28,6 +31,15 @@ enum WorkspaceSettingsOperation {
 
   /// Deleting an existing ledger.
   deleteLedger,
+
+  /// Creating a new category or subcategory.
+  createCategory,
+
+  /// Updating an existing category or subcategory.
+  updateCategory,
+
+  /// Deleting an existing category or subcategory.
+  deleteCategory,
 }
 
 /// Presentation state for the workspace settings screen.
@@ -64,10 +76,21 @@ abstract class WorkspaceSettingsState with _$WorkspaceSettingsState, AppStatusMi
 
   /// Whether a ledger create, update, duplicate, or delete mutation is currently in flight.
   bool get isMutatingLedger =>
-      isLoading && activeOperation != null && activeOperation != WorkspaceSettingsOperation.load;
+      isLoading &&
+      (activeOperation == WorkspaceSettingsOperation.createLedger ||
+          activeOperation == WorkspaceSettingsOperation.updateLedger ||
+          activeOperation == WorkspaceSettingsOperation.duplicateLedger ||
+          activeOperation == WorkspaceSettingsOperation.deleteLedger);
 
   /// Whether ledgers may be deleted (requires more than one ledger to remain).
   bool get canDeleteLedger => ledgers.length > 1;
+
+  /// Root categories whose `parentId` is `null`.
+  List<Category> get rootCategories =>
+      categories.where((category) => category.parentId == null).toList(growable: false);
+
+  /// Whether the category identified by [categoryId] has at least one direct subcategory.
+  bool hasSubcategories(String categoryId) => categories.any((category) => category.parentId == categoryId);
 
   /// Root categories paired with their direct subcategories, filtered by [categoryFilter].
   List<CategoryGroupViewModel> get filteredCategoryGroups {

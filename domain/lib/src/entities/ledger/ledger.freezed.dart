@@ -21,7 +21,8 @@ mixin _$Ledger {
  String get baseCurrencyCode;/// Timestamp when the ledger was created.
  DateTime get createdAt;/// Timestamp when the ledger was last updated.
  DateTime get updatedAt;/// Total number of transactions recorded in this ledger.
- int get transactionCount;
+ int get transactionCount;/// Total number of active categories belonging to this ledger.
+ int get categoryCount;
 /// Create a copy of Ledger
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,16 +33,16 @@ $LedgerCopyWith<Ledger> get copyWith => _$LedgerCopyWithImpl<Ledger>(this as Led
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Ledger&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Ledger&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount)&&(identical(other.categoryCount, categoryCount) || other.categoryCount == categoryCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,transactionCount);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,transactionCount,categoryCount);
 
 @override
 String toString() {
-  return 'Ledger(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactionCount: $transactionCount)';
+  return 'Ledger(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactionCount: $transactionCount, categoryCount: $categoryCount)';
 }
 
 
@@ -52,7 +53,7 @@ abstract mixin class $LedgerCopyWith<$Res>  {
   factory $LedgerCopyWith(Ledger value, $Res Function(Ledger) _then) = _$LedgerCopyWithImpl;
 @useResult
 $Res call({
- String id, String ownerId, String name, String baseCurrencyCode, DateTime createdAt, DateTime updatedAt, int transactionCount
+ String id, String ownerId, String name, String baseCurrencyCode, DateTime createdAt, DateTime updatedAt, int transactionCount, int categoryCount
 });
 
 
@@ -69,7 +70,7 @@ class _$LedgerCopyWithImpl<$Res>
 
 /// Create a copy of Ledger
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactionCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactionCount = null,Object? categoryCount = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -78,6 +79,7 @@ as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : 
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,transactionCount: null == transactionCount ? _self.transactionCount : transactionCount // ignore: cast_nullable_to_non_nullable
+as int,categoryCount: null == categoryCount ? _self.categoryCount : categoryCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount,  int categoryCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Ledger() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount,_that.categoryCount);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount,  int categoryCount)  $default,) {final _that = this;
 switch (_that) {
 case _Ledger():
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount,_that.categoryCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ownerId,  String name,  String baseCurrencyCode,  DateTime createdAt,  DateTime updatedAt,  int transactionCount,  int categoryCount)?  $default,) {final _that = this;
 switch (_that) {
 case _Ledger() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.createdAt,_that.updatedAt,_that.transactionCount,_that.categoryCount);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.id,_that.ownerId,_that.name,_that.baseCurrencyCode,_that.c
 
 
 class _Ledger implements Ledger {
-  const _Ledger({required this.id, required this.ownerId, required this.name, required this.baseCurrencyCode, required this.createdAt, required this.updatedAt, this.transactionCount = 0});
+  const _Ledger({required this.id, required this.ownerId, required this.name, required this.baseCurrencyCode, required this.createdAt, required this.updatedAt, this.transactionCount = 0, this.categoryCount = 0});
   
 
 /// Unique ledger identifier (UUID).
@@ -236,6 +238,8 @@ class _Ledger implements Ledger {
 @override final  DateTime updatedAt;
 /// Total number of transactions recorded in this ledger.
 @override@JsonKey() final  int transactionCount;
+/// Total number of active categories belonging to this ledger.
+@override@JsonKey() final  int categoryCount;
 
 /// Create a copy of Ledger
 /// with the given fields replaced by the non-null parameter values.
@@ -247,16 +251,16 @@ _$LedgerCopyWith<_Ledger> get copyWith => __$LedgerCopyWithImpl<_Ledger>(this, _
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ledger&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ledger&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseCurrencyCode, baseCurrencyCode) || other.baseCurrencyCode == baseCurrencyCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.transactionCount, transactionCount) || other.transactionCount == transactionCount)&&(identical(other.categoryCount, categoryCount) || other.categoryCount == categoryCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,transactionCount);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,baseCurrencyCode,createdAt,updatedAt,transactionCount,categoryCount);
 
 @override
 String toString() {
-  return 'Ledger(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactionCount: $transactionCount)';
+  return 'Ledger(id: $id, ownerId: $ownerId, name: $name, baseCurrencyCode: $baseCurrencyCode, createdAt: $createdAt, updatedAt: $updatedAt, transactionCount: $transactionCount, categoryCount: $categoryCount)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$LedgerCopyWith<$Res> implements $LedgerCopyWith<$Res> {
   factory _$LedgerCopyWith(_Ledger value, $Res Function(_Ledger) _then) = __$LedgerCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String ownerId, String name, String baseCurrencyCode, DateTime createdAt, DateTime updatedAt, int transactionCount
+ String id, String ownerId, String name, String baseCurrencyCode, DateTime createdAt, DateTime updatedAt, int transactionCount, int categoryCount
 });
 
 
@@ -284,7 +288,7 @@ class __$LedgerCopyWithImpl<$Res>
 
 /// Create a copy of Ledger
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactionCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? baseCurrencyCode = null,Object? createdAt = null,Object? updatedAt = null,Object? transactionCount = null,Object? categoryCount = null,}) {
   return _then(_Ledger(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -293,6 +297,7 @@ as String,baseCurrencyCode: null == baseCurrencyCode ? _self.baseCurrencyCode : 
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,transactionCount: null == transactionCount ? _self.transactionCount : transactionCount // ignore: cast_nullable_to_non_nullable
+as int,categoryCount: null == categoryCount ? _self.categoryCount : categoryCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
