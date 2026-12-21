@@ -131,6 +131,17 @@ void main() {
       expect(notFound.type, FailureType.custom);
     });
 
+    test('maps protected system category delete error to CategorySystemProtectedFailure', () {
+      final repo = CategoryRepositoryImpl(_FakeCategoryApiClient());
+      final failure = repo.provideDefaultFailure(
+        const DatabaseException('22023 | Cannot delete a protected system category.'),
+      );
+
+      expect(failure, isA<CategorySystemProtectedFailure>());
+      expect(failure.code, CategorySystemProtectedFailure.failureCode);
+      expect(failure.type, FailureType.custom);
+    });
+
     test('maps NetworkException to CategoryDefaultFailure with FailureType.network', () {
       final repo = CategoryRepositoryImpl(_FakeCategoryApiClient());
       final failure = repo.provideDefaultFailure(const NetworkException('No connection'));

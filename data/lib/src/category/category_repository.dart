@@ -33,6 +33,9 @@ class CategoryRepositoryImpl extends CategoryRepository {
   /// Check constraint name raised when a category references itself as parent.
   static const _selfParentConstraint = 'categories_no_self_parent';
 
+  /// Marker message returned when attempting to delete a protected system category.
+  static const _systemProtectedMessage = 'Cannot delete a protected system category';
+
   /// Creates a category repository backed by [_client].
   CategoryRepositoryImpl(this._client);
 
@@ -113,6 +116,9 @@ class CategoryRepositoryImpl extends CategoryRepository {
           message.contains(_maxDepthMessage) ||
           message.contains(_selfParentConstraint)) {
         return CategoryInvalidParentFailure(debugMessage: error.toString());
+      }
+      if (message.contains(_systemProtectedMessage)) {
+        return CategorySystemProtectedFailure(debugMessage: error.toString());
       }
     }
     return CategoryDefaultFailure(type: failureTypeFromError(error), debugMessage: error.toString());

@@ -459,6 +459,17 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
       }
     }
 
+    if (target != null && target.isSystem) {
+      emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          activeOperation: WorkspaceSettingsOperation.deleteCategory,
+          error: const CategorySystemProtectedFailure().toAppError(),
+        ),
+      );
+      return;
+    }
+
     if (target != null && target.transactionCount > 0) {
       emit(
         state.copyWith(

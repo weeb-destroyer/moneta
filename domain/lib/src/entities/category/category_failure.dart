@@ -47,3 +47,12 @@ final class CategoryInvalidParentFailure extends CategoryFailure {
   /// Creates an invalid-parent category failure.
   const CategoryInvalidParentFailure({super.debugMessage}) : super(failureCode, type: FailureType.custom);
 }
+
+/// Failure emitted when attempting to delete a protected system category (such as "Khác").
+final class CategorySystemProtectedFailure extends CategoryFailure {
+  /// Stable failure code reported when deleting a protected system category is rejected.
+  static const failureCode = 'CATEGORY_SYSTEM_PROTECTED';
+
+  /// Creates a system-protected category failure.
+  const CategorySystemProtectedFailure({super.debugMessage}) : super(failureCode, type: FailureType.custom);
+}

@@ -28,7 +28,7 @@ abstract class Category with _$Category {
     /// Display ordering within its ledger and type.
     required int sortOrder,
 
-    /// Whether this category was created by the default system bootstrap.
+    /// Whether this category is a protected system fallback category (such as "Khác") that cannot be deleted.
     required bool isSystem,
 
     /// Whether this category is archived and hidden from new entries.

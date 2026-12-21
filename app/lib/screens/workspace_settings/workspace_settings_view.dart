@@ -42,6 +42,9 @@ class WorkspaceSettingsView extends StatelessWidget {
           if (error.code == CategoryInvalidParentFailure.failureCode) {
             return context.l10n.settings_categories_error_invalidParent;
           }
+          if (error.code == CategorySystemProtectedFailure.failureCode) {
+            return context.l10n.settings_categories_error_systemProtected;
+          }
           if (error.code == WalletCurrencyLockedFailure.failureCode) {
             return context.l10n.settings_wallets_error_currencyLocked;
           }

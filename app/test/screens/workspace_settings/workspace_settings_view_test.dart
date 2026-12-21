@@ -58,7 +58,7 @@ void main() {
     name: 'Ăn uống',
     type: CategoryType.expense,
     sortOrder: 1,
-    isSystem: true,
+    isSystem: false,
     isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -771,51 +771,49 @@ void main() {
     expect(find.text('Danh mục tạm'), findsNothing);
   });
 
-  testWidgets('allows editing and deleting unused default (isSystem) root and subcategories', (tester) async {
+  testWidgets('disables deleting protected system "Khác" category while still allowing edits', (tester) async {
     await _setViewport(tester, const Size(1440, 900));
     final ledgerRepo = MockLedgerRepository();
     final categoryRepo = MockCategoryRepository();
     final walletRepo = MockWalletRepository();
-    final defaultRoot = Category(
-      id: 'cat-default-root',
+    final otherCategory = Category(
+      id: 'cat-other-expense',
+      ledgerId: personalLedger.id,
+      name: 'Khác',
+      type: CategoryType.expense,
+      sortOrder: 10,
+      isSystem: true,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    final starterCategory = Category(
+      id: 'cat-starter-fun',
       ledgerId: personalLedger.id,
       name: 'Giải trí',
       type: CategoryType.expense,
-      sortOrder: 1,
-      isSystem: true,
+      sortOrder: 8,
+      isSystem: false,
       isArchived: false,
       createdAt: timestamp,
       updatedAt: timestamp,
       transactionCount: 0,
     );
-    final defaultSub = Category(
-      id: 'cat-default-sub',
-      ledgerId: personalLedger.id,
-      parentId: defaultRoot.id,
-      name: 'Xem phim',
-      type: CategoryType.expense,
-      sortOrder: 2,
-      isSystem: true,
-      isArchived: false,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-      transactionCount: 0,
-    );
-    final updatedDefaultRoot = defaultRoot.copyWith(name: 'Giải trí & Thư giãn');
+    final updatedOther = otherCategory.copyWith(name: 'Chi khác');
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
-    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([defaultRoot, defaultSub]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([starterCategory, otherCategory]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
     when(
       categoryRepo.update(
-        id: defaultRoot.id,
-        name: 'Giải trí & Thư giãn',
+        id: otherCategory.id,
+        name: 'Chi khác',
         type: CategoryType.expense,
         parentId: null,
         color: null,
       ),
-    ).thenReturn(TaskEither.right(updatedDefaultRoot));
-    when(categoryRepo.delete(defaultSub.id)).thenReturn(TaskEither.right(unit));
-    when(categoryRepo.delete(defaultRoot.id)).thenReturn(TaskEither.right(unit));
+    ).thenReturn(TaskEither.right(updatedOther));
+    when(categoryRepo.delete(starterCategory.id)).thenReturn(TaskEither.right(unit));
 
     await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
 
@@ -830,48 +828,43 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Edit default root category
-    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editCategoryButton(defaultRoot.id))));
+    final l10n = AppLocalizations.of(tester.element(find.byType(WorkspaceSettingsView)));
+
+    // Protected system "Khác" category has delete disabled with explanatory tooltip even with 0 transactions
+    final deleteOtherButton = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(otherCategory.id))),
+    );
+    expect(deleteOtherButton.onPressed, isNull);
+    expect(deleteOtherButton.tooltip, l10n.settings_categories_cannotDeleteSystemTooltip);
+
+    // Editing protected system category still works
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editCategoryButton(otherCategory.id))));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Giải trí & Thư giãn');
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Chi khác');
     await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
     await tester.pumpAndSettle();
 
     verify(
       categoryRepo.update(
-        id: defaultRoot.id,
-        name: 'Giải trí & Thư giãn',
+        id: otherCategory.id,
+        name: 'Chi khác',
         type: CategoryType.expense,
         parentId: null,
         color: null,
       ),
     ).called(1);
-    expect(find.text('Giải trí & Thư giãn'), findsOneWidget);
+    expect(find.text('Chi khác'), findsOneWidget);
 
-    // Default root with subcategory shows disabled delete button
-    final deleteRootButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(defaultRoot.id)));
-    expect(tester.widget<IconButton>(deleteRootButton).onPressed, isNull);
-
-    // Delete default subcategory first
-    final deleteSubButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(defaultSub.id)));
-    expect(tester.widget<IconButton>(deleteSubButton).onPressed, isNotNull);
-    await tester.tap(deleteSubButton);
+    // Non-system starter category can still be deleted when unused
+    final deleteStarterButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(starterCategory.id)));
+    expect(tester.widget<IconButton>(deleteStarterButton).onPressed, isNotNull);
+    await tester.tap(deleteStarterButton);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
     await tester.pumpAndSettle();
 
-    verify(categoryRepo.delete(defaultSub.id)).called(1);
-    expect(find.text('Xem phim'), findsNothing);
-
-    // Default root can now be deleted
-    expect(tester.widget<IconButton>(deleteRootButton).onPressed, isNotNull);
-    await tester.tap(deleteRootButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
-    await tester.pumpAndSettle();
-
-    verify(categoryRepo.delete(defaultRoot.id)).called(1);
-    expect(find.text('Giải trí & Thư giãn'), findsNothing);
+    verify(categoryRepo.delete(starterCategory.id)).called(1);
+    expect(find.text('Giải trí'), findsNothing);
   });
 
   testWidgets('shows localized snackbar when category operation fails with in-use error', (tester) async {

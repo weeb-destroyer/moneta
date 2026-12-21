@@ -385,8 +385,11 @@ class _CategoryRow extends StatelessWidget {
     final dotColor = resolveOptionalHexColor(category.color, fallback: typeColor);
     final hasChildren = group.subcategories.isNotEmpty;
     final inUse = category.transactionCount > 0;
-    final canDelete = !hasChildren && !inUse;
-    final deleteTooltip = hasChildren
+    final isProtectedSystem = category.isSystem;
+    final canDelete = !isProtectedSystem && !hasChildren && !inUse;
+    final deleteTooltip = isProtectedSystem
+        ? l10n.settings_categories_cannotDeleteSystemTooltip
+        : hasChildren
         ? l10n.settings_categories_cannotDeleteHasChildrenTooltip
         : inUse
         ? l10n.settings_categories_cannotDeleteInUseTooltip
@@ -503,6 +506,13 @@ class _SubcategoryRow extends StatelessWidget {
     final l10n = context.l10n;
     final dotColor = resolveOptionalHexColor(subcategory.color, fallback: fallbackColor);
     final inUse = subcategory.transactionCount > 0;
+    final isProtectedSystem = subcategory.isSystem;
+    final canDelete = !isProtectedSystem && !inUse;
+    final deleteTooltip = isProtectedSystem
+        ? l10n.settings_categories_cannotDeleteSystemTooltip
+        : inUse
+        ? l10n.settings_categories_cannotDeleteInUseTooltip
+        : l10n.settings_action_delete;
 
     return Padding(
       padding: AppInsets.compactDivider,
@@ -544,8 +554,8 @@ class _SubcategoryRow extends StatelessWidget {
           ),
           IconButton(
             key: Key(AppKeys.workspaceSettings.deleteCategoryButton(subcategory.id)),
-            tooltip: inUse ? l10n.settings_categories_cannotDeleteInUseTooltip : l10n.settings_action_delete,
-            onPressed: (isBusy || inUse) ? null : onDelete,
+            tooltip: deleteTooltip,
+            onPressed: (isBusy || !canDelete) ? null : onDelete,
             icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
           ),
         ],
