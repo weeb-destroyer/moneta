@@ -771,6 +771,109 @@ void main() {
     expect(find.text('Danh mục tạm'), findsNothing);
   });
 
+  testWidgets('allows editing and deleting unused default (isSystem) root and subcategories', (tester) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final ledgerRepo = MockLedgerRepository();
+    final categoryRepo = MockCategoryRepository();
+    final walletRepo = MockWalletRepository();
+    final defaultRoot = Category(
+      id: 'cat-default-root',
+      ledgerId: personalLedger.id,
+      name: 'Giải trí',
+      type: CategoryType.expense,
+      sortOrder: 1,
+      isSystem: true,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    final defaultSub = Category(
+      id: 'cat-default-sub',
+      ledgerId: personalLedger.id,
+      parentId: defaultRoot.id,
+      name: 'Xem phim',
+      type: CategoryType.expense,
+      sortOrder: 2,
+      isSystem: true,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      transactionCount: 0,
+    );
+    final updatedDefaultRoot = defaultRoot.copyWith(name: 'Giải trí & Thư giãn');
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([personalLedger]));
+    when(categoryRepo.getByLedgerId(personalLedger.id)).thenReturn(TaskEither.right([defaultRoot, defaultSub]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet]));
+    when(
+      categoryRepo.update(
+        id: defaultRoot.id,
+        name: 'Giải trí & Thư giãn',
+        type: CategoryType.expense,
+        parentId: null,
+        color: null,
+      ),
+    ).thenReturn(TaskEither.right(updatedDefaultRoot));
+    when(categoryRepo.delete(defaultSub.id)).thenReturn(TaskEither.right(unit));
+    when(categoryRepo.delete(defaultRoot.id)).thenReturn(TaskEither.right(unit));
+
+    await _registerBlocFactory(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: WorkspaceSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Edit default root category
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.editCategoryButton(defaultRoot.id))));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(Key(AppKeys.workspaceSettings.categoryNameField)), 'Giải trí & Thư giãn');
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.categoryFormSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      categoryRepo.update(
+        id: defaultRoot.id,
+        name: 'Giải trí & Thư giãn',
+        type: CategoryType.expense,
+        parentId: null,
+        color: null,
+      ),
+    ).called(1);
+    expect(find.text('Giải trí & Thư giãn'), findsOneWidget);
+
+    // Default root with subcategory shows disabled delete button
+    final deleteRootButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(defaultRoot.id)));
+    expect(tester.widget<IconButton>(deleteRootButton).onPressed, isNull);
+
+    // Delete default subcategory first
+    final deleteSubButton = find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryButton(defaultSub.id)));
+    expect(tester.widget<IconButton>(deleteSubButton).onPressed, isNotNull);
+    await tester.tap(deleteSubButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
+    await tester.pumpAndSettle();
+
+    verify(categoryRepo.delete(defaultSub.id)).called(1);
+    expect(find.text('Xem phim'), findsNothing);
+
+    // Default root can now be deleted
+    expect(tester.widget<IconButton>(deleteRootButton).onPressed, isNotNull);
+    await tester.tap(deleteRootButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.workspaceSettings.deleteCategoryConfirmButton)));
+    await tester.pumpAndSettle();
+
+    verify(categoryRepo.delete(defaultRoot.id)).called(1);
+    expect(find.text('Giải trí & Thư giãn'), findsNothing);
+  });
+
   testWidgets('shows localized snackbar when category operation fails with in-use error', (tester) async {
     await _setViewport(tester, const Size(1440, 900));
     final ledgerRepo = MockLedgerRepository();

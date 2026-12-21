@@ -143,7 +143,7 @@ Vì vậy:
 - **Bất biến**:
   - Không cho phép đổi `ledger_id`.
   - Không cho phép đổi `type` khi danh mục đã có danh mục con hoặc đã có giao dịch. Tầng domain ánh xạ lỗi này sang `CategoryTypeLockedFailure` (`CATEGORY_TYPE_LOCKED`).
-- **Xóa danh mục & lưu trữ**: `ON DELETE RESTRICT` ngăn xóa cứng danh mục đã có danh mục con (`CategoryHasChildrenFailure` / `CATEGORY_HAS_CHILDREN`) hoặc đã được sử dụng trong `transactions` (`CategoryInUseFailure` / `CATEGORY_IN_USE`). Người dùng có thể xóa danh mục chưa sử dụng (không phải danh mục hệ thống) từ màn hình Cài đặt. Với danh mục đã phát sinh giao dịch, dùng `is_archived = true` khi luồng lưu trữ được triển khai.
+- **Xóa danh mục & lưu trữ**: `ON DELETE RESTRICT` ngăn xóa cứng danh mục đã có danh mục con (`CategoryHasChildrenFailure` / `CATEGORY_HAS_CHILDREN`) hoặc đã được sử dụng trong `transactions` (`CategoryInUseFailure` / `CATEGORY_IN_USE`). Người dùng có thể chỉnh sửa và xóa mọi danh mục chưa sử dụng và không có danh mục con (bao gồm cả danh mục khởi tạo mặc định `is_system = true`) từ màn hình Cài đặt. Với danh mục đã phát sinh giao dịch, dùng `is_archived = true` khi luồng lưu trữ được triển khai.
 
 ---
 

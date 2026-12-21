@@ -448,13 +448,12 @@ class _CategoryRow extends StatelessWidget {
                 onPressed: isBusy ? null : () => _onEditPressed(context, category, hasChildren: hasChildren),
                 icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
               ),
-              if (!category.isSystem)
-                IconButton(
-                  key: Key(AppKeys.workspaceSettings.deleteCategoryButton(category.id)),
-                  tooltip: deleteTooltip,
-                  onPressed: (isBusy || !canDelete) ? null : () => _onDeletePressed(context, category),
-                  icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
-                ),
+              IconButton(
+                key: Key(AppKeys.workspaceSettings.deleteCategoryButton(category.id)),
+                tooltip: deleteTooltip,
+                onPressed: (isBusy || !canDelete) ? null : () => _onDeletePressed(context, category),
+                icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+              ),
             ],
           ),
           if (hasChildren)
@@ -543,13 +542,12 @@ class _SubcategoryRow extends StatelessWidget {
             onPressed: isBusy ? null : onEdit,
             icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
           ),
-          if (!subcategory.isSystem)
-            IconButton(
-              key: Key(AppKeys.workspaceSettings.deleteCategoryButton(subcategory.id)),
-              tooltip: inUse ? l10n.settings_categories_cannotDeleteInUseTooltip : l10n.settings_action_delete,
-              onPressed: (isBusy || inUse) ? null : onDelete,
-              icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
-            ),
+          IconButton(
+            key: Key(AppKeys.workspaceSettings.deleteCategoryButton(subcategory.id)),
+            tooltip: inUse ? l10n.settings_categories_cannotDeleteInUseTooltip : l10n.settings_action_delete,
+            onPressed: (isBusy || inUse) ? null : onDelete,
+            icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+          ),
         ],
       ),
     );

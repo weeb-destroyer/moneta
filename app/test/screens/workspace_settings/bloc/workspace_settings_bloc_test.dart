@@ -761,6 +761,44 @@ void main() {
   );
 
   blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
+    'deletes an unused default (isSystem) category and removes it from state',
+    build: () {
+      final categoryRepo = MockCategoryRepository();
+      when(categoryRepo.delete('cat-system-unused')).thenReturn(TaskEither.right(unit));
+      return WorkspaceSettingsBloc(MockLedgerRepository(), categoryRepo, MockWalletRepository());
+    },
+    seed: () => WorkspaceSettingsState(
+      status: AppStatus.success,
+      ledgers: [personalLedger],
+      selectedLedgerId: personalLedger.id,
+      categories: [
+        foodCategory,
+        foodCategory.copyWith(id: 'cat-system-unused', name: 'Giải trí', isSystem: true, transactionCount: 0),
+      ],
+    ),
+    act: (bloc) => bloc.add(const WorkspaceSettingsEvent.categoryDeleted('cat-system-unused')),
+    expect: () => [
+      WorkspaceSettingsState(
+        status: AppStatus.loading,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [
+          foodCategory,
+          foodCategory.copyWith(id: 'cat-system-unused', name: 'Giải trí', isSystem: true, transactionCount: 0),
+        ],
+      ),
+      WorkspaceSettingsState(
+        status: AppStatus.success,
+        activeOperation: WorkspaceSettingsOperation.deleteCategory,
+        ledgers: [personalLedger],
+        selectedLedgerId: personalLedger.id,
+        categories: [foodCategory],
+      ),
+    ],
+  );
+
+  blocTest<WorkspaceSettingsBloc, WorkspaceSettingsState>(
     'rejects deleting a category with subcategories without calling repository',
     build: () {
       final categoryRepo = MockCategoryRepository();
