@@ -18,6 +18,9 @@ abstract class LedgerEvent with _$LedgerEvent {
   /// Changes the displayed calendar month to [month] and loads its transactions.
   const factory LedgerEvent.monthChanged(LedgerMonth month) = _LedgerMonthChanged;
 
+  /// Changes the active timestamp basis (`transactedAt` vs `incurredAt`) and reloads transactions.
+  const factory LedgerEvent.dateBasisChanged(TransactionDateBasis dateBasis) = _LedgerDateBasisChanged;
+
   /// Persists a newly created transaction and refreshes the active ledger state.
   const factory LedgerEvent.transactionCreated({
     required String ledgerId,

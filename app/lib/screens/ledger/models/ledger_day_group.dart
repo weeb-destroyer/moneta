@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
 
 /// Groups ledger transactions occurring on the same local calendar day.
 class LedgerDayGroup {
@@ -8,16 +9,25 @@ class LedgerDayGroup {
   /// Local calendar date (`YYYY-MM-DD 00:00:00`) shared by [transactions].
   final DateTime date;
 
-  /// Transactions executed on [date], ordered from newest to oldest.
+  /// Transactions grouped under [date], ordered from newest to oldest.
   final List<Transaction> transactions;
 
-  /// Groups [transactions] by local calendar day of [Transaction.transactedAt], sorted newest day first.
-  static List<LedgerDayGroup> groupTransactions(List<Transaction> transactions) {
+  /// Resolves the timestamp on [tx] corresponding to [dateBasis].
+  static DateTime _timestampFor(Transaction tx, TransactionDateBasis dateBasis) => switch (dateBasis) {
+    TransactionDateBasis.transactedAt => tx.transactedAt,
+    TransactionDateBasis.incurredAt => tx.incurredAt,
+  };
+
+  /// Groups [transactions] by local calendar day of [dateBasis], sorted newest day first.
+  static List<LedgerDayGroup> groupTransactions(
+    List<Transaction> transactions, {
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+  }) {
     if (transactions.isEmpty) return const <LedgerDayGroup>[];
 
     final grouped = <DateTime, List<Transaction>>{};
     for (final tx in transactions) {
-      final local = tx.transactedAt.toLocal();
+      final local = _timestampFor(tx, dateBasis).toLocal();
       final day = DateTime(local.year, local.month, local.day);
       (grouped[day] ??= <Transaction>[]).add(tx);
     }
@@ -28,7 +38,7 @@ class LedgerDayGroup {
         LedgerDayGroup(
           date: day,
           transactions: List<Transaction>.unmodifiable(
-            grouped[day]!..sort((a, b) => b.transactedAt.compareTo(a.transactedAt)),
+            grouped[day]!..sort((a, b) => _timestampFor(b, dateBasis).compareTo(_timestampFor(a, dateBasis))),
           ),
         ),
     ];

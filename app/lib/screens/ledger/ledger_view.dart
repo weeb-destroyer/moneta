@@ -43,6 +43,15 @@ const _walletColumnWidth = 176.0;
 /// Fixed width for the right-aligned amount column on medium and expanded viewports.
 const _amountColumnWidth = 148.0;
 
+/// Subtle shadow opacity for the selected date-basis pill.
+const _activeTabShadowAlpha = 0.06;
+
+/// Blur radius for the selected date-basis pill shadow.
+const _activeTabShadowBlurRadius = 4.0;
+
+/// Vertical offset for the selected date-basis pill shadow.
+const _activeTabShadowOffsetY = 1.0;
+
 /// Opens the create-transaction modal dialog and dispatches [LedgerEvent.transactionCreated] on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
   final bloc = context.read<LedgerBloc>();
@@ -541,29 +550,38 @@ class _LedgerTransactionsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            BlocSelector<LedgerBloc, LedgerState, ({int count, bool isLoading})>(
-              selector: (state) => (count: state.transactions.length, isLoading: state.isLoading),
+            BlocSelector<LedgerBloc, LedgerState, ({int count, TransactionDateBasis dateBasis, bool isLoading})>(
+              selector: (state) =>
+                  (count: state.transactions.length, dateBasis: state.dateBasis, isLoading: state.isLoading),
               builder: (context, header) {
-                return Row(
+                return Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppGapSize.contentGroup,
+                  runSpacing: AppGapSize.formField,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.ledger_title,
-                            style: context.textTheme.titleMedium?.semiBold.copyWith(color: colors.onSurface),
-                          ),
-                          AppGaps.textPair,
-                          Text(
-                            l10n.settings_transactionCount(header.count),
-                            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.ledger_title,
+                          style: context.textTheme.titleMedium?.semiBold.copyWith(color: colors.onSurface),
+                        ),
+                        AppGaps.textPair,
+                        Text(
+                          l10n.settings_transactionCount(header.count),
+                          style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
                     ),
-                    if (header.isLoading) const AppProgressIndicator(),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (header.isLoading) ...[const AppProgressIndicator(), AppGaps.inlineControl],
+                        _DateBasisFilterBar(activeDateBasis: header.dateBasis, isBusy: header.isLoading),
+                      ],
+                    ),
                   ],
                 );
               },
@@ -578,6 +596,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 Map<String, Ledger> ledgerById,
                 Map<String, Category> categoryById,
                 Map<String, Wallet> walletById,
+                TransactionDateBasis dateBasis,
                 bool showAllLedgers,
                 bool isLoading,
               })
@@ -587,6 +606,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 ledgerById: state.ledgerById,
                 categoryById: state.categoryById,
                 walletById: state.walletById,
+                dateBasis: state.dateBasis,
                 showAllLedgers: state.showAllLedgers,
                 isLoading: state.isLoading,
               ),
@@ -623,7 +643,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                   );
                 }
 
-                final dayGroups = LedgerDayGroup.groupTransactions(data.transactions);
+                final dayGroups = LedgerDayGroup.groupTransactions(data.transactions, dateBasis: data.dateBasis);
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -655,6 +675,98 @@ class _LedgerTransactionsCard extends StatelessWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Segmented pill filter switching between transaction date and incurred date inside the transactions card.
+class _DateBasisFilterBar extends StatelessWidget {
+  /// Creates the date-basis segmented pill filter bar.
+  const _DateBasisFilterBar({required this.activeDateBasis, required this.isBusy});
+
+  /// Currently selected date basis.
+  final TransactionDateBasis activeDateBasis;
+
+  /// Whether an asynchronous ledger operation is currently in progress.
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+
+    return DecoratedBox(
+      key: Key(AppKeys.ledger.dateBasisToggle),
+      decoration: BoxDecoration(color: colors.surfaceContainer, borderRadius: AppCorner.navItem),
+      child: Padding(
+        padding: AppInsets.segmentedControl,
+        child: Wrap(
+          spacing: AppGapSize.textPair,
+          runSpacing: AppGapSize.textPair,
+          children: [
+            for (final basis in const [TransactionDateBasis.incurredAt, TransactionDateBasis.transactedAt])
+              _DateBasisFilterTab(dateBasis: basis, isSelected: activeDateBasis == basis, isBusy: isBusy),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Individual pill tab inside [_DateBasisFilterBar].
+class _DateBasisFilterTab extends StatelessWidget {
+  /// Creates a date-basis filter tab for [dateBasis].
+  const _DateBasisFilterTab({required this.dateBasis, required this.isSelected, required this.isBusy});
+
+  /// Timestamp basis represented by this tab.
+  final TransactionDateBasis dateBasis;
+
+  /// Whether this tab is currently active.
+  final bool isSelected;
+
+  /// Whether ledger operations are currently in progress.
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+    final l10n = context.l10n;
+
+    final label = switch (dateBasis) {
+      TransactionDateBasis.transactedAt => l10n.ledger_dateBasis_transacted,
+      TransactionDateBasis.incurredAt => l10n.ledger_dateBasis_incurred,
+    };
+
+    return DecoratedBox(
+      decoration: isSelected
+          ? BoxDecoration(
+              color: colors.surfaceContainerLowest,
+              borderRadius: AppCorner.compactControl,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.shadow.withValues(alpha: _activeTabShadowAlpha),
+                  blurRadius: _activeTabShadowBlurRadius,
+                  offset: const Offset(0, _activeTabShadowOffsetY),
+                ),
+              ],
+            )
+          : const BoxDecoration(),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppCorner.compactControl,
+        child: InkWell(
+          borderRadius: AppCorner.compactControl,
+          onTap: isBusy ? null : () => context.read<LedgerBloc>().add(LedgerEvent.dateBasisChanged(dateBasis)),
+          child: Padding(
+            padding: AppInsets.segmentedTab,
+            child: Text(
+              label,
+              style: isSelected
+                  ? context.textTheme.labelMedium?.semiBold.copyWith(color: colors.primary)
+                  : context.textTheme.labelMedium?.medium.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ),
         ),
       ),
     );

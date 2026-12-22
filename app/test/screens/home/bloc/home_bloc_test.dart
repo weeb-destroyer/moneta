@@ -90,12 +90,12 @@ void main() {
     build: () => HomeBloc(MockSessionRepository()),
     act: (bloc) {
       bloc
-        ..add(const HomeEvent.sectionSelected(HomeSection.overview))
-        ..add(const HomeEvent.sectionSelected(HomeSection.overview))
+        ..add(const HomeEvent.sectionSelected(HomeSection.settings))
+        ..add(const HomeEvent.sectionSelected(HomeSection.settings))
         ..add(const HomeEvent.sectionSelected(HomeSection.budgets));
     },
     expect: () => [
-      const HomeState(activeSection: HomeSection.overview),
+      const HomeState(activeSection: HomeSection.settings),
       const HomeState(activeSection: HomeSection.budgets),
     ],
   );

@@ -80,6 +80,28 @@
   "home_createTransaction": "Add transaction",
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "This section is coming soon.",
+  "home_overview_emptyWallets": "No accounts or wallets yet. Add one in Settings to track your balance.",
+  "home_overview_excludedWalletCount": "{count, plural, =1{1 excluded from total} other{{count} excluded from total}}",
+  "@home_overview_excludedWalletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_overview_includedWalletCount": "{count, plural, =1{Calculated from 1 account} other{Calculated from {count} accounts}}",
+  "@home_overview_includedWalletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_overview_loadError": "Unable to load account balances. Please try again.",
+  "home_overview_manageWallets": "Manage accounts",
+  "home_overview_noIncludedWallets": "No accounts are currently included in the total balance.",
+  "home_overview_totalBalanceTitle": "Total available balance",
+  "home_overview_walletsTitle": "Accounts & Wallets",
   "language_english": "English",
   "language_system": "Follow device",
   "language_title": "Language",
@@ -89,6 +111,8 @@
   "ledger_createSuccess": "Transaction created.",
   "ledger_createTitle": "New transaction",
   "ledger_currentMonth": "This month",
+  "ledger_dateBasis_incurred": "Incurred date",
+  "ledger_dateBasis_transacted": "Transaction date",
   "ledger_deleteConfirmMessage": "Are you sure you want to delete \"{title}\"? Account balances will be updated automatically.",
   "@ledger_deleteConfirmMessage": {
     "placeholders": {
@@ -302,6 +326,9 @@
   "settings_wallets_openingBalanceHint": "0",
   "settings_wallets_openingBalanceEditHint": "Adjusting the opening balance automatically updates the current balance.",
   "settings_wallets_openingBalanceInvalid": "Enter a valid numeric amount.",
+  "settings_wallets_includeInTotalLabel": "Include in total balance",
+  "settings_wallets_includeInTotalSubtitle": "Turn off to exclude this account from the total balance on Home.",
+  "settings_wallets_excludedFromTotalBadge": "Excluded from total",
   "settings_wallets_createSubmit": "Add account",
   "settings_wallets_editSubmit": "Save changes",
   "settings_wallets_deleteTitle": "Delete account?",

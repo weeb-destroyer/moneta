@@ -39,6 +39,7 @@ Future<WalletFormResult?> showWalletFormDialog(
       initialType: mode == WalletFormMode.edit ? (wallet?.type ?? WalletType.cash) : WalletType.cash,
       initialCurrencyCode: initialCurrency,
       initialOpeningBalance: initialOpeningBalance,
+      initialIncludeInTotal: mode == WalletFormMode.edit ? (wallet?.includeInTotal ?? true) : true,
       isCurrencyLocked: isCurrencyLocked,
     ),
   );
@@ -53,6 +54,7 @@ class _WalletFormDialog extends StatefulWidget {
     required this.initialType,
     required this.initialCurrencyCode,
     required this.initialOpeningBalance,
+    required this.initialIncludeInTotal,
     required this.isCurrencyLocked,
   });
 
@@ -70,6 +72,9 @@ class _WalletFormDialog extends StatefulWidget {
 
   /// Initial formatted opening balance string.
   final String initialOpeningBalance;
+
+  /// Initial flag indicating whether this wallet is included in the total balance.
+  final bool initialIncludeInTotal;
 
   /// Whether the currency dropdown must be disabled.
   final bool isCurrencyLocked;
@@ -92,6 +97,9 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
   /// Selected ISO 4217 currency code.
   late String _selectedCurrencyCode;
 
+  /// Whether this wallet's balance should be counted in the Home total balance.
+  late bool _includeInTotal;
+
   /// Inline validation error shown beneath the name field after an invalid submit.
   String? _nameError;
 
@@ -105,6 +113,7 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
     _openingBalanceController = TextEditingController(text: widget.initialOpeningBalance);
     _selectedType = widget.initialType;
     _selectedCurrencyCode = widget.initialCurrencyCode.trim().toUpperCase();
+    _includeInTotal = widget.initialIncludeInTotal;
   }
 
   @override
@@ -122,6 +131,7 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
       type: _selectedType,
       currencyCode: _selectedCurrencyCode,
       openingBalanceInput: _openingBalanceController.text,
+      includeInTotal: _includeInTotal,
     );
 
     String? nextNameError;
@@ -147,6 +157,7 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
         type: draft.type,
         currencyCode: draft.normalizedCurrencyCode,
         openingBalanceMinor: draft.openingBalanceMinor!,
+        includeInTotal: draft.includeInTotal,
         icon: WalletFormDraft.defaultIconForType(draft.type),
       ),
     );
@@ -254,6 +265,15 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
                   suffixText: _selectedCurrencyCode,
                   border: const OutlineInputBorder(),
                 ),
+              ),
+              AppGaps.contentBlock,
+              SwitchListTile(
+                key: Key(AppKeys.workspaceSettings.walletIncludeInTotalSwitch),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.settings_wallets_includeInTotalLabel),
+                subtitle: Text(l10n.settings_wallets_includeInTotalSubtitle),
+                value: _includeInTotal,
+                onChanged: (value) => setState(() => _includeInTotal = value),
               ),
             ],
           ),

@@ -96,6 +96,7 @@ Vì vậy:
 | `color` | `text` | Mã màu hiển thị UI (tùy chọn). |
 | `sort_order` | `integer NOT NULL` | Thứ tự sắp xếp hiển thị, mặc định `0`. |
 | `is_archived` | `boolean NOT NULL` | Cờ lưu trữ (ẩn khỏi form tạo giao dịch mới nhưng vẫn giữ lịch sử). |
+| `include_in_total` | `boolean NOT NULL` | Cờ tính vào tổng số tiền đang có trên màn hình Tổng quan (mặc định `true`; tắt để loại ví khỏi tổng). |
 | `created_at` | `timestamptz NOT NULL` | Thời điểm tạo. |
 | `updated_at` | `timestamptz NOT NULL` | Thời điểm cập nhật gần nhất. |
 
@@ -185,8 +186,8 @@ Vì vậy:
    - Trigger `AFTER INSERT OR UPDATE OR DELETE` thu thập toàn bộ ví bị ảnh hưởng từ `OLD` và `NEW`, khóa theo thứ tự `ORDER BY id FOR UPDATE` để tránh deadlock khi có chuyển tiền đồng thời (A→B và B→A), hoàn tác ảnh hưởng `OLD` rồi áp dụng ảnh hưởng `NEW`.
 7. **Hiển thị & thao tác trên ứng dụng (Giai đoạn 1)**:
    - Nút **Thêm giao dịch** hiển thị trên thanh tiêu đề (AppBar) ở mọi mục trong không gian làm việc để ghi nhanh giao dịch `expense`, `income`, hoặc `transfer`.
-   - Giao dịch được hiển thị tại màn hình **Sổ cái** (`Sổ cái` / `Ledger`), **mặc định chỉ lọc và hiển thị các giao dịch trong tháng dương lịch hiện tại** theo khoảng nửa mở `[startAt, endAt)` của `transacted_at`, kèm bộ chọn tháng/năm trực tiếp dạng **month picker** (chuyển năm, chọn nhanh 1 trong 12 tháng, hoặc quay nhanh về tháng hiện tại), nút chuyển tháng trước/sau, và tùy chọn **Tất cả sổ cái** để xem gộp giao dịch của mọi sổ (hiển thị kèm tên sổ trên từng dòng và ẩn dải tổng hợp KPI khi các sổ dùng khác đơn vị tiền tệ gốc).
-   - Danh sách giao dịch được **nhóm theo ngày** (`transacted_at` theo giờ địa phương, sắp xếp ngày mới nhất lên đầu kèm số lượng giao dịch trong ngày), và **tách thông tin ví** (tên ví hoặc tuyến chuyển tiền `ví nguồn → ví đích`) thành một cột riêng tách biệt khỏi cột nội dung/danh mục.
+   - Giao dịch được hiển thị tại màn hình **Sổ cái** (`Sổ cái` / `Ledger`), **mặc định lọc và hiển thị các giao dịch trong tháng dương lịch hiện tại** theo khoảng nửa mở `[startAt, endAt)` của mốc thời gian đang chọn (**Ngày phát sinh** `incurred_at` làm mặc định, cho phép chuyển đổi trực tiếp sang **Ngày thực hiện** `transacted_at` để lọc, tổng hợp KPI và nhóm theo ngày thực hiện), kèm bộ chọn tháng/năm trực tiếp dạng **month picker** (chuyển năm, chọn nhanh 1 trong 12 tháng, hoặc quay nhanh về tháng hiện tại), nút chuyển tháng trước/sau, và tùy chọn **Tất cả sổ cái** để xem gộp giao dịch của mọi sổ (hiển thị kèm tên sổ trên từng dòng và ẩn dải tổng hợp KPI khi các sổ dùng khác đơn vị tiền tệ gốc).
+   - Danh sách giao dịch được **nhóm theo ngày** (theo `transacted_at` hoặc `incurred_at` tùy chế độ hiển thị đang chọn, theo giờ địa phương, sắp xếp ngày mới nhất lên đầu kèm số lượng giao dịch trong ngày), và **tách thông tin ví** (tên ví hoặc tuyến chuyển tiền `ví nguồn → ví đích`) thành một cột riêng tách biệt khỏi cột nội dung/danh mục.
    - Khi giao dịch có **Nội dung giao dịch** (`description`), nội dung này hiển thị làm tiêu đề chính của dòng giao dịch và danh mục/loại giao dịch hiển thị ở dòng phụ bên dưới.
    - Mỗi dòng giao dịch trên màn hình **Sổ cái** có nút **Chỉnh sửa** và **Xóa**:
      - **Chỉnh sửa**: mở hộp thoại biểu mẫu với toàn bộ thông tin giao dịch hiện tại được điền sẵn và khóa trường **Sổ cái** (do ràng buộc không cho chuyển giao dịch sang sổ khác). Khi lưu thành công, trigger cơ sở dữ liệu tự động hoàn tác ảnh hưởng số dư cũ và áp dụng ảnh hưởng mới, đồng thời giao diện tải lại số dư ví và danh sách giao dịch trong tháng.

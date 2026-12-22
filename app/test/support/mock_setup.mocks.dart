@@ -784,6 +784,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
     required _i13.WalletType? type,
     required String? currencyCode,
     required int? openingBalanceMinor,
+    bool? includeInTotal = true,
     String? icon,
     int? sortOrder,
   }) =>
@@ -793,6 +794,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #type: type,
               #currencyCode: currencyCode,
               #openingBalanceMinor: openingBalanceMinor,
+              #includeInTotal: includeInTotal,
               #icon: icon,
               #sortOrder: sortOrder,
             }),
@@ -804,6 +806,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #type: type,
                     #currencyCode: currencyCode,
                     #openingBalanceMinor: openingBalanceMinor,
+                    #includeInTotal: includeInTotal,
                     #icon: icon,
                     #sortOrder: sortOrder,
                   }),
@@ -816,6 +819,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #type: type,
                     #currencyCode: currencyCode,
                     #openingBalanceMinor: openingBalanceMinor,
+                    #includeInTotal: includeInTotal,
                     #icon: icon,
                     #sortOrder: sortOrder,
                   }),
@@ -830,6 +834,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
     required _i13.WalletType? type,
     required String? currencyCode,
     required int? openingBalanceMinor,
+    bool? includeInTotal = true,
     String? icon,
   }) =>
       (super.noSuchMethod(
@@ -839,6 +844,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #type: type,
               #currencyCode: currencyCode,
               #openingBalanceMinor: openingBalanceMinor,
+              #includeInTotal: includeInTotal,
               #icon: icon,
             }),
             returnValue: _i11
@@ -850,6 +856,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #type: type,
                     #currencyCode: currencyCode,
                     #openingBalanceMinor: openingBalanceMinor,
+                    #includeInTotal: includeInTotal,
                     #icon: icon,
                   }),
                 ),
@@ -862,6 +869,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #type: type,
                     #currencyCode: currencyCode,
                     #openingBalanceMinor: openingBalanceMinor,
+                    #includeInTotal: includeInTotal,
                     #icon: icon,
                   }),
                 ),
@@ -965,9 +973,15 @@ class MockTransactionRepository extends _i1.Mock
   _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>> getAll({
     required DateTime? startAt,
     required DateTime? endAt,
+    _i13.TransactionDateBasis? dateBasis =
+        _i13.TransactionDateBasis.transactedAt,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#getAll, [], {#startAt: startAt, #endAt: endAt}),
+            Invocation.method(#getAll, [], {
+              #startAt: startAt,
+              #endAt: endAt,
+              #dateBasis: dateBasis,
+            }),
             returnValue: _i11
                 .dummyValue<
                   _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
@@ -976,6 +990,7 @@ class MockTransactionRepository extends _i1.Mock
                   Invocation.method(#getAll, [], {
                     #startAt: startAt,
                     #endAt: endAt,
+                    #dateBasis: dateBasis,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -986,6 +1001,7 @@ class MockTransactionRepository extends _i1.Mock
                   Invocation.method(#getAll, [], {
                     #startAt: startAt,
                     #endAt: endAt,
+                    #dateBasis: dateBasis,
                   }),
                 ),
           )
@@ -996,12 +1012,15 @@ class MockTransactionRepository extends _i1.Mock
     required String? ledgerId,
     required DateTime? startAt,
     required DateTime? endAt,
+    _i13.TransactionDateBasis? dateBasis =
+        _i13.TransactionDateBasis.transactedAt,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [], {
               #ledgerId: ledgerId,
               #startAt: startAt,
               #endAt: endAt,
+              #dateBasis: dateBasis,
             }),
             returnValue: _i11
                 .dummyValue<
@@ -1012,6 +1031,7 @@ class MockTransactionRepository extends _i1.Mock
                     #ledgerId: ledgerId,
                     #startAt: startAt,
                     #endAt: endAt,
+                    #dateBasis: dateBasis,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -1023,6 +1043,7 @@ class MockTransactionRepository extends _i1.Mock
                     #ledgerId: ledgerId,
                     #startAt: startAt,
                     #endAt: endAt,
+                    #dateBasis: dateBasis,
                   }),
                 ),
           )

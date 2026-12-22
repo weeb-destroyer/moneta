@@ -97,11 +97,12 @@ void main() {
 
   LedgerBloc buildBloc() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo);
 
-  test('defaults selectedMonth to the current local calendar month', () {
+  test('defaults selectedMonth to the current local calendar month and dateBasis to incurredAt', () {
     final bloc = buildBloc();
     addTearDown(bloc.close);
 
     expect(bloc.state.selectedMonth, LedgerMonth.current());
+    expect(bloc.state.dateBasis, TransactionDateBasis.incurredAt);
   });
 
   blocTest<LedgerBloc, LedgerState>(
@@ -111,7 +112,12 @@ void main() {
       when(categoryRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([categoryFood]));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([expenseTx, incomeTx]));
       return buildBloc();
     },
@@ -138,7 +144,11 @@ void main() {
       when(categoryRepo.getAll()).thenReturn(TaskEither.right([categoryFood]));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getAll(startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([expenseTx, incomeTx]));
       return buildBloc();
     },
@@ -165,7 +175,13 @@ void main() {
     verify: (_) {
       verify(categoryRepo.getAll()).called(1);
       verify(walletRepo.getAll()).called(1);
-      verify(transactionRepo.getAll(startAt: dec2026.startAt, endAt: dec2026.endAt)).called(1);
+      verify(
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).called(1);
     },
   );
 
@@ -173,7 +189,12 @@ void main() {
     'monthChanged queries only the newly selected month range',
     build: () {
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: nov2026.startAt, endAt: nov2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: nov2026.startAt,
+          endAt: nov2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right(const <Transaction>[]));
       return buildBloc();
     },
@@ -199,7 +220,58 @@ void main() {
     ],
     verify: (_) {
       verify(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: nov2026.startAt, endAt: nov2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: nov2026.startAt,
+          endAt: nov2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).called(1);
+    },
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'dateBasisChanged reloads transactions using the newly selected date basis',
+    build: () {
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.transactedAt,
+        ),
+      ).thenReturn(TaskEither.right([incomeTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx],
+    ),
+    act: (bloc) => bloc.add(const LedgerEvent.dateBasisChanged(TransactionDateBasis.transactedAt)),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.changeDateBasis)
+          .having((s) => s.dateBasis, 'dateBasis', TransactionDateBasis.transactedAt)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.dateBasis, 'dateBasis', TransactionDateBasis.transactedAt)
+          .having((s) => s.transactions, 'transactions', [incomeTx]),
+    ],
+    verify: (_) {
+      verify(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.transactedAt,
+        ),
       ).called(1);
     },
   );
@@ -228,7 +300,12 @@ void main() {
       ).thenReturn(TaskEither.right(expenseTx));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([expenseTx]));
       return buildBloc();
     },
@@ -300,7 +377,12 @@ void main() {
       });
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([expenseTx]));
       return buildBloc();
     },
@@ -367,7 +449,12 @@ void main() {
       ).thenReturn(TaskEither.right(updatedTx));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([updatedTx]));
       return buildBloc();
     },
@@ -439,7 +526,12 @@ void main() {
       });
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([expenseTx]));
       return buildBloc();
     },
@@ -491,7 +583,12 @@ void main() {
       when(transactionRepo.delete(expenseTx.id)).thenReturn(TaskEither.right(unit));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right([incomeTx]));
       return buildBloc();
     },
@@ -531,7 +628,12 @@ void main() {
       });
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(ledgerId: ledger1.id, startAt: dec2026.startAt, endAt: dec2026.endAt),
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
       ).thenReturn(TaskEither.right(const <Transaction>[]));
       return buildBloc();
     },

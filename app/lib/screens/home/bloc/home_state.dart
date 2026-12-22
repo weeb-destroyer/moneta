@@ -47,7 +47,7 @@ abstract class HomeState with _$HomeState, AppStatusMixin {
     Session? session,
 
     /// Currently selected sidebar navigation section.
-    @Default(HomeSection.settings) HomeSection activeSection,
+    @Default(HomeSection.overview) HomeSection activeSection,
 
     /// Operation currently in flight.
     @Default(HomeOperation.none) HomeOperation operation,

@@ -32,6 +32,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerRefreshed>(_onRefreshed);
     on<_LedgerSelected>(_onLedgerSelected);
     on<_LedgerMonthChanged>(_onMonthChanged);
+    on<_LedgerDateBasisChanged>(_onDateBasisChanged);
     on<_LedgerTransactionCreated>(_onTransactionCreated);
     on<_LedgerTransactionUpdated>(_onTransactionUpdated);
     on<_LedgerTransactionDeleted>(_onTransactionDeleted);
@@ -101,9 +102,58 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     );
 
     final transactionsResult = state.showAllLedgers
-        ? await _transactionRepository.getAll(startAt: event.month.startAt, endAt: event.month.endAt).run()
+        ? await _transactionRepository
+              .getAll(startAt: event.month.startAt, endAt: event.month.endAt, dateBasis: state.dateBasis)
+              .run()
         : await _transactionRepository
-              .getByLedgerId(ledgerId: activeLedgerId!, startAt: event.month.startAt, endAt: event.month.endAt)
+              .getByLedgerId(
+                ledgerId: activeLedgerId!,
+                startAt: event.month.startAt,
+                endAt: event.month.endAt,
+                dateBasis: state.dateBasis,
+              )
+              .run();
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Changes the active timestamp basis (`transactedAt` vs `incurredAt`) and reloads monthly transactions.
+  Future<void> _onDateBasisChanged(_LedgerDateBasisChanged event, Emitter<LedgerState> emit) async {
+    if (state.isLoading || state.dateBasis == event.dateBasis) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(dateBasis: event.dateBasis));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.changeDateBasis,
+        dateBasis: event.dateBasis,
+        error: null,
+      ),
+    );
+
+    final transactionsResult = state.showAllLedgers
+        ? await _transactionRepository
+              .getAll(
+                startAt: state.selectedMonth.startAt,
+                endAt: state.selectedMonth.endAt,
+                dateBasis: event.dateBasis,
+              )
+              .run()
+        : await _transactionRepository
+              .getByLedgerId(
+                ledgerId: activeLedgerId!,
+                startAt: state.selectedMonth.startAt,
+                endAt: state.selectedMonth.endAt,
+                dateBasis: event.dateBasis,
+              )
               .run();
 
     transactionsResult.fold(
@@ -145,10 +195,11 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     }
 
     final created = createResult.fold((_) => null, (value) => value)!;
+    final createdTimestamp = _activeTimestamp(created);
     await _reloadAfterTransactionMutation(
       emit: emit,
       affectedLedgerId: created.ledgerId,
-      fallbackTransactions: state.selectedMonth.contains(created.transactedAt)
+      fallbackTransactions: state.selectedMonth.contains(createdTimestamp)
           ? [created, ...state.transactions]
           : state.transactions,
     );
@@ -187,7 +238,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     }
 
     final updated = updateResult.fold((_) => null, (value) => value)!;
-    final inCurrentMonth = state.selectedMonth.contains(updated.transactedAt);
+    final inCurrentMonth = state.selectedMonth.contains(_activeTimestamp(updated));
     final fallbackTransactions = inCurrentMonth
         ? [
             for (final tx in state.transactions)
@@ -223,6 +274,12 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     );
   }
 
+  /// Resolves the timestamp on [tx] matching the currently selected [LedgerState.dateBasis].
+  DateTime _activeTimestamp(Transaction tx) => switch (state.dateBasis) {
+    TransactionDateBasis.transactedAt => tx.transactedAt,
+    TransactionDateBasis.incurredAt => tx.incurredAt,
+  };
+
   /// Reloads wallets and (when relevant to the active view) current-month transactions after a mutation.
   Future<void> _reloadAfterTransactionMutation({
     required Emitter<LedgerState> emit,
@@ -232,7 +289,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     if (state.showAllLedgers) {
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
-          .getAll(startAt: state.selectedMonth.startAt, endAt: state.selectedMonth.endAt)
+          .getAll(startAt: state.selectedMonth.startAt, endAt: state.selectedMonth.endAt, dateBasis: state.dateBasis)
           .run();
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
@@ -256,6 +313,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
             ledgerId: activeLedgerId,
             startAt: state.selectedMonth.startAt,
             endAt: state.selectedMonth.endAt,
+            dateBasis: state.dateBasis,
           )
           .run();
       final walletsResult = await walletsFuture;
@@ -352,7 +410,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   }) async {
     final categoriesFuture = _categoryRepository.getAll().run();
     final walletsFuture = _walletRepository.getAll().run();
-    final transactionsFuture = _transactionRepository.getAll(startAt: month.startAt, endAt: month.endAt).run();
+    final transactionsFuture = _transactionRepository
+        .getAll(startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
+        .run();
 
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;
@@ -422,7 +482,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
     final walletsFuture = _walletRepository.getAll().run();
     final transactionsFuture = _transactionRepository
-        .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt)
+        .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
         .run();
 
     final categoriesResult = await categoriesFuture;

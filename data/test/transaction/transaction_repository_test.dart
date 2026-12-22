@@ -112,6 +112,19 @@ void main() {
       verify(client.getAll(startAt: startAt, endAt: endAt)).called(1);
     });
 
+    test('getAll forwards incurredAt dateBasis to client', () async {
+      when(
+        client.getAll(startAt: startAt, endAt: endAt, dateBasis: TransactionDateBasis.incurredAt),
+      ).thenAnswer((_) async => [expenseDto]);
+
+      final result = await repository
+          .getAll(startAt: startAt, endAt: endAt, dateBasis: TransactionDateBasis.incurredAt)
+          .run();
+
+      expect(result.isRight(), isTrue);
+      verify(client.getAll(startAt: startAt, endAt: endAt, dateBasis: TransactionDateBasis.incurredAt)).called(1);
+    });
+
     test('getByLedgerId delegates range and maps DTOs to domain entities', () async {
       when(
         client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt),
@@ -128,6 +141,36 @@ void main() {
       expect(items.first.categoryId, 'cat-1');
       expect(items.first.note, 'Phở bò');
       verify(client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt)).called(1);
+    });
+
+    test('getByLedgerId forwards incurredAt dateBasis to client', () async {
+      when(
+        client.getByLedgerId(
+          ledgerId: 'ledger-1',
+          startAt: startAt,
+          endAt: endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenAnswer((_) async => [expenseDto]);
+
+      final result = await repository
+          .getByLedgerId(
+            ledgerId: 'ledger-1',
+            startAt: startAt,
+            endAt: endAt,
+            dateBasis: TransactionDateBasis.incurredAt,
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      verify(
+        client.getByLedgerId(
+          ledgerId: 'ledger-1',
+          startAt: startAt,
+          endAt: endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).called(1);
     });
 
     test('create builds normalized expense request DTO and maps response', () async {

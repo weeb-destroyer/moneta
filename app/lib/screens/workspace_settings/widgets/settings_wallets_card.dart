@@ -36,6 +36,7 @@ class SettingsWalletsCard extends StatelessWidget {
           type: result.type,
           currencyCode: result.currencyCode,
           openingBalanceMinor: result.openingBalanceMinor,
+          includeInTotal: result.includeInTotal,
           icon: result.icon,
         ),
       );
@@ -114,6 +115,7 @@ class _WalletRow extends StatelessWidget {
           type: result.type,
           currencyCode: result.currencyCode,
           openingBalanceMinor: result.openingBalanceMinor,
+          includeInTotal: result.includeInTotal,
           icon: result.icon,
         ),
       );
@@ -173,6 +175,13 @@ class _WalletRow extends StatelessWidget {
               l10n.settings_transactionCount(wallet.transactionCount),
               style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
+            if (!wallet.includeInTotal) ...[
+              Text('·', style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+              Text(
+                l10n.settings_wallets_excludedFromTotalBadge,
+                style: context.textTheme.labelSmall?.medium.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
           ],
         ),
       ],

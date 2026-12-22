@@ -2,14 +2,19 @@ part of 'transaction.dart';
 
 /// Contract for reading, creating, updating, and deleting transactions belonging to a ledger.
 abstract class TransactionRepository extends BaseRepository<TransactionFailure> {
-  /// Returns transactions across all user ledgers whose `transactedAt` falls in `[startAt, endAt)`.
-  TaskEither<TransactionFailure, List<Transaction>> getAll({required DateTime startAt, required DateTime endAt});
+  /// Returns transactions across all user ledgers whose [dateBasis] timestamp falls in `[startAt, endAt)`.
+  TaskEither<TransactionFailure, List<Transaction>> getAll({
+    required DateTime startAt,
+    required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+  });
 
-  /// Returns transactions in [ledgerId] whose `transactedAt` falls in the half-open interval `[startAt, endAt)`.
+  /// Returns transactions in [ledgerId] whose [dateBasis] timestamp falls in the half-open interval `[startAt, endAt)`.
   TaskEither<TransactionFailure, List<Transaction>> getByLedgerId({
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
   });
 
   /// Creates a new transaction in [ledgerId] and returns the persisted [Transaction].

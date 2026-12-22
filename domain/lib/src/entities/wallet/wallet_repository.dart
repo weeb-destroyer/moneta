@@ -11,6 +11,7 @@ abstract class WalletRepository extends BaseRepository<WalletFailure> {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
     int? sortOrder,
   });
@@ -22,6 +23,7 @@ abstract class WalletRepository extends BaseRepository<WalletFailure> {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
   });
 

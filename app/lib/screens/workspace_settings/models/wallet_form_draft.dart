@@ -14,12 +14,13 @@ enum WalletFormMode {
 
 /// Editable draft representing wallet form inputs and their validation rules.
 class WalletFormDraft {
-  /// Creates a wallet form draft with [name], [type], [currencyCode], and [openingBalanceInput].
+  /// Creates a wallet form draft with [name], [type], [currencyCode], [openingBalanceInput], and [includeInTotal].
   const WalletFormDraft({
     required this.name,
     required this.type,
     required this.currencyCode,
     required this.openingBalanceInput,
+    this.includeInTotal = true,
   });
 
   /// Maximum allowed character count for a wallet name after trimming.
@@ -36,6 +37,9 @@ class WalletFormDraft {
 
   /// Raw opening balance string entered by the user.
   final String openingBalanceInput;
+
+  /// Whether this wallet's balance should be counted toward the Home total balance.
+  final bool includeInTotal;
 
   /// Trimmed wallet name ready for persistence.
   String get normalizedName => name.trim();
@@ -90,6 +94,7 @@ class WalletFormResult {
     required this.type,
     required this.currencyCode,
     required this.openingBalanceMinor,
+    this.includeInTotal = true,
     this.icon,
   });
 
@@ -104,6 +109,9 @@ class WalletFormResult {
 
   /// Opening balance in minor currency units.
   final int openingBalanceMinor;
+
+  /// Whether this wallet is included in the Home total balance.
+  final bool includeInTotal;
 
   /// Optional UI icon token.
   final String? icon;

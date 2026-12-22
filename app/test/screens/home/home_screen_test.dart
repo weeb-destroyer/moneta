@@ -6,11 +6,13 @@ import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/layout/layout.dart';
 import 'package:app/screens/home/bloc/home_bloc.dart';
 import 'package:app/screens/home/home_screen.dart';
+import 'package:app/screens/home/widgets/home_overview_view.dart';
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
 import 'package:app/screens/workspace_settings/workspace_settings_view.dart';
 import 'package:app/widgets/widgets.dart';
 import 'package:domain/domain.dart';
+import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -34,36 +36,66 @@ void main() {
     transactionCount: 12,
   );
 
+  final includedWallet = Wallet(
+    id: 'wallet-1',
+    ownerId: 'uid-123',
+    name: 'Tiền mặt',
+    type: WalletType.cash,
+    currencyCode: 'VND',
+    openingBalanceMinor: 2000000,
+    currentBalanceMinor: 2500000,
+    sortOrder: 1,
+    isArchived: false,
+    includeInTotal: true,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  );
+  final excludedWallet = Wallet(
+    id: 'wallet-2',
+    ownerId: 'uid-123',
+    name: 'Tiết kiệm cố định',
+    type: WalletType.savings,
+    currencyCode: 'VND',
+    openingBalanceMinor: 5000000,
+    currentBalanceMinor: 5000000,
+    sortOrder: 2,
+    isArchived: false,
+    includeInTotal: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  );
+
   WorkspaceSettingsBloc createSettingsBloc() {
     final ledgerRepo = MockLedgerRepository();
     final categoryRepo = MockCategoryRepository();
     final walletRepo = MockWalletRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
-    when(walletRepo.getAll()).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([includedWallet, excludedWallet]));
     return WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo);
   }
 
-  LedgerBloc createLedgerBloc() {
+  LedgerBloc createLedgerBloc({List<Wallet>? wallets}) {
     final ledgerRepo = MockLedgerRepository();
     final categoryRepo = MockCategoryRepository();
     final walletRepo = MockWalletRepository();
     final transactionRepo = MockTransactionRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
-    when(walletRepo.getAll()).thenReturn(TaskEither.right(const <Wallet>[]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right(wallets ?? [includedWallet, excludedWallet]));
     when(
       transactionRepo.getByLedgerId(
         ledgerId: anyNamed('ledgerId'),
         startAt: anyNamed('startAt'),
         endAt: anyNamed('endAt'),
+        dateBasis: anyNamed('dateBasis'),
       ),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
     return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo);
   }
 
   for (final locale in ['en', 'vi']) {
-    testWidgets('renders sidebar account details, disabled currency selector, and settings view in $locale', (
+    testWidgets('renders sidebar account details, disabled currency selector, and overview total balance in $locale', (
       tester,
     ) async {
       await _setViewport(tester, const Size(1440, 900));
@@ -90,15 +122,38 @@ void main() {
       await tester.pumpAndSettle();
 
       final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-      expect(find.text(l10n.home_nav_overview), findsOneWidget);
+      expect(find.text(l10n.home_nav_overview), findsNWidgets(2));
       expect(find.text(l10n.home_nav_ledger), findsOneWidget);
       expect(find.text(l10n.home_nav_budgets), findsOneWidget);
       expect(find.text(l10n.home_nav_loans), findsOneWidget);
-      expect(find.text(l10n.home_nav_settings), findsNWidgets(2));
+      expect(find.text(l10n.home_nav_settings), findsOneWidget);
       expect(find.text('Alice Nguyen'), findsOneWidget);
       expect(find.text('alice@moneta.app'), findsOneWidget);
-      expect(find.byType(WorkspaceSettingsView), findsOneWidget);
+      expect(find.byType(HomeOverviewView), findsOneWidget);
       expect(find.byKey(Key(AppKeys.home.createTransactionButton)), findsOneWidget);
+
+      // Total balance card sums only wallets with includeInTotal == true (2,500,000 ₫, excluding 5,000,000 ₫).
+      final totalCard = find.byKey(Key(AppKeys.home.overviewTotalBalanceCard));
+      expect(totalCard, findsOneWidget);
+      expect(find.descendant(of: totalCard, matching: find.text(l10n.home_overview_totalBalanceTitle)), findsOneWidget);
+      expect(find.descendant(of: totalCard, matching: find.text('2.500.000 ₫')), findsOneWidget);
+      expect(
+        find.descendant(of: totalCard, matching: find.text(l10n.home_overview_includedWalletCount(1))),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: totalCard, matching: find.text(l10n.home_overview_excludedWalletCount(1))),
+        findsOneWidget,
+      );
+
+      // Both wallets appear in the breakdown list, with the excluded wallet clearly marked.
+      expect(find.byKey(Key(AppKeys.home.overviewWalletRow(includedWallet.id))), findsOneWidget);
+      final excludedRow = find.byKey(Key(AppKeys.home.overviewWalletRow(excludedWallet.id)));
+      expect(excludedRow, findsOneWidget);
+      expect(
+        find.descendant(of: excludedRow, matching: find.text(l10n.settings_wallets_excludedFromTotalBadge)),
+        findsOneWidget,
+      );
 
       final currencyButton = tester.widget<OutlinedButton>(find.byKey(Key(AppKeys.home.currencySelector)));
       expect(currencyButton.onPressed, isNull);
@@ -108,7 +163,9 @@ void main() {
     });
   }
 
-  testWidgets('switches to empty screen when selecting a non-settings sidebar destination', (tester) async {
+  testWidgets('navigates from overview to settings via manage accounts button and switches sidebar sections', (
+    tester,
+  ) async {
     await _setViewport(tester, const Size(1440, 900));
     final repository = MockSessionRepository();
     when(repository.getCurrent()).thenReturn(TaskEither.right(activeSession));
@@ -130,14 +187,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(HomeOverviewView), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.home.overviewManageWalletsButton)));
+    await tester.pumpAndSettle();
+
     expect(find.byType(WorkspaceSettingsView), findsOneWidget);
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-    await tester.tap(find.text(l10n.home_nav_overview));
+    await tester.tap(find.text(l10n.home_nav_budgets));
     await tester.pumpAndSettle();
 
     expect(find.byType(WorkspaceSettingsView), findsNothing);
-    expect(find.text(l10n.home_nav_overview), findsNWidgets(2));
+    expect(find.byType(HomeOverviewView), findsNothing);
+    expect(find.text(l10n.home_nav_budgets), findsNWidgets(2));
   });
 
   testWidgets('disables sign-out icon button and displays progress indicator while signing out', (tester) async {

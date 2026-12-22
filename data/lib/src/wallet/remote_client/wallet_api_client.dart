@@ -40,6 +40,9 @@ class WalletApiClient extends RemoteClient {
   /// Column filtering archived wallets.
   static const _isArchivedColumn = 'is_archived';
 
+  /// Column indicating whether a wallet's balance is included in the total balance.
+  static const _includeInTotalColumn = 'include_in_total';
+
   /// Primary display-order column.
   static const _sortOrderColumn = 'sort_order';
 
@@ -66,6 +69,7 @@ class WalletApiClient extends RemoteClient {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
     int? sortOrder,
   }) => run(() async {
@@ -74,6 +78,7 @@ class WalletApiClient extends RemoteClient {
       _typeColumn: _encodeWalletType(type),
       _currencyCodeColumn: currencyCode.trim().toUpperCase(),
       _openingBalanceMinorColumn: openingBalanceMinor,
+      _includeInTotalColumn: includeInTotal,
       _iconColumn: _normalizeIcon(icon),
       _sortOrderColumn: ?sortOrder,
     };
@@ -88,6 +93,7 @@ class WalletApiClient extends RemoteClient {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
   }) => run(() async {
     final row = await client
@@ -97,6 +103,7 @@ class WalletApiClient extends RemoteClient {
           _typeColumn: _encodeWalletType(type),
           _currencyCodeColumn: currencyCode.trim().toUpperCase(),
           _openingBalanceMinorColumn: openingBalanceMinor,
+          _includeInTotalColumn: includeInTotal,
           _iconColumn: _normalizeIcon(icon),
         })
         .eq(_idColumn, id)

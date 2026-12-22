@@ -529,7 +529,7 @@ return $default(_that.status,_that.error,_that.session,_that.activeSection,_that
 
 
 class _HomeState extends HomeState {
-  const _HomeState({this.status = AppStatus.initial, this.error, this.session, this.activeSection = HomeSection.settings, this.operation = HomeOperation.none}): super._();
+  const _HomeState({this.status = AppStatus.initial, this.error, this.session, this.activeSection = HomeSection.overview, this.operation = HomeOperation.none}): super._();
   
 
 /// Status of the most recent asynchronous home operation.

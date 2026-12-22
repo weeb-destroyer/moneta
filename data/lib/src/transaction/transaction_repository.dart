@@ -45,9 +45,13 @@ class TransactionRepositoryImpl extends TransactionRepository {
   TransactionRepositoryImpl(this._client);
 
   @override
-  TaskEither<TransactionFailure, List<Transaction>> getAll({required DateTime startAt, required DateTime endAt}) {
+  TaskEither<TransactionFailure, List<Transaction>> getAll({
+    required DateTime startAt,
+    required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+  }) {
     return safeCall(() async {
-      final dtos = await _client.getAll(startAt: startAt, endAt: endAt);
+      final dtos = await _client.getAll(startAt: startAt, endAt: endAt, dateBasis: dateBasis);
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });
   }
@@ -57,9 +61,15 @@ class TransactionRepositoryImpl extends TransactionRepository {
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
   }) {
     return safeCall(() async {
-      final dtos = await _client.getByLedgerId(ledgerId: ledgerId, startAt: startAt, endAt: endAt);
+      final dtos = await _client.getByLedgerId(
+        ledgerId: ledgerId,
+        startAt: startAt,
+        endAt: endAt,
+        dateBasis: dateBasis,
+      );
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });
   }

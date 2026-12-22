@@ -16,6 +16,7 @@ _WalletDto _$WalletDtoFromJson(Map<String, dynamic> json) => _WalletDto(
   currentBalanceMinor: (json['current_balance_minor'] as num).toInt(),
   sortOrder: (json['sort_order'] as num).toInt(),
   isArchived: json['is_archived'] as bool,
+  includeInTotal: json['include_in_total'] as bool? ?? true,
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   icon: json['icon'] as String?,
@@ -32,21 +33,21 @@ _WalletDto _$WalletDtoFromJson(Map<String, dynamic> json) => _WalletDto(
       const <TransactionCountDto>[],
 );
 
-Map<String, dynamic> _$WalletDtoToJson(_WalletDto instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'owner_id': instance.ownerId,
-      'name': instance.name,
-      'type': instance.type,
-      'currency_code': instance.currencyCode,
-      'opening_balance_minor': instance.openingBalanceMinor,
-      'current_balance_minor': instance.currentBalanceMinor,
-      'sort_order': instance.sortOrder,
-      'is_archived': instance.isArchived,
-      'created_at': instance.createdAt.toIso8601String(),
-      'updated_at': instance.updatedAt.toIso8601String(),
-      'icon': instance.icon,
-      'color': instance.color,
-      'source_transactions': instance.sourceTransactions,
-      'destination_transactions': instance.destinationTransactions,
-    };
+Map<String, dynamic> _$WalletDtoToJson(_WalletDto instance) => <String, dynamic>{
+  'id': instance.id,
+  'owner_id': instance.ownerId,
+  'name': instance.name,
+  'type': instance.type,
+  'currency_code': instance.currencyCode,
+  'opening_balance_minor': instance.openingBalanceMinor,
+  'current_balance_minor': instance.currentBalanceMinor,
+  'sort_order': instance.sortOrder,
+  'is_archived': instance.isArchived,
+  'include_in_total': instance.includeInTotal,
+  'created_at': instance.createdAt.toIso8601String(),
+  'updated_at': instance.updatedAt.toIso8601String(),
+  'icon': instance.icon,
+  'color': instance.color,
+  'source_transactions': instance.sourceTransactions,
+  'destination_transactions': instance.destinationTransactions,
+};

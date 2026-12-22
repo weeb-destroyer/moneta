@@ -64,6 +64,7 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    @Default(true) bool includeInTotal,
     String? icon,
   }) = _WorkspaceSettingsWalletCreated;
 
@@ -74,6 +75,7 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    @Default(true) bool includeInTotal,
     String? icon,
   }) = _WorkspaceSettingsWalletUpdated;
 

@@ -19,37 +19,53 @@ class TransactionApiClient extends RemoteClient {
   /// Cash-basis timestamp column used for chronological ordering and range filtering.
   static const _transactedAtColumn = 'transacted_at';
 
+  /// Accrual-basis timestamp column used for chronological ordering and range filtering.
+  static const _incurredAtColumn = 'incurred_at';
+
   /// Primary key column used as a deterministic tie-breaker when timestamps match.
   static const _idColumn = 'id';
 
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
 
-  /// Returns transactions across all accessible ledgers whose `transacted_at` lies in `[startAt, endAt)`.
-  Future<List<TransactionDto>> getAll({required DateTime startAt, required DateTime endAt}) => run(() async {
+  /// Maps [dateBasis] to its corresponding Supabase timestamp column name.
+  String _columnForDateBasis(TransactionDateBasis dateBasis) => switch (dateBasis) {
+    TransactionDateBasis.transactedAt => _transactedAtColumn,
+    TransactionDateBasis.incurredAt => _incurredAtColumn,
+  };
+
+  /// Returns transactions across all accessible ledgers whose [dateBasis] timestamp lies in `[startAt, endAt)`.
+  Future<List<TransactionDto>> getAll({
+    required DateTime startAt,
+    required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+  }) => run(() async {
+    final dateColumn = _columnForDateBasis(dateBasis);
     final rows = await client
         .from(_transactionsTable)
         .select()
-        .gte(_transactedAtColumn, startAt.toUtc().toIso8601String())
-        .lt(_transactedAtColumn, endAt.toUtc().toIso8601String())
-        .order(_transactedAtColumn, ascending: false)
+        .gte(dateColumn, startAt.toUtc().toIso8601String())
+        .lt(dateColumn, endAt.toUtc().toIso8601String())
+        .order(dateColumn, ascending: false)
         .order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
   });
 
-  /// Returns transactions for [ledgerId] whose `transacted_at` lies in `[startAt, endAt)`.
+  /// Returns transactions for [ledgerId] whose [dateBasis] timestamp lies in `[startAt, endAt)`.
   Future<List<TransactionDto>> getByLedgerId({
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
+    TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
   }) => run(() async {
+    final dateColumn = _columnForDateBasis(dateBasis);
     final rows = await client
         .from(_transactionsTable)
         .select()
         .eq(_ledgerIdColumn, ledgerId)
-        .gte(_transactedAtColumn, startAt.toUtc().toIso8601String())
-        .lt(_transactedAtColumn, endAt.toUtc().toIso8601String())
-        .order(_transactedAtColumn, ascending: false)
+        .gte(dateColumn, startAt.toUtc().toIso8601String())
+        .lt(dateColumn, endAt.toUtc().toIso8601String())
+        .order(dateColumn, ascending: false)
         .order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
   });

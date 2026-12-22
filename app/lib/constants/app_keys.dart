@@ -50,6 +50,15 @@ class _HomeKeys {
 
   /// Identifies the top app bar button that opens the create-transaction dialog.
   String get createTransactionButton => 'homeCreateTransactionButton';
+
+  /// Identifies the total available balance hero card on the Home overview screen.
+  String get overviewTotalBalanceCard => 'homeOverviewTotalBalanceCard';
+
+  /// Identifies the wallet row for [id] on the Home overview screen.
+  String overviewWalletRow(String id) => 'homeOverviewWalletRow_$id';
+
+  /// Identifies the button navigating from Home overview to wallet settings.
+  String get overviewManageWalletsButton => 'homeOverviewManageWalletsButton';
 }
 
 /// Stable identities for the workspace settings screen.
@@ -147,6 +156,9 @@ class _WorkspaceSettingsKeys {
   /// Identifies the wallet opening balance input field in the wallet form dialog.
   String get walletOpeningBalanceField => 'settingsWalletOpeningBalanceField';
 
+  /// Identifies the include-in-total toggle switch in the wallet form dialog.
+  String get walletIncludeInTotalSwitch => 'settingsWalletIncludeInTotalSwitch';
+
   /// Identifies the cancel button in the wallet form dialog.
   String get walletFormCancelButton => 'settingsWalletFormCancelButton';
 
@@ -179,6 +191,9 @@ class _LedgerKeys {
 
   /// Identifies the ledger switcher dropdown in the ledger header.
   String get ledgerSelector => 'ledgerSelector';
+
+  /// Identifies the segmented toggle switching between transaction date and incurred date.
+  String get dateBasisToggle => 'ledgerDateBasisToggle';
 
   /// Identifies the previous-month navigation icon button.
   String get previousMonthButton => 'ledgerPreviousMonthButton';

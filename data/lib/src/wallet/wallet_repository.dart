@@ -37,6 +37,7 @@ class WalletRepositoryImpl extends WalletRepository {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
     int? sortOrder,
   }) {
@@ -46,6 +47,7 @@ class WalletRepositoryImpl extends WalletRepository {
         type: type,
         currencyCode: currencyCode,
         openingBalanceMinor: openingBalanceMinor,
+        includeInTotal: includeInTotal,
         icon: icon,
         sortOrder: sortOrder,
       );
@@ -60,6 +62,7 @@ class WalletRepositoryImpl extends WalletRepository {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
   }) {
     return safeCall(() async {
@@ -69,6 +72,7 @@ class WalletRepositoryImpl extends WalletRepository {
         type: type,
         currencyCode: currencyCode,
         openingBalanceMinor: openingBalanceMinor,
+        includeInTotal: includeInTotal,
         icon: icon,
       );
       return dto.toDomain();

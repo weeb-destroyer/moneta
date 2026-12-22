@@ -103,13 +103,27 @@ void main() {
     when(categoryRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([categoryFood]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
     when(
-      transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
     ).thenReturn(TaskEither.right([currentMonthTx]));
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
     ).thenReturn(TaskEither.right([currentMonthTx]));
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: prevMonth.startAt, endAt: prevMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: prevMonth.startAt,
+        endAt: prevMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
   });
 
@@ -180,7 +194,12 @@ void main() {
   testWidgets('selects a year and month directly from the month picker dialog', (tester) async {
     final targetMonth = LedgerMonth(year: currentMonth.year - 1, month: DateTime.march);
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: targetMonth.startAt, endAt: targetMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: targetMonth.startAt,
+        endAt: targetMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
 
     await pumpHome(tester);
@@ -208,7 +227,12 @@ void main() {
     expect(find.text(targetMonthLabel), findsOneWidget);
     expect(find.text(l10n.ledger_empty_title), findsOneWidget);
     verify(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: targetMonth.startAt, endAt: targetMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: targetMonth.startAt,
+        endAt: targetMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
     ).called(1);
 
     // Reopen month picker and jump back to the current month.
@@ -229,6 +253,7 @@ void main() {
     await tester.tap(find.text(l10n.home_nav_ledger));
     await tester.pumpAndSettle();
 
+    clearInteractions(transactionRepo);
     await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerButton)));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerCancelButton)));
@@ -236,9 +261,14 @@ void main() {
 
     final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
     expect(find.text(currentMonthLabel), findsOneWidget);
-    verify(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
-    ).called(1);
+    verifyNever(
+      transactionRepo.getByLedgerId(
+        ledgerId: anyNamed('ledgerId'),
+        startAt: anyNamed('startAt'),
+        endAt: anyNamed('endAt'),
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    );
   });
 
   testWidgets('allows switching to all ledgers to view transactions across every ledger', (tester) async {
@@ -260,7 +290,11 @@ void main() {
       updatedAt: now,
     );
     when(
-      transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
     ).thenReturn(TaskEither.right([workTx, currentMonthTx]));
 
     await pumpHome(tester);
@@ -278,7 +312,13 @@ void main() {
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(workTx.id))), findsOneWidget);
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
     expect(find.text('Tiếp khách hàng'), findsOneWidget);
-    verify(transactionRepo.getAll(startAt: currentMonth.startAt, endAt: currentMonth.endAt)).called(1);
+    verify(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).called(1);
   });
 
   testWidgets('creates a transaction from the appbar button and refreshes the ledger list', (tester) async {
@@ -301,13 +341,15 @@ void main() {
       updatedAt: now,
     );
 
-    var fetchCount = 0;
+    var created = false;
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
-    ).thenAnswer((_) {
-      fetchCount++;
-      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : [createdTx, currentMonthTx]);
-    });
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenAnswer((_) => TaskEither.right(created ? [createdTx, currentMonthTx] : [currentMonthTx]));
 
     when(
       transactionRepo.create(
@@ -327,7 +369,10 @@ void main() {
         description: 'Mua cà phê văn phòng',
         note: 'Cà phê chiều',
       ),
-    ).thenReturn(TaskEither.right(createdTx));
+    ).thenAnswer((_) {
+      created = true;
+      return TaskEither.right(createdTx);
+    });
 
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
@@ -395,13 +440,15 @@ void main() {
       note: 'Có hóa đơn VAT',
     );
 
-    var fetchCount = 0;
+    var updated = false;
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
-    ).thenAnswer((_) {
-      fetchCount++;
-      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : [updatedTx]);
-    });
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenAnswer((_) => TaskEither.right(updated ? [updatedTx] : [currentMonthTx]));
 
     when(
       transactionRepo.update(
@@ -421,7 +468,10 @@ void main() {
         description: 'Ăn trưa đối tác',
         note: 'Có hóa đơn VAT',
       ),
-    ).thenReturn(TaskEither.right(updatedTx));
+    ).thenAnswer((_) {
+      updated = true;
+      return TaskEither.right(updatedTx);
+    });
 
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
@@ -446,14 +496,19 @@ void main() {
   });
 
   testWidgets('deletes an existing transaction after confirming in the delete dialog', (tester) async {
-    var fetchCount = 0;
+    var deleted = false;
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
-    ).thenAnswer((_) {
-      fetchCount++;
-      return TaskEither.right(fetchCount == 1 ? [currentMonthTx] : const <Transaction>[]);
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenAnswer((_) => TaskEither.right(deleted ? const <Transaction>[] : [currentMonthTx]));
+    when(transactionRepo.delete(currentMonthTx.id)).thenAnswer((_) {
+      deleted = true;
+      return TaskEither.right(unit);
     });
-    when(transactionRepo.delete(currentMonthTx.id)).thenReturn(TaskEither.right(unit));
 
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
@@ -502,7 +557,12 @@ void main() {
       description: 'Cho vay tiền nhà',
     );
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
     ).thenReturn(TaskEither.right([debtTx]));
 
     await pumpHome(tester);
@@ -588,7 +648,12 @@ void main() {
 
     when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash, walletBank]));
     when(
-      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
     ).thenReturn(TaskEither.right([txDay2Expense, txDay2Income, txDay1Transfer, txDay1Expense]));
 
     await pumpHome(tester);
@@ -630,5 +695,59 @@ void main() {
     expect(find.descendant(of: incomeWalletFinder, matching: find.text(walletBank.name)), findsOneWidget);
     expect(tester.getTopLeft(expenseWalletFinder).dx, equals(tester.getTopLeft(incomeWalletFinder).dx));
     expect(tester.getTopLeft(transferWalletFinder).dx, equals(tester.getTopLeft(bankWalletFinder).dx));
+  });
+
+  testWidgets('switches transaction list between transaction date and incurred date', (tester) async {
+    final transactedDay = DateTime(now.year, now.month, 10);
+    final incurredDay = DateTime(now.year, now.month, 4);
+    final splitDateTx = currentMonthTx.copyWith(
+      id: 'tx-split-date',
+      transactedAt: DateTime(transactedDay.year, transactedDay.month, transactedDay.day, 14),
+      incurredAt: DateTime(incurredDay.year, incurredDay.month, incurredDay.day, 19),
+      description: 'Tiệc nhóm thanh toán sau',
+    );
+
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.transactedAt,
+      ),
+    ).thenReturn(TaskEither.right([splitDateTx]));
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenReturn(TaskEither.right([splitDateTx]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    // Default view groups by incurredAt.
+    expect(find.byKey(Key(AppKeys.ledger.dayGroupHeader(incurredDay))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.dayGroupHeader(transactedDay))), findsNothing);
+
+    // Switch to transactedAt view.
+    final toggleFinder = find.byKey(Key(AppKeys.ledger.dateBasisToggle));
+    await tester.tap(find.descendant(of: toggleFinder, matching: find.text(l10n.ledger_dateBasis_transacted)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.dayGroupHeader(transactedDay))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.dayGroupHeader(incurredDay))), findsNothing);
+    verify(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.transactedAt,
+      ),
+    ).called(1);
   });
 }

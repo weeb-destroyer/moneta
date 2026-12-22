@@ -15,6 +15,7 @@ import '../ledger/ledger_view.dart';
 import '../loans/loans_view.dart';
 import '../workspace_settings/workspace_settings_view.dart';
 import 'bloc/home_bloc.dart';
+import 'widgets/home_overview_view.dart';
 import 'widgets/home_sidebar.dart';
 
 /// Hairline thickness for dividers separating the shell chrome from page content.
@@ -103,7 +104,8 @@ class HomeScreen extends StatelessWidget {
       LedgerOperation.load ||
       LedgerOperation.refresh ||
       LedgerOperation.selectLedger ||
-      LedgerOperation.changeMonth => context.l10n.ledger_loadError,
+      LedgerOperation.changeMonth ||
+      LedgerOperation.changeDateBasis => context.l10n.ledger_loadError,
     };
   }
 }
@@ -201,10 +203,11 @@ class _HomeSectionBody extends StatelessWidget {
       selector: (state) => state.activeSection,
       builder: (context, activeSection) {
         return switch (activeSection) {
+          HomeSection.overview => const HomeOverviewView(),
           HomeSection.ledger => const LedgerView(),
           HomeSection.loans => const LoansView(),
           HomeSection.settings => const WorkspaceSettingsView(),
-          HomeSection.overview || HomeSection.budgets => const SizedBox.shrink(),
+          HomeSection.budgets => const SizedBox.shrink(),
         };
       },
     );

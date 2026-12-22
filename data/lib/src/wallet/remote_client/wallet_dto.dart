@@ -32,6 +32,9 @@ abstract class WalletDto with _$WalletDto {
     /// Whether this wallet is archived.
     @JsonKey(name: 'is_archived') required bool isArchived,
 
+    /// Whether this wallet's balance is included in the Home screen total balance.
+    @JsonKey(name: 'include_in_total') @Default(true) bool includeInTotal,
+
     /// Creation timestamp.
     @JsonKey(name: 'created_at') required DateTime createdAt,
 
@@ -77,6 +80,7 @@ extension WalletDtoX on WalletDto {
       color: color,
       sortOrder: sortOrder,
       isArchived: isArchived,
+      includeInTotal: includeInTotal,
       createdAt: createdAt,
       updatedAt: updatedAt,
       transactionCount: sourceCount + destinationCount,

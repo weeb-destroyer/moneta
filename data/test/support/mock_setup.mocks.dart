@@ -8,13 +8,14 @@ import 'dart:async' as _i4;
 import 'package:data/src/base/base.dart' as _i5;
 import 'package:data/src/transaction/remote_client/transaction_api_client.dart'
     as _i3;
-import 'package:data/src/user/local_storage/user_manager.dart' as _i9;
-import 'package:data/src/user/local_storage/user_orm.dart' as _i10;
+import 'package:data/src/user/local_storage/user_manager.dart' as _i10;
+import 'package:data/src/user/local_storage/user_orm.dart' as _i11;
 import 'package:data/src/user/remote_client/user_api_client.dart' as _i6;
-import 'package:flutter/foundation.dart' as _i11;
+import 'package:domain_shared/domain_shared.dart' as _i8;
+import 'package:flutter/foundation.dart' as _i12;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i7;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i8;
+import 'package:mockito/src/dummies.dart' as _i9;
 import 'package:supabase_flutter/supabase_flutter.dart' as _i2;
 
 // ignore_for_file: type=lint
@@ -187,9 +188,14 @@ class MockTransactionApiClient extends _i1.Mock
   _i4.Future<List<_i3.TransactionDto>> getAll({
     required DateTime? startAt,
     required DateTime? endAt,
+    _i8.TransactionDateBasis? dateBasis = _i8.TransactionDateBasis.transactedAt,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#getAll, [], {#startAt: startAt, #endAt: endAt}),
+            Invocation.method(#getAll, [], {
+              #startAt: startAt,
+              #endAt: endAt,
+              #dateBasis: dateBasis,
+            }),
             returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
               <_i3.TransactionDto>[],
             ),
@@ -205,12 +211,14 @@ class MockTransactionApiClient extends _i1.Mock
     required String? ledgerId,
     required DateTime? startAt,
     required DateTime? endAt,
+    _i8.TransactionDateBasis? dateBasis = _i8.TransactionDateBasis.transactedAt,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [], {
               #ledgerId: ledgerId,
               #startAt: startAt,
               #endAt: endAt,
+              #dateBasis: dateBasis,
             }),
             returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
               <_i3.TransactionDto>[],
@@ -279,8 +287,8 @@ class MockTransactionApiClient extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#run, [action]),
             returnValue:
-                _i8.ifNotNull(
-                  _i8.dummyValueOrNull<T>(
+                _i9.ifNotNull(
+                  _i9.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -288,8 +296,8 @@ class MockTransactionApiClient extends _i1.Mock
                 ) ??
                 _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
             returnValueForMissingStub:
-                _i8.ifNotNull(
-                  _i8.dummyValueOrNull<T>(
+                _i9.ifNotNull(
+                  _i9.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -364,8 +372,8 @@ class MockUserApiClient extends _i1.Mock implements _i6.UserApiClient {
       (super.noSuchMethod(
             Invocation.method(#run, [action]),
             returnValue:
-                _i8.ifNotNull(
-                  _i8.dummyValueOrNull<T>(
+                _i9.ifNotNull(
+                  _i9.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -373,8 +381,8 @@ class MockUserApiClient extends _i1.Mock implements _i6.UserApiClient {
                 ) ??
                 _FakeFuture_2<T>(this, Invocation.method(#run, [action])),
             returnValueForMissingStub:
-                _i8.ifNotNull(
-                  _i8.dummyValueOrNull<T>(
+                _i9.ifNotNull(
+                  _i9.dummyValueOrNull<T>(
                     this,
                     Invocation.method(#run, [action]),
                   ),
@@ -415,18 +423,18 @@ class MockUserApiClient extends _i1.Mock implements _i6.UserApiClient {
 /// A class which mocks [UserManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserManager extends _i1.Mock implements _i9.UserManager {
+class MockUserManager extends _i1.Mock implements _i10.UserManager {
   @override
-  _i4.Future<_i10.UserOrm?> getCurrent() =>
+  _i4.Future<_i11.UserOrm?> getCurrent() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrent, []),
-            returnValue: _i4.Future<_i10.UserOrm?>.value(),
-            returnValueForMissingStub: _i4.Future<_i10.UserOrm?>.value(),
+            returnValue: _i4.Future<_i11.UserOrm?>.value(),
+            returnValueForMissingStub: _i4.Future<_i11.UserOrm?>.value(),
           )
-          as _i4.Future<_i10.UserOrm?>);
+          as _i4.Future<_i11.UserOrm?>);
 
   @override
-  _i4.Future<void> save(_i10.UserOrm? user) =>
+  _i4.Future<void> save(_i11.UserOrm? user) =>
       (super.noSuchMethod(
             Invocation.method(#save, [user]),
             returnValue: _i4.Future<void>.value(),
@@ -537,19 +545,19 @@ class MockFlutterSecureStorage extends _i1.Mock
           as _i7.AppleOptions);
 
   @override
-  Map<String, List<_i11.ValueChanged<String?>>> get getListeners =>
+  Map<String, List<_i12.ValueChanged<String?>>> get getListeners =>
       (super.noSuchMethod(
             Invocation.getter(#getListeners),
-            returnValue: <String, List<_i11.ValueChanged<String?>>>{},
+            returnValue: <String, List<_i12.ValueChanged<String?>>>{},
             returnValueForMissingStub:
-                <String, List<_i11.ValueChanged<String?>>>{},
+                <String, List<_i12.ValueChanged<String?>>>{},
           )
-          as Map<String, List<_i11.ValueChanged<String?>>>);
+          as Map<String, List<_i12.ValueChanged<String?>>>);
 
   @override
   void registerListener({
     required String? key,
-    required _i11.ValueChanged<String?>? listener,
+    required _i12.ValueChanged<String?>? listener,
   }) => super.noSuchMethod(
     Invocation.method(#registerListener, [], {#key: key, #listener: listener}),
     returnValueForMissingStub: null,
@@ -558,7 +566,7 @@ class MockFlutterSecureStorage extends _i1.Mock
   @override
   void unregisterListener({
     required String? key,
-    required _i11.ValueChanged<String?>? listener,
+    required _i12.ValueChanged<String?>? listener,
   }) => super.noSuchMethod(
     Invocation.method(#unregisterListener, [], {
       #key: key,
@@ -1218,7 +1226,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               #captchaToken: captchaToken,
             }),
             returnValue: _i4.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#getSSOSignInUrl, [], {
                   #providerId: providerId,
@@ -1229,7 +1237,7 @@ class MockGoTrueClient extends _i1.Mock implements _i2.GoTrueClient {
               ),
             ),
             returnValueForMissingStub: _i4.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#getSSOSignInUrl, [], {
                   #providerId: providerId,
@@ -1677,11 +1685,11 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
   String get accessToken =>
       (super.noSuchMethod(
             Invocation.getter(#accessToken),
-            returnValue: _i8.dummyValue<String>(
+            returnValue: _i9.dummyValue<String>(
               this,
               Invocation.getter(#accessToken),
             ),
-            returnValueForMissingStub: _i8.dummyValue<String>(
+            returnValueForMissingStub: _i9.dummyValue<String>(
               this,
               Invocation.getter(#accessToken),
             ),
@@ -1692,11 +1700,11 @@ class MockSupabaseSession extends _i1.Mock implements _i2.Session {
   String get tokenType =>
       (super.noSuchMethod(
             Invocation.getter(#tokenType),
-            returnValue: _i8.dummyValue<String>(
+            returnValue: _i9.dummyValue<String>(
               this,
               Invocation.getter(#tokenType),
             ),
-            returnValueForMissingStub: _i8.dummyValue<String>(
+            returnValueForMissingStub: _i9.dummyValue<String>(
               this,
               Invocation.getter(#tokenType),
             ),

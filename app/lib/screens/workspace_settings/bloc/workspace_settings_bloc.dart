@@ -523,6 +523,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
           type: event.type,
           currencyCode: event.currencyCode,
           openingBalanceMinor: event.openingBalanceMinor,
+          includeInTotal: event.includeInTotal,
           icon: event.icon,
           sortOrder: nextSortOrder,
         )
@@ -553,6 +554,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
           type: event.type,
           currencyCode: event.currencyCode,
           openingBalanceMinor: event.openingBalanceMinor,
+          includeInTotal: event.includeInTotal,
           icon: event.icon,
         )
         .run();

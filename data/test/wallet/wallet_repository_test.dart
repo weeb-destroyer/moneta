@@ -23,6 +23,7 @@ class _FakeWalletApiClient extends WalletApiClient {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
     int? sortOrder,
   }) async {
@@ -40,6 +41,7 @@ class _FakeWalletApiClient extends WalletApiClient {
     required WalletType type,
     required String currencyCode,
     required int openingBalanceMinor,
+    bool includeInTotal = true,
     String? icon,
   }) async {
     final error = errorToThrow;
@@ -81,7 +83,7 @@ void main() {
   });
 
   group('WalletDto.toDomain', () {
-    test('sums source and destination transaction counts', () {
+    test('sums source and destination transaction counts and defaults includeInTotal to true', () {
       final wallet = sampleDto.toDomain();
 
       expect(wallet.id, 'wallet-1');
@@ -89,7 +91,27 @@ void main() {
       expect(wallet.currencyCode, 'VND');
       expect(wallet.openingBalanceMinor, 5000000);
       expect(wallet.currentBalanceMinor, 4200000);
+      expect(wallet.includeInTotal, isTrue);
       expect(wallet.transactionCount, 5);
+    });
+
+    test('maps include_in_total false to domain Wallet', () {
+      final excludedDto = WalletDto.fromJson(<String, dynamic>{
+        'id': 'wallet-2',
+        'owner_id': 'uid-123',
+        'name': 'Tiết kiệm dài hạn',
+        'type': 'savings',
+        'currency_code': 'VND',
+        'opening_balance_minor': 10000000,
+        'current_balance_minor': 10000000,
+        'sort_order': 3,
+        'is_archived': false,
+        'include_in_total': false,
+        'created_at': timestamp.toIso8601String(),
+        'updated_at': timestamp.toIso8601String(),
+      });
+
+      expect(excludedDto.toDomain().includeInTotal, isFalse);
     });
   });
 

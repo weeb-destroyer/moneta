@@ -40,6 +40,9 @@ abstract class Wallet with _$Wallet {
     /// Whether this wallet is archived and hidden from new entries.
     required bool isArchived,
 
+    /// Whether this wallet's balance is counted toward the total available balance on the Home screen.
+    @Default(true) bool includeInTotal,
+
     /// Timestamp when the wallet was created.
     required DateTime createdAt,
 

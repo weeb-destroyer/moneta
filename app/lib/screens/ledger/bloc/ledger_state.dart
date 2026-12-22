@@ -14,6 +14,9 @@ enum LedgerOperation {
   /// Switching to a different calendar month.
   changeMonth,
 
+  /// Switching between transaction date and incurred date views.
+  changeDateBasis,
+
   /// Creating a new transaction.
   createTransaction,
 
@@ -42,6 +45,9 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Calendar month currently displayed in the ledger view.
     required LedgerMonth selectedMonth,
+
+    /// Timestamp basis used to filter and group transactions in [selectedMonth].
+    @Default(TransactionDateBasis.incurredAt) TransactionDateBasis dateBasis,
 
     /// All ledgers owned by the signed-in user.
     @Default(<Ledger>[]) List<Ledger> ledgers,

@@ -80,6 +80,28 @@
   "home_createTransaction": "Thêm giao dịch",
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "Tính năng đang được phát triển.",
+  "home_overview_emptyWallets": "Chưa có tài khoản hoặc ví nào. Thêm mới trong Cài đặt để theo dõi số dư.",
+  "home_overview_excludedWalletCount": "{count} không tính vào tổng",
+  "@home_overview_excludedWalletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_overview_includedWalletCount": "Tính từ {count} tài khoản",
+  "@home_overview_includedWalletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_overview_loadError": "Không thể tải số dư tài khoản. Vui lòng thử lại.",
+  "home_overview_manageWallets": "Quản lý tài khoản",
+  "home_overview_noIncludedWallets": "Chưa có tài khoản nào được tính vào tổng số tiền.",
+  "home_overview_totalBalanceTitle": "Tổng tài sản",
+  "home_overview_walletsTitle": "Tài khoản & Ví tiền",
   "language_english": "English",
   "language_system": "Theo thiết bị",
   "language_title": "Ngôn ngữ",
@@ -89,6 +111,8 @@
   "ledger_createSuccess": "Đã tạo giao dịch.",
   "ledger_createTitle": "Tạo giao dịch",
   "ledger_currentMonth": "Tháng này",
+  "ledger_dateBasis_incurred": "Ngày phát sinh",
+  "ledger_dateBasis_transacted": "Ngày giao dịch",
   "ledger_deleteConfirmMessage": "Bạn có chắc chắn muốn xóa giao dịch \"{title}\"? Số dư các tài khoản liên quan sẽ được cập nhật tự động.",
   "@ledger_deleteConfirmMessage": {
     "placeholders": {
@@ -138,7 +162,7 @@
   "ledger_form_noteHint": "Mô tả ngắn (không bắt buộc)...",
   "ledger_form_noteLabel": "Ghi chú",
   "ledger_form_sourceWalletLabel": "Từ tài khoản",
-  "ledger_form_transactedDateLabel": "Ngày thực hiện",
+  "ledger_form_transactedDateLabel": "Ngày giao dịch",
   "ledger_form_typeLabel": "Loại giao dịch",
   "ledger_form_walletLabel": "Tài khoản / Ví",
   "ledger_loadError": "Không thể tải danh sách giao dịch. Vui lòng thử lại.",
@@ -302,6 +326,9 @@
   "settings_wallets_openingBalanceHint": "0",
   "settings_wallets_openingBalanceEditHint": "Thay đổi số dư đầu kỳ sẽ tự động điều chỉnh số dư hiện tại.",
   "settings_wallets_openingBalanceInvalid": "Vui lòng nhập số tiền hợp lệ.",
+  "settings_wallets_includeInTotalLabel": "Tính vào tổng số tiền",
+  "settings_wallets_includeInTotalSubtitle": "Tắt nếu không muốn cộng số dư ví này vào tổng tiền ở màn hình chính.",
+  "settings_wallets_excludedFromTotalBadge": "Không tính vào tổng",
   "settings_wallets_createSubmit": "Thêm tài khoản",
   "settings_wallets_editSubmit": "Lưu thay đổi",
   "settings_wallets_deleteTitle": "Xóa tài khoản?",
