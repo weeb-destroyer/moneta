@@ -186,7 +186,8 @@ Vì vậy:
 7. **Hiển thị & thao tác trên ứng dụng (Giai đoạn 1)**:
    - Nút **Thêm giao dịch** hiển thị trên thanh tiêu đề (AppBar) ở mọi mục trong không gian làm việc để ghi nhanh giao dịch `expense`, `income`, hoặc `transfer`.
    - Giao dịch được hiển thị tại màn hình **Sổ cái** (`Sổ cái` / `Ledger`), **mặc định chỉ lọc và hiển thị các giao dịch trong tháng dương lịch hiện tại** theo khoảng nửa mở `[startAt, endAt)` của `transacted_at`, kèm bộ chuyển tháng trước/sau, nút quay nhanh về tháng hiện tại, và tùy chọn **Tất cả sổ cái** để xem gộp giao dịch của mọi sổ (hiển thị kèm tên sổ trên từng dòng và ẩn dải tổng hợp KPI khi các sổ dùng khác đơn vị tiền tệ gốc).
-   - Khi giao dịch có **Nội dung giao dịch** (`description`), nội dung này hiển thị làm tiêu đề chính của dòng giao dịch và danh mục/tuyến chuyển tiền hiển thị ở dòng phụ bên dưới.
+   - Danh sách giao dịch được **nhóm theo ngày** (`transacted_at` theo giờ địa phương, sắp xếp ngày mới nhất lên đầu kèm số lượng giao dịch trong ngày), và **tách thông tin ví** (tên ví hoặc tuyến chuyển tiền `ví nguồn → ví đích`) thành một cột riêng tách biệt khỏi cột nội dung/danh mục.
+   - Khi giao dịch có **Nội dung giao dịch** (`description`), nội dung này hiển thị làm tiêu đề chính của dòng giao dịch và danh mục/loại giao dịch hiển thị ở dòng phụ bên dưới.
    - Mỗi dòng giao dịch trên màn hình **Sổ cái** có nút **Chỉnh sửa** và **Xóa**:
      - **Chỉnh sửa**: mở hộp thoại biểu mẫu với toàn bộ thông tin giao dịch hiện tại được điền sẵn và khóa trường **Sổ cái** (do ràng buộc không cho chuyển giao dịch sang sổ khác). Khi lưu thành công, trigger cơ sở dữ liệu tự động hoàn tác ảnh hưởng số dư cũ và áp dụng ảnh hưởng mới, đồng thời giao diện tải lại số dư ví và danh sách giao dịch trong tháng.
      - **Xóa**: mở hộp thoại xác nhận trước khi xóa vĩnh viễn giao dịch; khi xác nhận, trigger cơ sở dữ liệu tự động hoàn tác biến động số dư ví và giao diện tải lại danh sách giao dịch cùng số dư ví.

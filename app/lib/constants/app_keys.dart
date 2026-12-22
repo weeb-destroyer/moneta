@@ -195,6 +195,13 @@ class _LedgerKeys {
   /// Identifies the rendered row for transaction [id].
   String transactionRow(String id) => 'ledgerTransactionRow_$id';
 
+  /// Identifies the day group header for local calendar [date].
+  String dayGroupHeader(DateTime date) =>
+      'ledgerDayGroupHeader_${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  /// Identifies the dedicated wallet column for transaction [id].
+  String transactionWalletColumn(String id) => 'ledgerTransactionWallet_$id';
+
   /// Identifies the edit icon button for transaction [id].
   String editTransactionButton(String id) => 'ledgerEditTransactionButton_$id';
 

@@ -457,4 +457,116 @@ void main() {
     expect(editButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
     expect(deleteButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
   });
+
+  testWidgets('groups transactions by day and renders wallet in a separate column', (tester) async {
+    final walletBank = Wallet(
+      id: 'wallet-2',
+      ownerId: 'uid-1',
+      name: 'Vietcombank',
+      type: WalletType.bank,
+      currencyCode: 'VND',
+      openingBalanceMinor: 5000000,
+      currentBalanceMinor: 5000000,
+      sortOrder: 2,
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final day1 = DateTime(now.year, now.month, 2);
+    final day2 = DateTime(now.year, now.month, 1);
+
+    final txDay1Expense = currentMonthTx.copyWith(
+      id: 'tx-day1-a',
+      transactedAt: DateTime(day1.year, day1.month, day1.day, 18),
+      incurredAt: DateTime(day1.year, day1.month, day1.day, 18),
+      description: 'Bữa tối',
+    );
+    final txDay1Transfer = Transaction(
+      id: 'tx-day1-b',
+      ledgerId: ledger.id,
+      type: TransactionType.transfer,
+      transactedAt: DateTime(day1.year, day1.month, day1.day, 9),
+      incurredAt: DateTime(day1.year, day1.month, day1.day, 9),
+      walletId: walletCash.id,
+      destinationWalletId: walletBank.id,
+      amountMinor: 500000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 500000,
+      destinationAmountMinor: 500000,
+      destinationCurrencyCode: 'VND',
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final txDay2Expense = currentMonthTx.copyWith(
+      id: 'tx-day2-a',
+      walletId: walletBank.id,
+      transactedAt: DateTime(day2.year, day2.month, day2.day, 12),
+      incurredAt: DateTime(day2.year, day2.month, day2.day, 12),
+      description: 'Cà phê sáng',
+    );
+    final txDay2Income = Transaction(
+      id: 'tx-day2-b',
+      ledgerId: ledger.id,
+      type: TransactionType.income,
+      transactedAt: DateTime(day2.year, day2.month, day2.day, 8),
+      incurredAt: DateTime(day2.year, day2.month, day2.day, 8),
+      walletId: walletBank.id,
+      amountMinor: 25000000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 25000000,
+      categoryId: categoryFood.id,
+      description: 'Lương tháng',
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash, walletBank]));
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenReturn(TaskEither.right([txDay2Expense, txDay2Income, txDay1Transfer, txDay1Expense]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    final day1HeaderFinder = find.byKey(Key(AppKeys.ledger.dayGroupHeader(day1)));
+    final day2HeaderFinder = find.byKey(Key(AppKeys.ledger.dayGroupHeader(day2)));
+    expect(day1HeaderFinder, findsOneWidget);
+    expect(day2HeaderFinder, findsOneWidget);
+
+    // Newer day group appears above older day group.
+    expect(tester.getTopLeft(day1HeaderFinder).dy, lessThan(tester.getTopLeft(day2HeaderFinder).dy));
+    expect(
+      find.descendant(of: day1HeaderFinder, matching: find.text(l10n.settings_transactionCount(2))),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: day2HeaderFinder, matching: find.text(l10n.settings_transactionCount(2))),
+      findsOneWidget,
+    );
+
+    // Wallet is rendered inside its dedicated column for expense, income, and transfer rows, aligned vertically.
+    final expenseWalletFinder = find.byKey(Key(AppKeys.ledger.transactionWalletColumn(txDay1Expense.id)));
+    final transferWalletFinder = find.byKey(Key(AppKeys.ledger.transactionWalletColumn(txDay1Transfer.id)));
+    final bankWalletFinder = find.byKey(Key(AppKeys.ledger.transactionWalletColumn(txDay2Expense.id)));
+    final incomeWalletFinder = find.byKey(Key(AppKeys.ledger.transactionWalletColumn(txDay2Income.id)));
+    expect(find.descendant(of: expenseWalletFinder, matching: find.text(walletCash.name)), findsOneWidget);
+    expect(
+      find.descendant(
+        of: transferWalletFinder,
+        matching: find.text(l10n.ledger_transfer_route(walletCash.name, walletBank.name)),
+      ),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: bankWalletFinder, matching: find.text(walletBank.name)), findsOneWidget);
+    expect(find.descendant(of: incomeWalletFinder, matching: find.text(walletBank.name)), findsOneWidget);
+    expect(tester.getTopLeft(expenseWalletFinder).dx, equals(tester.getTopLeft(incomeWalletFinder).dx));
+    expect(tester.getTopLeft(transferWalletFinder).dx, equals(tester.getTopLeft(bankWalletFinder).dx));
+  });
 }

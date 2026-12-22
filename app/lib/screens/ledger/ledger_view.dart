@@ -33,8 +33,14 @@ const _positivePrefix = '+';
 /// Prefix sign for negative expense amounts.
 const _negativePrefix = '-';
 
-/// Separator between wallet name and note in a transaction subtitle.
+/// Separator between ledger name and category in a transaction subtitle.
 const _subtitleSeparator = ' · ';
+
+/// Fixed width for the dedicated wallet column on medium and expanded viewports.
+const _walletColumnWidth = 176.0;
+
+/// Fixed width for the right-aligned amount column on medium and expanded viewports.
+const _amountColumnWidth = 148.0;
 
 /// Opens the create-transaction modal dialog and dispatches [LedgerEvent.transactionCreated] on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
@@ -594,23 +600,32 @@ class _LedgerTransactionsCard extends StatelessWidget {
                   );
                 }
 
+                final dayGroups = LedgerDayGroup.groupTransactions(data.transactions);
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (var index = 0; index < data.transactions.length; index++) ...[
-                      _TransactionListRow(
-                        transaction: data.transactions[index],
-                        ledgerName: data.showAllLedgers
-                            ? data.ledgerById[data.transactions[index].ledgerId]?.name
-                            : null,
-                        categoryById: data.categoryById,
-                        walletById: data.walletById,
+                    for (var groupIndex = 0; groupIndex < dayGroups.length; groupIndex++) ...[
+                      if (groupIndex > 0) AppGaps.items,
+                      _DayGroupHeader(
+                        date: dayGroups[groupIndex].date,
+                        transactionCount: dayGroups[groupIndex].transactions.length,
                         dateFormat: dateFormat,
-                        isBusy: data.isLoading,
                       ),
-                      if (index < data.transactions.length - 1)
-                        Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                      for (var txIndex = 0; txIndex < dayGroups[groupIndex].transactions.length; txIndex++) ...[
+                        _TransactionListRow(
+                          transaction: dayGroups[groupIndex].transactions[txIndex],
+                          ledgerName: data.showAllLedgers
+                              ? data.ledgerById[dayGroups[groupIndex].transactions[txIndex].ledgerId]?.name
+                              : null,
+                          categoryById: data.categoryById,
+                          walletById: data.walletById,
+                          isBusy: data.isLoading,
+                        ),
+                        if (txIndex < dayGroups[groupIndex].transactions.length - 1)
+                          Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
+                      ],
                     ],
                   ],
                 );
@@ -623,14 +638,67 @@ class _LedgerTransactionsCard extends StatelessWidget {
   }
 }
 
-/// Single transaction row showing direction badge, category or transfer route, wallet, date, note, amount, and actions.
+/// Section header for a group of transactions occurring on the same calendar day.
+class _DayGroupHeader extends StatelessWidget {
+  /// Creates a day group header.
+  const _DayGroupHeader({required this.date, required this.transactionCount, required this.dateFormat});
+
+  /// Local calendar date for this group.
+  final DateTime date;
+
+  /// Number of transactions in this day group.
+  final int transactionCount;
+
+  /// Localized short date formatter.
+  final DateFormat dateFormat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+
+    return Padding(
+      key: Key(AppKeys.ledger.dayGroupHeader(date)),
+      padding: AppInsets.compactDivider,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: AppCorner.compactControl),
+        child: Padding(
+          padding: AppInsets.segmentedTab,
+          child: Row(
+            children: [
+              Icon(LucideIcons.calendar, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+              AppGaps.inlineItems,
+              Expanded(
+                child: Text(
+                  dateFormat.format(date),
+                  maxLines: _singleLine,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.labelLarge?.semiBold.copyWith(
+                    color: colors.onSurface,
+                    fontFamily: AppFontFamily.mono,
+                  ),
+                ),
+              ),
+              AppGaps.inlineItems,
+              Text(
+                l10n.settings_transactionCount(transactionCount),
+                style: context.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Single transaction row showing direction badge, category or description, dedicated wallet column, amount, and actions.
 class _TransactionListRow extends StatelessWidget {
   /// Creates a transaction row.
   const _TransactionListRow({
     required this.transaction,
     required this.categoryById,
     required this.walletById,
-    required this.dateFormat,
     required this.isBusy,
     this.ledgerName,
   });
@@ -647,9 +715,6 @@ class _TransactionListRow extends StatelessWidget {
   /// Active ledger wallets indexed by ID.
   final Map<String, Wallet> walletById;
 
-  /// Localized short date formatter.
-  final DateFormat dateFormat;
-
   /// Whether an asynchronous ledger operation is currently in progress.
   final bool isBusy;
 
@@ -663,21 +728,17 @@ class _TransactionListRow extends StatelessWidget {
     final destWalletName = transaction.destinationWalletId != null
         ? (walletById[transaction.destinationWalletId!]?.name ?? l10n.ledger_unknownWallet)
         : null;
+    final walletLabel = transaction.type == TransactionType.transfer
+        ? l10n.ledger_transfer_route(sourceWalletName, destWalletName ?? l10n.ledger_unknownWallet)
+        : sourceWalletName;
 
-    final categoryOrTransferLabel = _resolveCategoryOrTransferLabel(
-      context,
-      sourceWalletName: sourceWalletName,
-      destinationWalletName: destWalletName,
-    );
+    final categoryOrTypeLabel = _resolveCategoryOrTypeLabel(context);
     final description = transaction.description?.trim();
     final hasDescription = description != null && description.isNotEmpty;
-    final title = hasDescription ? description : categoryOrTransferLabel;
-    final formattedDate = dateFormat.format(transaction.transactedAt.toLocal());
+    final title = hasDescription ? description : categoryOrTypeLabel;
     final subtitleParts = <String>[
       if (ledgerName != null && ledgerName!.isNotEmpty) ledgerName!,
-      if (hasDescription) categoryOrTransferLabel,
-      if (transaction.type != TransactionType.transfer) sourceWalletName,
-      formattedDate,
+      if (hasDescription) categoryOrTypeLabel,
     ];
     final subtitle = subtitleParts.join(_subtitleSeparator);
 
@@ -755,13 +816,15 @@ class _TransactionListRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: context.textTheme.bodyMedium?.semiBold.copyWith(color: colors.onSurface),
         ),
-        AppGaps.textPair,
-        Text(
-          subtitle,
-          maxLines: _singleLine,
-          overflow: TextOverflow.ellipsis,
-          style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-        ),
+        if (subtitle.isNotEmpty) ...[
+          AppGaps.textPair,
+          Text(
+            subtitle,
+            maxLines: _singleLine,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
         if (note != null && note.isNotEmpty) ...[
           AppGaps.textPair,
           Text(
@@ -772,6 +835,11 @@ class _TransactionListRow extends StatelessWidget {
           ),
         ],
       ],
+    );
+
+    final walletColumn = _WalletColumn(
+      key: Key(AppKeys.ledger.transactionWalletColumn(transaction.id)),
+      label: walletLabel,
     );
 
     final amountText = Text(
@@ -820,7 +888,14 @@ class _TransactionListRow extends StatelessWidget {
                   ],
                 ),
                 AppGaps.items,
-                amountText,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: walletColumn),
+                    AppGaps.inlineControl,
+                    amountText,
+                  ],
+                ),
               ],
             );
           }
@@ -832,7 +907,12 @@ class _TransactionListRow extends StatelessWidget {
               AppGaps.inlineControl,
               Expanded(child: transactionInfo),
               AppGaps.inlineControl,
-              amountText,
+              SizedBox(width: _walletColumnWidth, child: walletColumn),
+              AppGaps.inlineControl,
+              SizedBox(
+                width: _amountColumnWidth,
+                child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: amountText),
+              ),
               AppGaps.inlineItems,
               actionButtons,
             ],
@@ -842,17 +922,10 @@ class _TransactionListRow extends StatelessWidget {
     );
   }
 
-  /// Resolves the category hierarchy or transfer route label for [transaction].
-  String _resolveCategoryOrTransferLabel(
-    BuildContext context, {
-    required String sourceWalletName,
-    required String? destinationWalletName,
-  }) {
+  /// Resolves the category hierarchy or transaction type label for [transaction].
+  String _resolveCategoryOrTypeLabel(BuildContext context) {
     final l10n = context.l10n;
-    if (transaction.type == TransactionType.transfer) {
-      return l10n.ledger_transfer_route(sourceWalletName, destinationWalletName ?? l10n.ledger_unknownWallet);
-    }
-    if (transaction.type.isDebtCashFlow) {
+    if (transaction.type == TransactionType.transfer || transaction.type.isDebtCashFlow) {
       return l10n.transactionTypeLabel(transaction.type);
     }
 
@@ -865,5 +938,35 @@ class _TransactionListRow extends StatelessWidget {
       return '${parent.name}$_subcategorySeparator${category.name}';
     }
     return category.name;
+  }
+}
+
+/// Dedicated column cell displaying the transaction's wallet or transfer route.
+class _WalletColumn extends StatelessWidget {
+  /// Creates a wallet column cell.
+  const _WalletColumn({required this.label, super.key});
+
+  /// Wallet name or transfer route text.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(LucideIcons.wallet, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+        AppGaps.inlineItems,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: _singleLine,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
   }
 }
