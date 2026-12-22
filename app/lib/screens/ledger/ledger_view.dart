@@ -12,6 +12,7 @@ import '../../models/models.dart';
 import '../../widgets/widgets.dart';
 import 'bloc/ledger_bloc.dart';
 import 'models/models.dart';
+import 'widgets/month_picker_dialog.dart';
 import 'widgets/transaction_delete_dialog.dart';
 import 'widgets/transaction_form_dialog.dart';
 
@@ -194,13 +195,22 @@ class _LedgerViewState extends State<LedgerView> {
   }
 }
 
-/// Top control bar hosting the ledger selector and calendar month switcher.
+/// Top control bar hosting the ledger selector and calendar month picker.
 class _LedgerHeaderControls extends StatelessWidget {
   /// Creates the ledger header controls.
   const _LedgerHeaderControls({required this.isCompact});
 
   /// Whether controls should wrap vertically for narrow viewports.
   final bool isCompact;
+
+  /// Opens the month picker dialog and dispatches [LedgerEvent.monthChanged] when a new month is chosen.
+  Future<void> _openMonthPicker(BuildContext context, LedgerMonth selectedMonth) async {
+    final bloc = context.read<LedgerBloc>();
+    final pickedMonth = await showLedgerMonthPickerDialog(context, initialMonth: selectedMonth);
+    if (pickedMonth == null || pickedMonth == selectedMonth || bloc.isClosed) return;
+
+    bloc.add(LedgerEvent.monthChanged(pickedMonth));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +232,6 @@ class _LedgerHeaderControls extends StatelessWidget {
       ),
       builder: (context, view) {
         final monthLabel = monthFormat.format(view.selectedMonth.startAt);
-        final isCurrentMonth = view.selectedMonth.isCurrentMonth();
         final activeSelection = view.showAllLedgers ? null : view.selectedLedger?.id;
 
         final ledgerDropdown = view.ledgers.isEmpty
@@ -251,60 +260,74 @@ class _LedgerHeaderControls extends StatelessWidget {
                 ),
               );
 
-        final monthControls = Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppGapSize.inlineItems,
-          runSpacing: AppGapSize.inlineItems,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLowest,
-                borderRadius: AppCorner.compactControl,
-                border: Border.all(color: colors.outlineVariant, width: _hairlineWidth),
+        final monthControls = DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLowest,
+            borderRadius: AppCorner.compactControl,
+            border: Border.all(color: colors.outlineVariant, width: _hairlineWidth),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: Key(AppKeys.ledger.previousMonthButton),
+                tooltip: l10n.ledger_previousMonth,
+                onPressed: view.isLoading
+                    ? null
+                    : () => context.read<LedgerBloc>().add(LedgerEvent.monthChanged(view.selectedMonth.previous)),
+                icon: Icon(LucideIcons.chevronLeft, size: AppSize.smallIconSize, color: colors.onSurface),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    key: Key(AppKeys.ledger.previousMonthButton),
-                    tooltip: l10n.ledger_previousMonth,
-                    onPressed: view.isLoading
-                        ? null
-                        : () => context.read<LedgerBloc>().add(LedgerEvent.monthChanged(view.selectedMonth.previous)),
-                    icon: Icon(LucideIcons.chevronLeft, size: AppSize.smallIconSize, color: colors.onSurface),
-                  ),
-                  Padding(
-                    padding: AppInsets.segmentedTab,
-                    child: Text(
-                      monthLabel,
-                      style: context.textTheme.titleSmall?.semiBold.copyWith(
-                        color: colors.onSurface,
-                        fontFamily: AppFontFamily.mono,
+              Tooltip(
+                message: l10n.common_selectMonth,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    key: Key(AppKeys.ledger.monthPickerButton),
+                    borderRadius: AppCorner.compactControl,
+                    onTap: view.isLoading ? null : () => _openMonthPicker(context, view.selectedMonth),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: AppSize.buttonHeight),
+                      child: Padding(
+                        padding: AppInsets.segmentedTab,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              LucideIcons.calendar,
+                              size: AppSize.smallIconSize,
+                              color: view.isLoading ? colors.outline : colors.onSurfaceVariant,
+                            ),
+                            AppGaps.inlineItems,
+                            Text(
+                              monthLabel,
+                              style: context.textTheme.titleSmall?.semiBold.copyWith(
+                                color: view.isLoading ? colors.outline : colors.onSurface,
+                                fontFamily: AppFontFamily.mono,
+                              ),
+                            ),
+                            AppGaps.tightInlineItems,
+                            Icon(
+                              LucideIcons.chevronDown,
+                              size: AppSize.smallIconSize,
+                              color: view.isLoading ? colors.outline : colors.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  IconButton(
-                    key: Key(AppKeys.ledger.nextMonthButton),
-                    tooltip: l10n.ledger_nextMonth,
-                    onPressed: view.isLoading
-                        ? null
-                        : () => context.read<LedgerBloc>().add(LedgerEvent.monthChanged(view.selectedMonth.next)),
-                    icon: Icon(LucideIcons.chevronRight, size: AppSize.smallIconSize, color: colors.onSurface),
-                  ),
-                ],
+                ),
               ),
-            ),
-            if (!isCurrentMonth)
-              AppButton(
-                key: Key(AppKeys.ledger.currentMonthButton),
-                variant: AppButtonVariant.secondary,
-                size: AppButtonSize.small,
-                label: l10n.ledger_currentMonth,
+              IconButton(
+                key: Key(AppKeys.ledger.nextMonthButton),
+                tooltip: l10n.ledger_nextMonth,
                 onPressed: view.isLoading
                     ? null
-                    : () => context.read<LedgerBloc>().add(LedgerEvent.monthChanged(LedgerMonth.current())),
+                    : () => context.read<LedgerBloc>().add(LedgerEvent.monthChanged(view.selectedMonth.next)),
+                icon: Icon(LucideIcons.chevronRight, size: AppSize.smallIconSize, color: colors.onSurface),
               ),
-          ],
+            ],
+          ),
         );
 
         if (isCompact) {
@@ -312,7 +335,7 @@ class _LedgerHeaderControls extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (view.ledgers.isNotEmpty) ...[ledgerDropdown, AppGaps.formField],
-              monthControls,
+              Align(alignment: AlignmentDirectional.centerStart, child: monthControls),
             ],
           );
         }

@@ -168,7 +168,6 @@ void main() {
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
     expect(find.text('Ăn uống'), findsOneWidget);
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
-    expect(find.byKey(Key(AppKeys.ledger.currentMonthButton)), findsNothing);
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.previousMonthButton)));
     await tester.pumpAndSettle();
@@ -176,7 +175,70 @@ void main() {
     final prevMonthLabel = DateFormat(l10n.settings_monthYear).format(prevMonth.startAt);
     expect(find.text(prevMonthLabel), findsOneWidget);
     expect(find.text(l10n.ledger_empty_title), findsOneWidget);
-    expect(find.byKey(Key(AppKeys.ledger.currentMonthButton)), findsOneWidget);
+  });
+
+  testWidgets('selects a year and month directly from the month picker dialog', (tester) async {
+    final targetMonth = LedgerMonth(year: currentMonth.year - 1, month: DateTime.march);
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: targetMonth.startAt, endAt: targetMonth.endAt),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    // Open month picker dialog.
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.common_selectMonth), findsOneWidget);
+    expect(find.text('${currentMonth.year}'), findsOneWidget);
+
+    // Navigate to previous year and select March.
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerPreviousYearButton)));
+    await tester.pumpAndSettle();
+    expect(find.text('${targetMonth.year}'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerOption(DateTime.march))));
+    await tester.pumpAndSettle();
+
+    final targetMonthLabel = DateFormat(l10n.settings_monthYear).format(targetMonth.startAt);
+    expect(find.text(targetMonthLabel), findsOneWidget);
+    expect(find.text(l10n.ledger_empty_title), findsOneWidget);
+    verify(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: targetMonth.startAt, endAt: targetMonth.endAt),
+    ).called(1);
+
+    // Reopen month picker and jump back to the current month.
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerButton)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerCurrentMonthButton)));
+    await tester.pumpAndSettle();
+
+    final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
+    expect(find.text(currentMonthLabel), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
+  });
+
+  testWidgets('canceling the month picker keeps the active month unchanged', (tester) async {
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerButton)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(AppKeys.ledger.monthPickerCancelButton)));
+    await tester.pumpAndSettle();
+
+    final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
+    expect(find.text(currentMonthLabel), findsOneWidget);
+    verify(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).called(1);
   });
 
   testWidgets('allows switching to all ledgers to view transactions across every ledger', (tester) async {

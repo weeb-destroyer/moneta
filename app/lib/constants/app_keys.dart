@@ -183,11 +183,26 @@ class _LedgerKeys {
   /// Identifies the previous-month navigation icon button.
   String get previousMonthButton => 'ledgerPreviousMonthButton';
 
+  /// Identifies the month picker trigger button in the ledger header.
+  String get monthPickerButton => 'ledgerMonthPickerButton';
+
   /// Identifies the next-month navigation icon button.
   String get nextMonthButton => 'ledgerNextMonthButton';
 
-  /// Identifies the quick-jump button returning to the current month.
-  String get currentMonthButton => 'ledgerCurrentMonthButton';
+  /// Identifies the previous-year button inside the month picker dialog.
+  String get monthPickerPreviousYearButton => 'ledgerMonthPickerPreviousYearButton';
+
+  /// Identifies the next-year button inside the month picker dialog.
+  String get monthPickerNextYearButton => 'ledgerMonthPickerNextYearButton';
+
+  /// Identifies a selectable calendar month tile (`1`..`12`) inside the month picker dialog.
+  String monthPickerOption(int month) => 'ledgerMonthPickerOption_$month';
+
+  /// Identifies the current-month quick-jump button inside the month picker dialog.
+  String get monthPickerCurrentMonthButton => 'ledgerMonthPickerCurrentMonthButton';
+
+  /// Identifies the cancel button inside the month picker dialog.
+  String get monthPickerCancelButton => 'ledgerMonthPickerCancelButton';
 
   /// Identifies the create-transaction button shown in the empty state.
   String get emptyCreateButton => 'ledgerEmptyCreateButton';
