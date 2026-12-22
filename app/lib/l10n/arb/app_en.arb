@@ -457,6 +457,22 @@
       }
     }
   },
+  "loans_totalInterestCollected": "Interest collected: {amount}",
+  "@loans_totalInterestCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_totalInterestPaid": "Interest paid: {amount}",
+  "@loans_totalInterestPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "loans_form_createTitle": "Add loan / debt",
   "loans_form_editTitle": "Edit loan",
   "loans_form_contactLabel": "Contact",

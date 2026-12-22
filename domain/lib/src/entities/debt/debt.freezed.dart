@@ -327,7 +327,9 @@ mixin _$Debt {
  DateTime get createdAt;/// Last update timestamp.
  DateTime get updatedAt;/// Optional expected due date.
  DateTime? get dueAt;/// Optional linked origination transaction (`lend` / `borrow`), `null` for legacy debts.
- String? get originTransactionId;/// Optional free-form note.
+ String? get originTransactionId;/// Ledger identifier of the linked origination transaction, when available.
+ String? get originLedgerId;/// Wallet identifier of the linked origination transaction, when available.
+ String? get originWalletId;/// Optional free-form note.
  String? get note;/// Recorded settlements ordered newest first.
  List<DebtSettlement> get settlements;
 /// Create a copy of Debt
@@ -340,16 +342,16 @@ $DebtCopyWith<Debt> get copyWith => _$DebtCopyWithImpl<Debt>(this as Debt, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Debt&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.settlements, settlements));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Debt&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.originLedgerId, originLedgerId) || other.originLedgerId == originLedgerId)&&(identical(other.originWalletId, originWalletId) || other.originWalletId == originWalletId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.settlements, settlements));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,note,const DeepCollectionEquality().hash(settlements));
+int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,originLedgerId,originWalletId,note,const DeepCollectionEquality().hash(settlements));
 
 @override
 String toString() {
-  return 'Debt(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, note: $note, settlements: $settlements)';
+  return 'Debt(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, originLedgerId: $originLedgerId, originWalletId: $originWalletId, note: $note, settlements: $settlements)';
 }
 
 
@@ -360,7 +362,7 @@ abstract mixin class $DebtCopyWith<$Res>  {
   factory $DebtCopyWith(Debt value, $Res Function(Debt) _then) = _$DebtCopyWithImpl;
 @useResult
 $Res call({
- String id, String ownerId, String contactId, DebtDirection direction, String title, String currencyCode, int principalMinor, int remainingMinor, DateTime issuedAt, DebtStatus status, DateTime createdAt, DateTime updatedAt, DateTime? dueAt, String? originTransactionId, String? note, List<DebtSettlement> settlements
+ String id, String ownerId, String contactId, DebtDirection direction, String title, String currencyCode, int principalMinor, int remainingMinor, DateTime issuedAt, DebtStatus status, DateTime createdAt, DateTime updatedAt, DateTime? dueAt, String? originTransactionId, String? originLedgerId, String? originWalletId, String? note, List<DebtSettlement> settlements
 });
 
 
@@ -377,7 +379,7 @@ class _$DebtCopyWithImpl<$Res>
 
 /// Create a copy of Debt
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? note = freezed,Object? settlements = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? originLedgerId = freezed,Object? originWalletId = freezed,Object? note = freezed,Object? settlements = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -393,6 +395,8 @@ as DebtStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // igno
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,originTransactionId: freezed == originTransactionId ? _self.originTransactionId : originTransactionId // ignore: cast_nullable_to_non_nullable
+as String?,originLedgerId: freezed == originLedgerId ? _self.originLedgerId : originLedgerId // ignore: cast_nullable_to_non_nullable
+as String?,originWalletId: freezed == originWalletId ? _self.originWalletId : originWalletId // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,settlements: null == settlements ? _self.settlements : settlements // ignore: cast_nullable_to_non_nullable
 as List<DebtSettlement>,
@@ -480,10 +484,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? note,  List<DebtSettlement> settlements)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? originLedgerId,  String? originWalletId,  String? note,  List<DebtSettlement> settlements)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Debt() when $default != null:
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originLedgerId,_that.originWalletId,_that.note,_that.settlements);case _:
   return orElse();
 
 }
@@ -501,10 +505,10 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? note,  List<DebtSettlement> settlements)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? originLedgerId,  String? originWalletId,  String? note,  List<DebtSettlement> settlements)  $default,) {final _that = this;
 switch (_that) {
 case _Debt():
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originLedgerId,_that.originWalletId,_that.note,_that.settlements);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -521,10 +525,10 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? note,  List<DebtSettlement> settlements)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ownerId,  String contactId,  DebtDirection direction,  String title,  String currencyCode,  int principalMinor,  int remainingMinor,  DateTime issuedAt,  DebtStatus status,  DateTime createdAt,  DateTime updatedAt,  DateTime? dueAt,  String? originTransactionId,  String? originLedgerId,  String? originWalletId,  String? note,  List<DebtSettlement> settlements)?  $default,) {final _that = this;
 switch (_that) {
 case _Debt() when $default != null:
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originLedgerId,_that.originWalletId,_that.note,_that.settlements);case _:
   return null;
 
 }
@@ -536,7 +540,7 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 
 
 class _Debt implements Debt {
-  const _Debt({required this.id, required this.ownerId, required this.contactId, required this.direction, required this.title, required this.currencyCode, required this.principalMinor, required this.remainingMinor, required this.issuedAt, required this.status, required this.createdAt, required this.updatedAt, this.dueAt, this.originTransactionId, this.note, final  List<DebtSettlement> settlements = const <DebtSettlement>[]}): _settlements = settlements;
+  const _Debt({required this.id, required this.ownerId, required this.contactId, required this.direction, required this.title, required this.currencyCode, required this.principalMinor, required this.remainingMinor, required this.issuedAt, required this.status, required this.createdAt, required this.updatedAt, this.dueAt, this.originTransactionId, this.originLedgerId, this.originWalletId, this.note, final  List<DebtSettlement> settlements = const <DebtSettlement>[]}): _settlements = settlements;
   
 
 /// Unique debt identifier (UUID).
@@ -567,6 +571,10 @@ class _Debt implements Debt {
 @override final  DateTime? dueAt;
 /// Optional linked origination transaction (`lend` / `borrow`), `null` for legacy debts.
 @override final  String? originTransactionId;
+/// Ledger identifier of the linked origination transaction, when available.
+@override final  String? originLedgerId;
+/// Wallet identifier of the linked origination transaction, when available.
+@override final  String? originWalletId;
 /// Optional free-form note.
 @override final  String? note;
 /// Recorded settlements ordered newest first.
@@ -589,16 +597,16 @@ _$DebtCopyWith<_Debt> get copyWith => __$DebtCopyWithImpl<_Debt>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Debt&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._settlements, _settlements));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Debt&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.originLedgerId, originLedgerId) || other.originLedgerId == originLedgerId)&&(identical(other.originWalletId, originWalletId) || other.originWalletId == originWalletId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._settlements, _settlements));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,note,const DeepCollectionEquality().hash(_settlements));
+int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,originLedgerId,originWalletId,note,const DeepCollectionEquality().hash(_settlements));
 
 @override
 String toString() {
-  return 'Debt(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, note: $note, settlements: $settlements)';
+  return 'Debt(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, originLedgerId: $originLedgerId, originWalletId: $originWalletId, note: $note, settlements: $settlements)';
 }
 
 
@@ -609,7 +617,7 @@ abstract mixin class _$DebtCopyWith<$Res> implements $DebtCopyWith<$Res> {
   factory _$DebtCopyWith(_Debt value, $Res Function(_Debt) _then) = __$DebtCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String ownerId, String contactId, DebtDirection direction, String title, String currencyCode, int principalMinor, int remainingMinor, DateTime issuedAt, DebtStatus status, DateTime createdAt, DateTime updatedAt, DateTime? dueAt, String? originTransactionId, String? note, List<DebtSettlement> settlements
+ String id, String ownerId, String contactId, DebtDirection direction, String title, String currencyCode, int principalMinor, int remainingMinor, DateTime issuedAt, DebtStatus status, DateTime createdAt, DateTime updatedAt, DateTime? dueAt, String? originTransactionId, String? originLedgerId, String? originWalletId, String? note, List<DebtSettlement> settlements
 });
 
 
@@ -626,7 +634,7 @@ class __$DebtCopyWithImpl<$Res>
 
 /// Create a copy of Debt
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? note = freezed,Object? settlements = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? originLedgerId = freezed,Object? originWalletId = freezed,Object? note = freezed,Object? settlements = null,}) {
   return _then(_Debt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -642,6 +650,8 @@ as DebtStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // igno
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,originTransactionId: freezed == originTransactionId ? _self.originTransactionId : originTransactionId // ignore: cast_nullable_to_non_nullable
+as String?,originLedgerId: freezed == originLedgerId ? _self.originLedgerId : originLedgerId // ignore: cast_nullable_to_non_nullable
+as String?,originWalletId: freezed == originWalletId ? _self.originWalletId : originWalletId // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,settlements: null == settlements ? _self._settlements : settlements // ignore: cast_nullable_to_non_nullable
 as List<DebtSettlement>,

@@ -13,8 +13,9 @@ class DebtApiClient extends RemoteClient {
   /// Supabase table storing tracked debts.
   static const _debtsTable = 'debts';
 
-  /// PostgREST select projection embedding nested settlement rows.
-  static const _selectWithSettlements = '*, debt_settlements(*)';
+  /// PostgREST select projection embedding nested settlement rows and origin transaction scope.
+  static const _selectWithSettlements =
+      '*, debt_settlements(*), origin_transaction:transactions!origin_transaction_id(ledger_id, wallet_id)';
 
   /// RPC creating a debt and optional originating cash-flow transaction atomically.
   static const _createDebtRpc = 'create_debt';

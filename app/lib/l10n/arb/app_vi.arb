@@ -457,6 +457,22 @@
       }
     }
   },
+  "loans_totalInterestCollected": "Lãi đã thu: {amount}",
+  "@loans_totalInterestCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_totalInterestPaid": "Lãi đã trả: {amount}",
+  "@loans_totalInterestPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "loans_form_createTitle": "Thêm khoản vay / nợ",
   "loans_form_editTitle": "Chỉnh sửa khoản nợ",
   "loans_form_contactLabel": "Người liên hệ",

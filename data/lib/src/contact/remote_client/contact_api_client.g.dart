@@ -17,13 +17,14 @@ _ContactDto _$ContactDtoFromJson(Map<String, dynamic> json) => _ContactDto(
   note: json['note'] as String?,
 );
 
-Map<String, dynamic> _$ContactDtoToJson(_ContactDto instance) => <String, dynamic>{
-  'id': instance.id,
-  'owner_id': instance.ownerId,
-  'name': instance.name,
-  'is_archived': instance.isArchived,
-  'created_at': instance.createdAt.toIso8601String(),
-  'updated_at': instance.updatedAt.toIso8601String(),
-  'phone': instance.phone,
-  'note': instance.note,
-};
+Map<String, dynamic> _$ContactDtoToJson(_ContactDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'owner_id': instance.ownerId,
+      'name': instance.name,
+      'is_archived': instance.isArchived,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+      'phone': instance.phone,
+      'note': instance.note,
+    };

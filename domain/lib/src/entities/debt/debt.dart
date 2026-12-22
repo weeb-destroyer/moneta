@@ -89,6 +89,12 @@ abstract class Debt with _$Debt {
     /// Optional linked origination transaction (`lend` / `borrow`), `null` for legacy debts.
     String? originTransactionId,
 
+    /// Ledger identifier of the linked origination transaction, when available.
+    String? originLedgerId,
+
+    /// Wallet identifier of the linked origination transaction, when available.
+    String? originWalletId,
+
     /// Optional free-form note.
     String? note,
 

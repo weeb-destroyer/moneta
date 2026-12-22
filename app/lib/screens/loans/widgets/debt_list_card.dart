@@ -84,6 +84,7 @@ class _DebtItemTileState extends State<DebtItemTile> {
     final isReceivable = debt.direction == DebtDirection.receivable;
     final isSettled = debt.status == DebtStatus.settled;
     final paidMinor = debt.principalMinor - debt.remainingMinor;
+    final totalInterestMinor = debt.settlements.fold<int>(0, (sum, settlement) => sum + settlement.interestMinor);
     final progress = debt.principalMinor == 0 ? 1.0 : (paidMinor / debt.principalMinor).clamp(0.0, 1.0);
     final accentColor = isReceivable ? financial.positive : financial.negative;
     final badgeBg = isReceivable ? financial.positiveContainer : financial.negativeContainer;
@@ -197,15 +198,34 @@ class _DebtItemTileState extends State<DebtItemTile> {
             spacing: AppGapSize.inlineItems,
             runSpacing: AppGapSize.inlineItems,
             children: [
-              Text(
-                l10n.loans_progress_label(
-                  formatMinorCurrency(paidMinor, debt.currencyCode),
-                  formatMinorCurrency(debt.principalMinor, debt.currencyCode),
-                ),
-                style: context.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontFamily: AppFontFamily.mono,
-                ),
+              Wrap(
+                spacing: AppGapSize.inlineItems,
+                runSpacing: AppGapSize.textPair,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n.loans_progress_label(
+                      formatMinorCurrency(paidMinor, debt.currencyCode),
+                      formatMinorCurrency(debt.principalMinor, debt.currencyCode),
+                    ),
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontFamily: AppFontFamily.mono,
+                    ),
+                  ),
+                  if (totalInterestMinor > 0)
+                    Text(
+                      isReceivable
+                          ? l10n.loans_totalInterestCollected(
+                              formatMinorCurrency(totalInterestMinor, debt.currencyCode),
+                            )
+                          : l10n.loans_totalInterestPaid(formatMinorCurrency(totalInterestMinor, debt.currencyCode)),
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontFamily: AppFontFamily.mono,
+                      ),
+                    ),
+                ],
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,

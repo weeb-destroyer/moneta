@@ -70,7 +70,7 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
   late DebtDirection _selectedDirection;
 
   /// Whether creating the debt should record a wallet transaction.
-  bool _recordTransaction = false;
+  bool _recordTransaction = true;
 
   /// Selected ledger identifier when [_recordTransaction] is `true`.
   String? _selectedLedgerId;
@@ -116,7 +116,7 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
         debt?.currencyCode ?? (state.ledgers.isNotEmpty ? state.ledgers.first.baseCurrencyCode : 'VND');
     _issuedAt = debt?.issuedAt ?? DateTime.now();
     _dueAt = debt?.dueAt;
-    _recordTransaction = false;
+    _recordTransaction = debt == null;
   }
 
   @override
@@ -179,9 +179,8 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
     final effectiveContactId = _selectedContactId ?? (state.contacts.isNotEmpty ? state.contacts.first.id : null);
     final effectiveWallet = _resolveWallet(state.wallets);
     final effectiveLedgerId = _selectedLedgerId ?? (state.ledgers.isNotEmpty ? state.ledgers.first.id : null);
-    final currencyCode = (_recordTransaction && effectiveWallet != null)
-        ? effectiveWallet.currencyCode
-        : _selectedCurrencyCode;
+    final effectiveRecordTransaction = _recordTransaction && effectiveLedgerId != null && effectiveWallet != null;
+    final currencyCode = effectiveRecordTransaction ? effectiveWallet.currencyCode : _selectedCurrencyCode;
     final parsedAmount = parseAmountToMinor(_amountController.text, currencyCode);
 
     final draft = DebtFormDraft(
@@ -192,7 +191,7 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
       principalMinor: parsedAmount,
       issuedAt: _issuedAt,
       dueAt: _dueAt,
-      recordTransaction: _recordTransaction,
+      recordTransaction: effectiveRecordTransaction,
       ledgerId: effectiveLedgerId,
       walletId: effectiveWallet?.id,
       note: _noteController.text,

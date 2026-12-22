@@ -318,6 +318,276 @@ as String?,
 
 
 /// @nodoc
+mixin _$DebtOriginTransactionDto {
+
+/// Owning ledger UUID.
+@JsonKey(name: 'ledger_id') String get ledgerId;/// Source or destination wallet UUID.
+@JsonKey(name: 'wallet_id') String get walletId;
+/// Create a copy of DebtOriginTransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DebtOriginTransactionDtoCopyWith<DebtOriginTransactionDto> get copyWith => _$DebtOriginTransactionDtoCopyWithImpl<DebtOriginTransactionDto>(this as DebtOriginTransactionDto, _$identity);
+
+  /// Serializes this DebtOriginTransactionDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DebtOriginTransactionDto&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.walletId, walletId) || other.walletId == walletId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,walletId);
+
+@override
+String toString() {
+  return 'DebtOriginTransactionDto(ledgerId: $ledgerId, walletId: $walletId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DebtOriginTransactionDtoCopyWith<$Res>  {
+  factory $DebtOriginTransactionDtoCopyWith(DebtOriginTransactionDto value, $Res Function(DebtOriginTransactionDto) _then) = _$DebtOriginTransactionDtoCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'ledger_id') String ledgerId,@JsonKey(name: 'wallet_id') String walletId
+});
+
+
+
+
+}
+/// @nodoc
+class _$DebtOriginTransactionDtoCopyWithImpl<$Res>
+    implements $DebtOriginTransactionDtoCopyWith<$Res> {
+  _$DebtOriginTransactionDtoCopyWithImpl(this._self, this._then);
+
+  final DebtOriginTransactionDto _self;
+  final $Res Function(DebtOriginTransactionDto) _then;
+
+/// Create a copy of DebtOriginTransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ledgerId = null,Object? walletId = null,}) {
+  return _then(_self.copyWith(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DebtOriginTransactionDto].
+extension DebtOriginTransactionDtoPatterns on DebtOriginTransactionDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DebtOriginTransactionDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DebtOriginTransactionDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DebtOriginTransactionDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'ledger_id')  String ledgerId, @JsonKey(name: 'wallet_id')  String walletId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto() when $default != null:
+return $default(_that.ledgerId,_that.walletId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'ledger_id')  String ledgerId, @JsonKey(name: 'wallet_id')  String walletId)  $default,) {final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto():
+return $default(_that.ledgerId,_that.walletId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'ledger_id')  String ledgerId, @JsonKey(name: 'wallet_id')  String walletId)?  $default,) {final _that = this;
+switch (_that) {
+case _DebtOriginTransactionDto() when $default != null:
+return $default(_that.ledgerId,_that.walletId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DebtOriginTransactionDto implements DebtOriginTransactionDto {
+  const _DebtOriginTransactionDto({@JsonKey(name: 'ledger_id') required this.ledgerId, @JsonKey(name: 'wallet_id') required this.walletId});
+  factory _DebtOriginTransactionDto.fromJson(Map<String, dynamic> json) => _$DebtOriginTransactionDtoFromJson(json);
+
+/// Owning ledger UUID.
+@override@JsonKey(name: 'ledger_id') final  String ledgerId;
+/// Source or destination wallet UUID.
+@override@JsonKey(name: 'wallet_id') final  String walletId;
+
+/// Create a copy of DebtOriginTransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DebtOriginTransactionDtoCopyWith<_DebtOriginTransactionDto> get copyWith => __$DebtOriginTransactionDtoCopyWithImpl<_DebtOriginTransactionDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DebtOriginTransactionDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DebtOriginTransactionDto&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.walletId, walletId) || other.walletId == walletId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,walletId);
+
+@override
+String toString() {
+  return 'DebtOriginTransactionDto(ledgerId: $ledgerId, walletId: $walletId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DebtOriginTransactionDtoCopyWith<$Res> implements $DebtOriginTransactionDtoCopyWith<$Res> {
+  factory _$DebtOriginTransactionDtoCopyWith(_DebtOriginTransactionDto value, $Res Function(_DebtOriginTransactionDto) _then) = __$DebtOriginTransactionDtoCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'ledger_id') String ledgerId,@JsonKey(name: 'wallet_id') String walletId
+});
+
+
+
+
+}
+/// @nodoc
+class __$DebtOriginTransactionDtoCopyWithImpl<$Res>
+    implements _$DebtOriginTransactionDtoCopyWith<$Res> {
+  __$DebtOriginTransactionDtoCopyWithImpl(this._self, this._then);
+
+  final _DebtOriginTransactionDto _self;
+  final $Res Function(_DebtOriginTransactionDto) _then;
+
+/// Create a copy of DebtOriginTransactionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? walletId = null,}) {
+  return _then(_DebtOriginTransactionDto(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$DebtDto {
 
 /// Unique debt UUID.
@@ -334,7 +604,8 @@ mixin _$DebtDto {
 @JsonKey(name: 'created_at') DateTime get createdAt;/// Last update timestamp.
 @JsonKey(name: 'updated_at') DateTime get updatedAt;/// Optional expected due date.
 @JsonKey(name: 'due_at') DateTime? get dueAt;/// Optional linked origination transaction UUID.
-@JsonKey(name: 'origin_transaction_id') String? get originTransactionId;/// Optional free-form note.
+@JsonKey(name: 'origin_transaction_id') String? get originTransactionId;/// Embedded origin transaction ledger/wallet projection returned by PostgREST.
+@JsonKey(name: 'origin_transaction') DebtOriginTransactionDto? get originTransaction;/// Optional free-form note.
  String? get note;/// Embedded settlement records returned by PostgREST.
 @JsonKey(name: 'debt_settlements') List<DebtSettlementDto> get settlements;
 /// Create a copy of DebtDto
@@ -349,16 +620,16 @@ $DebtDtoCopyWith<DebtDto> get copyWith => _$DebtDtoCopyWithImpl<DebtDto>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DebtDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.settlements, settlements));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DebtDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.originTransaction, originTransaction) || other.originTransaction == originTransaction)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.settlements, settlements));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,note,const DeepCollectionEquality().hash(settlements));
+int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,originTransaction,note,const DeepCollectionEquality().hash(settlements));
 
 @override
 String toString() {
-  return 'DebtDto(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, note: $note, settlements: $settlements)';
+  return 'DebtDto(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, originTransaction: $originTransaction, note: $note, settlements: $settlements)';
 }
 
 
@@ -369,11 +640,11 @@ abstract mixin class $DebtDtoCopyWith<$Res>  {
   factory $DebtDtoCopyWith(DebtDto value, $Res Function(DebtDto) _then) = _$DebtDtoCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'contact_id') String contactId, String direction, String title,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'principal_minor') int principalMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'issued_at') DateTime issuedAt, String status,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'due_at') DateTime? dueAt,@JsonKey(name: 'origin_transaction_id') String? originTransactionId, String? note,@JsonKey(name: 'debt_settlements') List<DebtSettlementDto> settlements
+ String id,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'contact_id') String contactId, String direction, String title,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'principal_minor') int principalMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'issued_at') DateTime issuedAt, String status,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'due_at') DateTime? dueAt,@JsonKey(name: 'origin_transaction_id') String? originTransactionId,@JsonKey(name: 'origin_transaction') DebtOriginTransactionDto? originTransaction, String? note,@JsonKey(name: 'debt_settlements') List<DebtSettlementDto> settlements
 });
 
 
-
+$DebtOriginTransactionDtoCopyWith<$Res>? get originTransaction;
 
 }
 /// @nodoc
@@ -386,7 +657,7 @@ class _$DebtDtoCopyWithImpl<$Res>
 
 /// Create a copy of DebtDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? note = freezed,Object? settlements = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? originTransaction = freezed,Object? note = freezed,Object? settlements = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -402,12 +673,25 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,originTransactionId: freezed == originTransactionId ? _self.originTransactionId : originTransactionId // ignore: cast_nullable_to_non_nullable
-as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,originTransaction: freezed == originTransaction ? _self.originTransaction : originTransaction // ignore: cast_nullable_to_non_nullable
+as DebtOriginTransactionDto?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,settlements: null == settlements ? _self.settlements : settlements // ignore: cast_nullable_to_non_nullable
 as List<DebtSettlementDto>,
   ));
 }
+/// Create a copy of DebtDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DebtOriginTransactionDtoCopyWith<$Res>? get originTransaction {
+    if (_self.originTransaction == null) {
+    return null;
+  }
 
+  return $DebtOriginTransactionDtoCopyWith<$Res>(_self.originTransaction!, (value) {
+    return _then(_self.copyWith(originTransaction: value));
+  });
+}
 }
 
 
@@ -489,10 +773,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId, @JsonKey(name: 'origin_transaction')  DebtOriginTransactionDto? originTransaction,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DebtDto() when $default != null:
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originTransaction,_that.note,_that.settlements);case _:
   return orElse();
 
 }
@@ -510,10 +794,10 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId, @JsonKey(name: 'origin_transaction')  DebtOriginTransactionDto? originTransaction,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)  $default,) {final _that = this;
 switch (_that) {
 case _DebtDto():
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originTransaction,_that.note,_that.settlements);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -530,10 +814,10 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'contact_id')  String contactId,  String direction,  String title, @JsonKey(name: 'currency_code')  String currencyCode, @JsonKey(name: 'principal_minor')  int principalMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'issued_at')  DateTime issuedAt,  String status, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'due_at')  DateTime? dueAt, @JsonKey(name: 'origin_transaction_id')  String? originTransactionId, @JsonKey(name: 'origin_transaction')  DebtOriginTransactionDto? originTransaction,  String? note, @JsonKey(name: 'debt_settlements')  List<DebtSettlementDto> settlements)?  $default,) {final _that = this;
 switch (_that) {
 case _DebtDto() when $default != null:
-return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.note,_that.settlements);case _:
+return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.title,_that.currencyCode,_that.principalMinor,_that.remainingMinor,_that.issuedAt,_that.status,_that.createdAt,_that.updatedAt,_that.dueAt,_that.originTransactionId,_that.originTransaction,_that.note,_that.settlements);case _:
   return null;
 
 }
@@ -545,7 +829,7 @@ return $default(_that.id,_that.ownerId,_that.contactId,_that.direction,_that.tit
 @JsonSerializable()
 
 class _DebtDto implements DebtDto {
-  const _DebtDto({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, @JsonKey(name: 'contact_id') required this.contactId, required this.direction, required this.title, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'principal_minor') required this.principalMinor, @JsonKey(name: 'remaining_minor') required this.remainingMinor, @JsonKey(name: 'issued_at') required this.issuedAt, required this.status, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, @JsonKey(name: 'due_at') this.dueAt, @JsonKey(name: 'origin_transaction_id') this.originTransactionId, this.note, @JsonKey(name: 'debt_settlements') final  List<DebtSettlementDto> settlements = const <DebtSettlementDto>[]}): _settlements = settlements;
+  const _DebtDto({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, @JsonKey(name: 'contact_id') required this.contactId, required this.direction, required this.title, @JsonKey(name: 'currency_code') required this.currencyCode, @JsonKey(name: 'principal_minor') required this.principalMinor, @JsonKey(name: 'remaining_minor') required this.remainingMinor, @JsonKey(name: 'issued_at') required this.issuedAt, required this.status, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, @JsonKey(name: 'due_at') this.dueAt, @JsonKey(name: 'origin_transaction_id') this.originTransactionId, @JsonKey(name: 'origin_transaction') this.originTransaction, this.note, @JsonKey(name: 'debt_settlements') final  List<DebtSettlementDto> settlements = const <DebtSettlementDto>[]}): _settlements = settlements;
   factory _DebtDto.fromJson(Map<String, dynamic> json) => _$DebtDtoFromJson(json);
 
 /// Unique debt UUID.
@@ -576,6 +860,8 @@ class _DebtDto implements DebtDto {
 @override@JsonKey(name: 'due_at') final  DateTime? dueAt;
 /// Optional linked origination transaction UUID.
 @override@JsonKey(name: 'origin_transaction_id') final  String? originTransactionId;
+/// Embedded origin transaction ledger/wallet projection returned by PostgREST.
+@override@JsonKey(name: 'origin_transaction') final  DebtOriginTransactionDto? originTransaction;
 /// Optional free-form note.
 @override final  String? note;
 /// Embedded settlement records returned by PostgREST.
@@ -601,16 +887,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DebtDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._settlements, _settlements));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DebtDto&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.principalMinor, principalMinor) || other.principalMinor == principalMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.originTransactionId, originTransactionId) || other.originTransactionId == originTransactionId)&&(identical(other.originTransaction, originTransaction) || other.originTransaction == originTransaction)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._settlements, _settlements));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,note,const DeepCollectionEquality().hash(_settlements));
+int get hashCode => Object.hash(runtimeType,id,ownerId,contactId,direction,title,currencyCode,principalMinor,remainingMinor,issuedAt,status,createdAt,updatedAt,dueAt,originTransactionId,originTransaction,note,const DeepCollectionEquality().hash(_settlements));
 
 @override
 String toString() {
-  return 'DebtDto(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, note: $note, settlements: $settlements)';
+  return 'DebtDto(id: $id, ownerId: $ownerId, contactId: $contactId, direction: $direction, title: $title, currencyCode: $currencyCode, principalMinor: $principalMinor, remainingMinor: $remainingMinor, issuedAt: $issuedAt, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, dueAt: $dueAt, originTransactionId: $originTransactionId, originTransaction: $originTransaction, note: $note, settlements: $settlements)';
 }
 
 
@@ -621,11 +907,11 @@ abstract mixin class _$DebtDtoCopyWith<$Res> implements $DebtDtoCopyWith<$Res> {
   factory _$DebtDtoCopyWith(_DebtDto value, $Res Function(_DebtDto) _then) = __$DebtDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'contact_id') String contactId, String direction, String title,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'principal_minor') int principalMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'issued_at') DateTime issuedAt, String status,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'due_at') DateTime? dueAt,@JsonKey(name: 'origin_transaction_id') String? originTransactionId, String? note,@JsonKey(name: 'debt_settlements') List<DebtSettlementDto> settlements
+ String id,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'contact_id') String contactId, String direction, String title,@JsonKey(name: 'currency_code') String currencyCode,@JsonKey(name: 'principal_minor') int principalMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'issued_at') DateTime issuedAt, String status,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'due_at') DateTime? dueAt,@JsonKey(name: 'origin_transaction_id') String? originTransactionId,@JsonKey(name: 'origin_transaction') DebtOriginTransactionDto? originTransaction, String? note,@JsonKey(name: 'debt_settlements') List<DebtSettlementDto> settlements
 });
 
 
-
+@override $DebtOriginTransactionDtoCopyWith<$Res>? get originTransaction;
 
 }
 /// @nodoc
@@ -638,7 +924,7 @@ class __$DebtDtoCopyWithImpl<$Res>
 
 /// Create a copy of DebtDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? note = freezed,Object? settlements = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? contactId = null,Object? direction = null,Object? title = null,Object? currencyCode = null,Object? principalMinor = null,Object? remainingMinor = null,Object? issuedAt = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? dueAt = freezed,Object? originTransactionId = freezed,Object? originTransaction = freezed,Object? note = freezed,Object? settlements = null,}) {
   return _then(_DebtDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -654,13 +940,26 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,originTransactionId: freezed == originTransactionId ? _self.originTransactionId : originTransactionId // ignore: cast_nullable_to_non_nullable
-as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,originTransaction: freezed == originTransaction ? _self.originTransaction : originTransaction // ignore: cast_nullable_to_non_nullable
+as DebtOriginTransactionDto?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,settlements: null == settlements ? _self._settlements : settlements // ignore: cast_nullable_to_non_nullable
 as List<DebtSettlementDto>,
   ));
 }
 
+/// Create a copy of DebtDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DebtOriginTransactionDtoCopyWith<$Res>? get originTransaction {
+    if (_self.originTransaction == null) {
+    return null;
+  }
 
+  return $DebtOriginTransactionDtoCopyWith<$Res>(_self.originTransaction!, (value) {
+    return _then(_self.copyWith(originTransaction: value));
+  });
+}
 }
 
 // dart format on

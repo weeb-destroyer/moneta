@@ -37,6 +37,22 @@ abstract class DebtSettlementDto with _$DebtSettlementDto {
   factory DebtSettlementDto.fromJson(Map<String, dynamic> json) => _$DebtSettlementDtoFromJson(json);
 }
 
+/// Minimal origin-transaction projection embedded on [DebtDto].
+@freezed
+abstract class DebtOriginTransactionDto with _$DebtOriginTransactionDto {
+  /// Creates an origin transaction projection DTO.
+  const factory DebtOriginTransactionDto({
+    /// Owning ledger UUID.
+    @JsonKey(name: 'ledger_id') required String ledgerId,
+
+    /// Source or destination wallet UUID.
+    @JsonKey(name: 'wallet_id') required String walletId,
+  }) = _DebtOriginTransactionDto;
+
+  /// Decodes a [DebtOriginTransactionDto] from a JSON map.
+  factory DebtOriginTransactionDto.fromJson(Map<String, dynamic> json) => _$DebtOriginTransactionDtoFromJson(json);
+}
+
 /// Serialized debt row returned by Supabase PostgREST with nested settlements.
 @freezed
 abstract class DebtDto with _$DebtDto {
@@ -83,6 +99,9 @@ abstract class DebtDto with _$DebtDto {
 
     /// Optional linked origination transaction UUID.
     @JsonKey(name: 'origin_transaction_id') String? originTransactionId,
+
+    /// Embedded origin transaction ledger/wallet projection returned by PostgREST.
+    @JsonKey(name: 'origin_transaction') DebtOriginTransactionDto? originTransaction,
 
     /// Optional free-form note.
     String? note,
@@ -136,6 +155,8 @@ extension DebtDtoX on DebtDto {
       dueAt: dueAt,
       status: _parseDebtStatus(status),
       originTransactionId: originTransactionId,
+      originLedgerId: originTransaction?.ledgerId,
+      originWalletId: originTransaction?.walletId,
       note: note,
       createdAt: createdAt,
       updatedAt: updatedAt,

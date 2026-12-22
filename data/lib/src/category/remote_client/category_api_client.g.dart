@@ -26,18 +26,19 @@ _CategoryDto _$CategoryDtoFromJson(Map<String, dynamic> json) => _CategoryDto(
       const <TransactionCountDto>[],
 );
 
-Map<String, dynamic> _$CategoryDtoToJson(_CategoryDto instance) => <String, dynamic>{
-  'id': instance.id,
-  'ledger_id': instance.ledgerId,
-  'name': instance.name,
-  'type': instance.type,
-  'sort_order': instance.sortOrder,
-  'is_system': instance.isSystem,
-  'is_archived': instance.isArchived,
-  'created_at': instance.createdAt.toIso8601String(),
-  'updated_at': instance.updatedAt.toIso8601String(),
-  'parent_id': instance.parentId,
-  'icon': instance.icon,
-  'color': instance.color,
-  'transactions': instance.transactions,
-};
+Map<String, dynamic> _$CategoryDtoToJson(_CategoryDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'ledger_id': instance.ledgerId,
+      'name': instance.name,
+      'type': instance.type,
+      'sort_order': instance.sortOrder,
+      'is_system': instance.isSystem,
+      'is_archived': instance.isArchived,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+      'parent_id': instance.parentId,
+      'icon': instance.icon,
+      'color': instance.color,
+      'transactions': instance.transactions,
+    };

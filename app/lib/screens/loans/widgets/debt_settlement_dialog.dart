@@ -52,7 +52,7 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
   final _noteController = TextEditingController();
 
   /// Whether recording this settlement should create wallet cash-flow transactions.
-  bool _recordTransaction = false;
+  bool _recordTransaction = true;
 
   /// Selected ledger identifier.
   String? _selectedLedgerId;
@@ -85,11 +85,23 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
         .toList(growable: false);
   }
 
-  /// Resolves the default interest category (preferring the protected `"Khác"` fallback category).
+  /// Preferred default category name for debt interest matching [Debt.direction].
+  String get _defaultInterestCategoryName => widget.debt.direction == DebtDirection.receivable ? 'thu nợ' : 'trả nợ';
+
+  /// Resolves the default interest category (preferring `"Thu nợ"` / `"Trả nợ"`, then `"Khác"`).
   String? _resolveInterestCategoryId(List<Category> options) {
     if (options.isEmpty) return null;
     for (final category in options) {
       if (category.id == _selectedInterestCategoryId) return category.id;
+    }
+    final preferredName = _defaultInterestCategoryName;
+    for (final category in options) {
+      if (category.parentId == null && category.name.trim().toLowerCase() == preferredName) {
+        return category.id;
+      }
+    }
+    for (final category in options) {
+      if (category.name.trim().toLowerCase() == preferredName) return category.id;
     }
     for (final category in options) {
       if (category.isSystem) return category.id;
@@ -101,15 +113,38 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
   void initState() {
     super.initState();
     final state = context.read<LoansBloc>().state;
+    final debt = widget.debt;
     _principalController = TextEditingController(
-      text: formatMinorAmountForInput(widget.debt.remainingMinor, widget.debt.currencyCode),
+      text: formatMinorAmountForInput(debt.remainingMinor, debt.currencyCode),
     );
-    _selectedLedgerId = state.ledgers.isNotEmpty ? state.ledgers.first.id : null;
+    _selectedLedgerId = _resolveInitialLedgerId(state.ledgers, debt.originLedgerId);
     final wallets = _matchingWallets(state.wallets);
-    _selectedWalletId = wallets.isNotEmpty ? wallets.first.id : null;
-    _recordTransaction = false;
+    _selectedWalletId = _resolveInitialWalletId(wallets, debt.originWalletId);
+    _recordTransaction = debt.originTransactionId != null;
     final categories = _interestCategories(state.categories, _selectedLedgerId);
     _selectedInterestCategoryId = _resolveInterestCategoryId(categories);
+  }
+
+  /// Resolves the initial ledger, preferring [originLedgerId] when available in [ledgers].
+  String? _resolveInitialLedgerId(List<Ledger> ledgers, String? originLedgerId) {
+    if (ledgers.isEmpty) return null;
+    if (originLedgerId != null) {
+      for (final ledger in ledgers) {
+        if (ledger.id == originLedgerId) return ledger.id;
+      }
+    }
+    return ledgers.first.id;
+  }
+
+  /// Resolves the initial wallet, preferring [originWalletId] when available in [wallets].
+  String? _resolveInitialWalletId(List<Wallet> wallets, String? originWalletId) {
+    if (wallets.isEmpty) return null;
+    if (originWalletId != null) {
+      for (final wallet in wallets) {
+        if (wallet.id == originWalletId) return wallet.id;
+      }
+    }
+    return wallets.first.id;
   }
 
   @override

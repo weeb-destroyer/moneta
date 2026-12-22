@@ -155,9 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final recordSwitch = find.byKey(Key(AppKeys.loans.settlementRecordWalletSwitch));
-    expect(tester.widget<SwitchListTile>(recordSwitch).value, isFalse);
-    await tester.tap(recordSwitch);
-    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(recordSwitch).value, isTrue);
 
     await tester.enterText(find.byKey(Key(AppKeys.loans.settlementPrincipalField)), '1000000');
     await tester.enterText(find.byKey(Key(AppKeys.loans.settlementInterestField)), '50000');
@@ -190,5 +188,262 @@ void main() {
 
     expect(find.text(l10n.common_error_network), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('defaults payable settlement interest category to Trả nợ over Khác', (tester) async {
+    final payableDebt = Debt(
+      id: 'debt-payable',
+      ownerId: 'uid-123',
+      contactId: 'contact-a',
+      direction: DebtDirection.payable,
+      title: 'Vay mua xe',
+      currencyCode: 'VND',
+      principalMinor: 2000000,
+      remainingMinor: 2000000,
+      issuedAt: timestamp,
+      status: DebtStatus.open,
+      originTransactionId: 'tx-2',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final otherExpenseCategory = Category(
+      id: 'cat-other-expense',
+      ledgerId: ledger.id,
+      name: 'Khác',
+      type: CategoryType.expense,
+      sortOrder: 10,
+      isSystem: true,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final repayExpenseCategory = Category(
+      id: 'cat-repay-expense',
+      ledgerId: ledger.id,
+      name: 'Trả nợ',
+      type: CategoryType.expense,
+      sortOrder: 11,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final updatedDebt = payableDebt.copyWith(remainingMinor: 1000000, status: DebtStatus.partial);
+
+    when(debtRepo.getAll()).thenReturn(TaskEither.right([payableDebt]));
+    when(categoryRepo.getAll()).thenReturn(TaskEither.right([otherExpenseCategory, repayExpenseCategory]));
+    when(
+      debtRepo.recordSettlement(
+        debtId: payableDebt.id,
+        principalMinor: 1000000,
+        interestMinor: 50000,
+        settledAt: anyNamed('settledAt'),
+        note: null,
+        recordTransaction: true,
+        ledgerId: ledger.id,
+        walletId: cashWallet.id,
+        interestCategoryId: repayExpenseCategory.id,
+        basePrincipalMinor: 1000000,
+        baseInterestMinor: 50000,
+      ),
+    ).thenReturn(TaskEither.right(updatedDebt));
+
+    await pumpLoans(tester);
+
+    await tester.tap(find.byKey(Key(AppKeys.loans.settleDebtButton(payableDebt.id))));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(find.byKey(Key(AppKeys.loans.settlementRecordWalletSwitch))).value, isTrue);
+
+    await tester.enterText(find.byKey(Key(AppKeys.loans.settlementPrincipalField)), '1000000');
+    await tester.enterText(find.byKey(Key(AppKeys.loans.settlementInterestField)), '50000');
+    await tester.pumpAndSettle();
+
+    final categoryDropdown = find.byKey(Key(AppKeys.loans.settlementInterestCategoryField));
+    expect(find.descendant(of: categoryDropdown, matching: find.text('Trả nợ')), findsWidgets);
+
+    await tester.tap(find.byKey(Key(AppKeys.loans.settlementSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      debtRepo.recordSettlement(
+        debtId: payableDebt.id,
+        principalMinor: 1000000,
+        interestMinor: 50000,
+        settledAt: anyNamed('settledAt'),
+        note: null,
+        recordTransaction: true,
+        ledgerId: ledger.id,
+        walletId: cashWallet.id,
+        interestCategoryId: repayExpenseCategory.id,
+        basePrincipalMinor: 1000000,
+        baseInterestMinor: 50000,
+      ),
+    ).called(1);
+  });
+
+  testWidgets('uses debt origin ledger, wallet, and recordTransaction flag as settlement defaults', (tester) async {
+    final secondLedger = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Sổ kinh doanh',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final bankWallet = Wallet(
+      id: 'wallet-2',
+      ownerId: 'uid-123',
+      name: 'Ngân hàng',
+      type: WalletType.bank,
+      currencyCode: 'VND',
+      openingBalanceMinor: 0,
+      currentBalanceMinor: 10000000,
+      sortOrder: 2,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final secondLedgerRepayCategory = Category(
+      id: 'cat-l2-repay',
+      ledgerId: secondLedger.id,
+      name: 'Trả nợ',
+      type: CategoryType.expense,
+      sortOrder: 11,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final businessDebt = Debt(
+      id: 'debt-biz',
+      ownerId: 'uid-123',
+      contactId: 'contact-a',
+      direction: DebtDirection.payable,
+      title: 'Vay nhập hàng',
+      currencyCode: 'VND',
+      principalMinor: 3000000,
+      remainingMinor: 3000000,
+      issuedAt: timestamp,
+      status: DebtStatus.open,
+      originTransactionId: 'tx-biz',
+      originLedgerId: secondLedger.id,
+      originWalletId: bankWallet.id,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final legacyDebt = Debt(
+      id: 'debt-legacy',
+      ownerId: 'uid-123',
+      contactId: 'contact-a',
+      direction: DebtDirection.receivable,
+      title: 'Nợ cũ',
+      currencyCode: 'VND',
+      principalMinor: 1000000,
+      remainingMinor: 1000000,
+      issuedAt: timestamp,
+      status: DebtStatus.open,
+      originTransactionId: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final updatedBusinessDebt = businessDebt.copyWith(remainingMinor: 2000000, status: DebtStatus.partial);
+
+    when(ledgerRepo.getAll()).thenReturn(TaskEither.right([ledger, secondLedger]));
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([cashWallet, bankWallet]));
+    when(categoryRepo.getAll()).thenReturn(TaskEither.right([otherIncomeCategory, secondLedgerRepayCategory]));
+    when(debtRepo.getAll()).thenReturn(TaskEither.right([businessDebt, legacyDebt]));
+    when(
+      debtRepo.recordSettlement(
+        debtId: businessDebt.id,
+        principalMinor: 1000000,
+        interestMinor: 20000,
+        settledAt: anyNamed('settledAt'),
+        note: null,
+        recordTransaction: true,
+        ledgerId: secondLedger.id,
+        walletId: bankWallet.id,
+        interestCategoryId: secondLedgerRepayCategory.id,
+        basePrincipalMinor: 1000000,
+        baseInterestMinor: 20000,
+      ),
+    ).thenReturn(TaskEither.right(updatedBusinessDebt));
+
+    await pumpLoans(tester);
+
+    // Legacy debt defaults recordTransaction switch to false.
+    await tester.tap(find.byKey(Key(AppKeys.loans.settleDebtButton(legacyDebt.id))));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(find.byKey(Key(AppKeys.loans.settlementRecordWalletSwitch))).value, isFalse);
+    await tester.tap(find.byKey(Key(AppKeys.loans.settlementCancelButton)));
+    await tester.pumpAndSettle();
+
+    // Origin-tracked debt defaults to origin ledger, origin wallet, and interest category from that ledger.
+    await tester.tap(find.byKey(Key(AppKeys.loans.settleDebtButton(businessDebt.id))));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(find.byKey(Key(AppKeys.loans.settlementRecordWalletSwitch))).value, isTrue);
+
+    await tester.enterText(find.byKey(Key(AppKeys.loans.settlementPrincipalField)), '1000000');
+    await tester.enterText(find.byKey(Key(AppKeys.loans.settlementInterestField)), '20000');
+    await tester.tap(find.byKey(Key(AppKeys.loans.settlementSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      debtRepo.recordSettlement(
+        debtId: businessDebt.id,
+        principalMinor: 1000000,
+        interestMinor: 20000,
+        settledAt: anyNamed('settledAt'),
+        note: null,
+        recordTransaction: true,
+        ledgerId: secondLedger.id,
+        walletId: bankWallet.id,
+        interestCategoryId: secondLedgerRepayCategory.id,
+        basePrincipalMinor: 1000000,
+        baseInterestMinor: 20000,
+      ),
+    ).called(1);
+  });
+
+  testWidgets('displays total interest paid on debt cards with interest settlements', (tester) async {
+    final debtWithInterest = Debt(
+      id: 'debt-with-interest',
+      ownerId: 'uid-123',
+      contactId: 'contact-a',
+      direction: DebtDirection.payable,
+      title: 'Vay có lãi',
+      currencyCode: 'VND',
+      principalMinor: 2000000,
+      remainingMinor: 1000000,
+      issuedAt: timestamp,
+      status: DebtStatus.partial,
+      originTransactionId: 'tx-orig',
+      settlements: [
+        DebtSettlement(
+          id: 'settle-1',
+          debtId: 'debt-with-interest',
+          principalMinor: 500000,
+          interestMinor: 30000,
+          settledAt: timestamp,
+          createdAt: timestamp,
+        ),
+        DebtSettlement(
+          id: 'settle-2',
+          debtId: 'debt-with-interest',
+          principalMinor: 500000,
+          interestMinor: 25000,
+          settledAt: timestamp,
+          createdAt: timestamp,
+        ),
+      ],
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    when(debtRepo.getAll()).thenReturn(TaskEither.right([debtWithInterest]));
+
+    await pumpLoans(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(LoansView)));
+
+    expect(find.text(l10n.loans_totalInterestPaid('55.000 ₫')), findsOneWidget);
   });
 }
