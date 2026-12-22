@@ -364,5 +364,167 @@
   },
   "transaction_type_expense": "Chi tiêu",
   "transaction_type_income": "Thu nhập",
-  "transaction_type_transfer": "Chuyển tiền"
+  "transaction_type_transfer": "Chuyển tiền",
+  "transaction_type_lend": "Cho vay",
+  "transaction_type_borrow": "Đi vay",
+  "transaction_type_repayIn": "Thu nợ",
+  "transaction_type_repayOut": "Trả nợ",
+  "ledger_debtTransactionLockedTooltip": "Giao dịch liên kết khoản vay. Hãy quản lý tại mục Khoản vay.",
+  "loans_title": "Khoản vay & Sổ nợ",
+  "loans_createAction": "Thêm khoản nợ",
+  "loans_loadError": "Không thể tải danh sách khoản vay. Vui lòng thử lại.",
+  "loans_saveError": "Không thể lưu thay đổi khoản vay. Vui lòng thử lại.",
+  "loans_deleteError": "Không thể xóa. Vui lòng thử lại.",
+  "loans_error_exceedsRemaining": "Số tiền gốc thanh toán vượt quá số dư nợ còn lại.",
+  "loans_error_invalidReference": "Thông tin người liên hệ, ví, sổ cái hoặc danh mục lãi không hợp lệ.",
+  "loans_error_invalidAmount": "Vui lòng nhập số tiền hợp lệ.",
+  "loans_error_contactInUse": "Không thể xóa người liên hệ đang có khoản nợ.",
+  "loans_summary_receivable": "Tổng phải thu",
+  "loans_summary_payable": "Tổng phải trả",
+  "loans_summary_net": "Chênh lệch ròng",
+  "loans_summary_mixedCurrencyNote": "Các khoản đang mở sử dụng nhiều đơn vị tiền tệ khác nhau nên tạm ẩn tổng hợp gộp.",
+  "loans_viewMode_byDebt": "Theo khoản",
+  "loans_viewMode_byContact": "Theo người",
+  "loans_filter_all": "Tất cả",
+  "loans_filter_receivable": "Phải thu",
+  "loans_filter_payable": "Phải trả",
+  "loans_filter_settled": "Đã tất toán",
+  "loans_filter_contactAll": "Tất cả người liên hệ",
+  "loans_filter_contactLabel": "Người liên hệ",
+  "loans_direction_receivable": "Cho vay",
+  "loans_direction_payable": "Đi vay",
+  "loans_status_open": "Đang mở",
+  "loans_status_partial": "Trả một phần",
+  "loans_status_settled": "Đã tất toán",
+  "loans_due_overdue": "Quá hạn",
+  "loans_due_soon": "Sắp đến hạn",
+  "loans_due_label": "Hạn: {date}",
+  "@loans_due_label": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_issued_label": "Ngày vay: {date}",
+  "@loans_issued_label": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_legacyBadge": "Nợ cũ",
+  "loans_remaining_label": "Còn lại",
+  "loans_progress_label": "{paid} / {total}",
+  "@loans_progress_label": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_action_collect": "Thu nợ",
+  "loans_action_repay": "Trả nợ",
+  "loans_action_settlements": "Lịch sử ({count})",
+  "@loans_action_settlements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loans_empty_title": "Chưa có khoản vay hoặc nợ nào",
+  "loans_empty_subtitle": "Ghi lại các khoản cho vay, đi vay hoặc nợ cũ để theo dõi tiến độ thanh toán.",
+  "loans_empty_filteredTitle": "Không có khoản nợ phù hợp bộ lọc",
+  "loans_contact_openCount": "{count} khoản đang mở",
+  "@loans_contact_openCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loans_contact_unknown": "Không rõ",
+  "loans_settlement_interestBadge": "Lãi: {amount}",
+  "@loans_settlement_interestBadge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_form_createTitle": "Thêm khoản vay / nợ",
+  "loans_form_editTitle": "Chỉnh sửa khoản nợ",
+  "loans_form_contactLabel": "Người liên hệ",
+  "loans_form_contactHint": "Chọn người vay / cho vay",
+  "loans_form_addContact": "Tạo người mới",
+  "loans_form_newContactNameLabel": "Tên người liên hệ",
+  "loans_form_newContactNameHint": "VD: Nguyễn Văn A",
+  "loans_form_saveContact": "Thêm",
+  "loans_form_directionLabel": "Loại khoản nợ",
+  "loans_form_titleLabel": "Nội dung khoản nợ",
+  "loans_form_titleHint": "VD: Cho vay tiền nhà, Vay mua xe",
+  "loans_form_titleTooLong": "Nội dung không được vượt quá 150 ký tự.",
+  "loans_form_amountLabel": "Số tiền gốc",
+  "loans_form_amountInvalid": "Vui lòng nhập số tiền lớn hơn 0.",
+  "loans_form_recordWalletLabel": "Cập nhật số dư ví",
+  "loans_form_recordWalletSubtitle": "Tắt nếu đây là nợ cũ đã phát sinh trước khi dùng ứng dụng.",
+  "loans_form_ledgerLabel": "Sổ cái ghi nhận",
+  "loans_form_walletLabel": "Ví giao dịch",
+  "loans_form_currencyLabel": "Đơn vị tiền tệ",
+  "loans_form_issuedDateLabel": "Ngày phát sinh",
+  "loans_form_dueDateLabel": "Hạn trả (tùy chọn)",
+  "loans_form_dueDateNone": "Không đặt hạn",
+  "loans_form_noteLabel": "Ghi chú (tùy chọn)",
+  "loans_form_createSubmit": "Tạo khoản nợ",
+  "loans_form_editSubmit": "Lưu thay đổi",
+  "loans_settlement_collectTitle": "Thu nợ",
+  "loans_settlement_repayTitle": "Trả nợ",
+  "loans_settlement_principalLabel": "Số tiền gốc",
+  "loans_settlement_principalExceeds": "Không được vượt quá số dư còn lại ({max}).",
+  "@loans_settlement_principalExceeds": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_settlement_interestLabel": "Tiền lãi (tùy chọn)",
+  "loans_settlement_interestInvalid": "Tiền lãi phải lớn hơn hoặc bằng 0.",
+  "loans_settlement_interestCategoryLabel": "Danh mục ghi nhận lãi",
+  "loans_settlement_recordWalletLabel": "Cập nhật số dư ví",
+  "loans_settlement_recordWalletSubtitle": "Tự động tạo giao dịch gốc (và giao dịch lãi nếu có).",
+  "loans_settlement_noMatchingWallet": "Chưa có ví nào cùng đơn vị tiền tệ ({currency}). Hãy tắt cập nhật ví hoặc tạo ví tương ứng.",
+  "@loans_settlement_noMatchingWallet": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_settlement_dateLabel": "Ngày thanh toán",
+  "loans_settlement_submitCollect": "Xác nhận thu nợ",
+  "loans_settlement_submitRepay": "Xác nhận trả nợ",
+  "loans_deleteDebt_title": "Xóa khoản nợ?",
+  "loans_deleteDebt_message": "Bạn có chắc chắn muốn xóa \"{title}\"? Toàn bộ lịch sử thanh toán và các giao dịch ví liên quan sẽ bị xóa và hoàn tác số dư.",
+  "@loans_deleteDebt_message": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_deleteSettlement_title": "Xóa đợt thanh toán?",
+  "loans_deleteSettlement_message": "Bạn có chắc chắn muốn xóa đợt thanh toán {amount}? Số dư nợ và số dư ví liên quan sẽ được hoàn tác.",
+  "@loans_deleteSettlement_message": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

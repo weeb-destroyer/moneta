@@ -15,6 +15,7 @@ import 'package:app/base/global_loading_controller.dart' as _i838;
 import 'package:app/navigation/app_router.dart' as _i618;
 import 'package:app/screens/home/bloc/home_bloc.dart' as _i94;
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart' as _i978;
+import 'package:app/screens/loans/bloc/loans_bloc.dart' as _i860;
 import 'package:app/screens/login/bloc/login_bloc.dart' as _i563;
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart'
     as _i797;
@@ -50,6 +51,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.LedgerRepository>(),
         gh<_i494.CategoryRepository>(),
         gh<_i494.WalletRepository>(),
+      ),
+    );
+    gh.factory<_i860.LoansBloc>(
+      () => _i860.LoansBloc(
+        gh<_i494.ContactRepository>(),
+        gh<_i494.DebtRepository>(),
+        gh<_i494.LedgerRepository>(),
+        gh<_i494.WalletRepository>(),
+        gh<_i494.CategoryRepository>(),
       ),
     );
     gh.factory<_i978.LedgerBloc>(

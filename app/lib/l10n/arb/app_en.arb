@@ -364,5 +364,167 @@
   },
   "transaction_type_expense": "Expense",
   "transaction_type_income": "Income",
-  "transaction_type_transfer": "Transfer"
+  "transaction_type_transfer": "Transfer",
+  "transaction_type_lend": "Lend",
+  "transaction_type_borrow": "Borrow",
+  "transaction_type_repayIn": "Debt collected",
+  "transaction_type_repayOut": "Debt repaid",
+  "ledger_debtTransactionLockedTooltip": "Linked to a debt. Manage this entry in the Loans section.",
+  "loans_title": "Loans & Debts",
+  "loans_createAction": "Add loan",
+  "loans_loadError": "Unable to load loans. Please try again.",
+  "loans_saveError": "Unable to save loan changes. Please try again.",
+  "loans_deleteError": "Unable to delete. Please try again.",
+  "loans_error_exceedsRemaining": "Principal amount exceeds the remaining debt balance.",
+  "loans_error_invalidReference": "Selected contact, wallet, ledger, or interest category is invalid.",
+  "loans_error_invalidAmount": "Please enter a valid amount.",
+  "loans_error_contactInUse": "Cannot delete a contact that still has debts.",
+  "loans_summary_receivable": "Total receivable",
+  "loans_summary_payable": "Total payable",
+  "loans_summary_net": "Net balance",
+  "loans_summary_mixedCurrencyNote": "Open debts use multiple currencies, so combined totals are hidden.",
+  "loans_viewMode_byDebt": "By loan",
+  "loans_viewMode_byContact": "By contact",
+  "loans_filter_all": "All",
+  "loans_filter_receivable": "Receivable",
+  "loans_filter_payable": "Payable",
+  "loans_filter_settled": "Settled",
+  "loans_filter_contactAll": "All contacts",
+  "loans_filter_contactLabel": "Contact",
+  "loans_direction_receivable": "Lent",
+  "loans_direction_payable": "Borrowed",
+  "loans_status_open": "Open",
+  "loans_status_partial": "Partial",
+  "loans_status_settled": "Settled",
+  "loans_due_overdue": "Overdue",
+  "loans_due_soon": "Due soon",
+  "loans_due_label": "Due: {date}",
+  "@loans_due_label": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_issued_label": "Issued: {date}",
+  "@loans_issued_label": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_legacyBadge": "Legacy",
+  "loans_remaining_label": "Remaining",
+  "loans_progress_label": "{paid} / {total}",
+  "@loans_progress_label": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_action_collect": "Collect",
+  "loans_action_repay": "Repay",
+  "loans_action_settlements": "History ({count})",
+  "@loans_action_settlements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loans_empty_title": "No loans or debts yet",
+  "loans_empty_subtitle": "Track money lent, borrowed, or existing legacy debts with repayment history.",
+  "loans_empty_filteredTitle": "No debts match the selected filter",
+  "loans_contact_openCount": "{count, plural, =1{1 open loan} other{{count} open loans}}",
+  "@loans_contact_openCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loans_contact_unknown": "Unknown",
+  "loans_settlement_interestBadge": "Interest: {amount}",
+  "@loans_settlement_interestBadge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_form_createTitle": "Add loan / debt",
+  "loans_form_editTitle": "Edit loan",
+  "loans_form_contactLabel": "Contact",
+  "loans_form_contactHint": "Select a contact",
+  "loans_form_addContact": "New contact",
+  "loans_form_newContactNameLabel": "Contact name",
+  "loans_form_newContactNameHint": "e.g. Alex Morgan",
+  "loans_form_saveContact": "Add",
+  "loans_form_directionLabel": "Debt direction",
+  "loans_form_titleLabel": "Title",
+  "loans_form_titleHint": "e.g. Rent loan, Car financing",
+  "loans_form_titleTooLong": "Title must be 150 characters or fewer.",
+  "loans_form_amountLabel": "Principal amount",
+  "loans_form_amountInvalid": "Enter an amount greater than 0.",
+  "loans_form_recordWalletLabel": "Update wallet balance",
+  "loans_form_recordWalletSubtitle": "Turn off for legacy debts created before using this app.",
+  "loans_form_ledgerLabel": "Ledger",
+  "loans_form_walletLabel": "Wallet",
+  "loans_form_currencyLabel": "Currency",
+  "loans_form_issuedDateLabel": "Issued date",
+  "loans_form_dueDateLabel": "Due date (optional)",
+  "loans_form_dueDateNone": "No due date",
+  "loans_form_noteLabel": "Note (optional)",
+  "loans_form_createSubmit": "Create loan",
+  "loans_form_editSubmit": "Save changes",
+  "loans_settlement_collectTitle": "Collect repayment",
+  "loans_settlement_repayTitle": "Record repayment",
+  "loans_settlement_principalLabel": "Principal amount",
+  "loans_settlement_principalExceeds": "Cannot exceed remaining balance ({max}).",
+  "@loans_settlement_principalExceeds": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_settlement_interestLabel": "Interest (optional)",
+  "loans_settlement_interestInvalid": "Interest must be 0 or greater.",
+  "loans_settlement_interestCategoryLabel": "Interest category",
+  "loans_settlement_recordWalletLabel": "Update wallet balance",
+  "loans_settlement_recordWalletSubtitle": "Automatically records the principal entry (and interest if entered).",
+  "loans_settlement_noMatchingWallet": "No wallet matches {currency}. Turn off wallet update or create a matching wallet.",
+  "@loans_settlement_noMatchingWallet": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_settlement_dateLabel": "Settlement date",
+  "loans_settlement_submitCollect": "Confirm collection",
+  "loans_settlement_submitRepay": "Confirm repayment",
+  "loans_deleteDebt_title": "Delete loan?",
+  "loans_deleteDebt_message": "Are you sure you want to delete \"{title}\"? All settlement history and linked wallet transactions will be removed and reversed.",
+  "@loans_deleteDebt_message": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_deleteSettlement_title": "Delete settlement?",
+  "loans_deleteSettlement_message": "Are you sure you want to delete this {amount} settlement? The debt and wallet balances will be reversed.",
+  "@loans_deleteSettlement_message": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

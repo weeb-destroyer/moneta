@@ -681,6 +681,7 @@ class _TransactionListRow extends StatelessWidget {
     ];
     final subtitle = subtitleParts.join(_subtitleSeparator);
 
+    final isDebtTx = transaction.type.isDebtCashFlow;
     final (icon, badgeBg, badgeFg, amountColor, amountPrefix) = switch (transaction.type) {
       TransactionType.income => (
         LucideIcons.arrowDownLeft,
@@ -702,6 +703,34 @@ class _TransactionListRow extends StatelessWidget {
         financial.onTransferContainer,
         financial.transfer,
         '',
+      ),
+      TransactionType.lend => (
+        LucideIcons.handCoins,
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+        colors.tertiary,
+        _negativePrefix,
+      ),
+      TransactionType.borrow => (
+        LucideIcons.landmark,
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+        colors.tertiary,
+        _positivePrefix,
+      ),
+      TransactionType.repayIn => (
+        LucideIcons.arrowDownLeft,
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+        colors.tertiary,
+        _positivePrefix,
+      ),
+      TransactionType.repayOut => (
+        LucideIcons.arrowUpRight,
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+        colors.tertiary,
+        _negativePrefix,
       ),
     };
 
@@ -756,14 +785,16 @@ class _TransactionListRow extends StatelessWidget {
       children: [
         IconButton(
           key: Key(AppKeys.ledger.editTransactionButton(transaction.id)),
-          tooltip: l10n.settings_action_edit,
-          onPressed: isBusy ? null : () => openEditTransactionDialog(context, transaction),
+          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.settings_action_edit,
+          onPressed: (isBusy || isDebtTx) ? null : () => openEditTransactionDialog(context, transaction),
           icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
         ),
         IconButton(
           key: Key(AppKeys.ledger.deleteTransactionButton(transaction.id)),
-          tooltip: l10n.settings_action_delete,
-          onPressed: isBusy ? null : () => openDeleteTransactionDialog(context, transaction: transaction, title: title),
+          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.settings_action_delete,
+          onPressed: (isBusy || isDebtTx)
+              ? null
+              : () => openDeleteTransactionDialog(context, transaction: transaction, title: title),
           icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
         ),
       ],
@@ -820,6 +851,9 @@ class _TransactionListRow extends StatelessWidget {
     final l10n = context.l10n;
     if (transaction.type == TransactionType.transfer) {
       return l10n.ledger_transfer_route(sourceWalletName, destinationWalletName ?? l10n.ledger_unknownWallet);
+    }
+    if (transaction.type.isDebtCashFlow) {
+      return l10n.transactionTypeLabel(transaction.type);
     }
 
     final categoryId = transaction.categoryId;

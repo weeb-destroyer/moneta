@@ -28,6 +28,7 @@ class TransactionRepositoryImpl extends TransactionRepository {
     'must match destination wallet currency_code',
     'must match transaction type',
     'transactions_shape_valid',
+    'Cannot directly delete a transaction linked to a debt',
   ];
 
   /// Marker messages returned when amount or exchange-rate validation fails.
@@ -82,7 +83,9 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? note,
   }) {
     return safeCall(() async {
-      final effectiveIncurredAt = type == TransactionType.transfer ? transactedAt : (incurredAt ?? transactedAt);
+      final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
+          ? transactedAt
+          : (incurredAt ?? transactedAt);
       final trimmedDescription = description?.trim();
       final trimmedNote = note?.trim();
       final request = TransactionCreateRequestDto(
@@ -128,7 +131,9 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? note,
   }) {
     return safeCall(() async {
-      final effectiveIncurredAt = type == TransactionType.transfer ? transactedAt : (incurredAt ?? transactedAt);
+      final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
+          ? transactedAt
+          : (incurredAt ?? transactedAt);
       final trimmedDescription = description?.trim();
       final trimmedNote = note?.trim();
       final request = TransactionUpdateRequestDto(

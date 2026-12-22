@@ -10,6 +10,10 @@ extension TransactionTypeLocalizationX on AppLocalizations {
       TransactionType.expense => transaction_type_expense,
       TransactionType.income => transaction_type_income,
       TransactionType.transfer => transaction_type_transfer,
+      TransactionType.lend => transaction_type_lend,
+      TransactionType.borrow => transaction_type_borrow,
+      TransactionType.repayIn => transaction_type_repayIn,
+      TransactionType.repayOut => transaction_type_repayOut,
     };
   }
 }

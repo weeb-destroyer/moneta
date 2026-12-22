@@ -449,7 +449,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                           key: Key(AppKeys.ledger.formTypeField),
                           showSelectedIcon: false,
                           segments: [
-                            for (final type in TransactionType.values)
+                            for (final type in const [
+                              TransactionType.expense,
+                              TransactionType.income,
+                              TransactionType.transfer,
+                            ])
                               ButtonSegment<TransactionType>(value: type, label: Text(l10n.transactionTypeLabel(type))),
                           ],
                           selected: <TransactionType>{_selectedType},

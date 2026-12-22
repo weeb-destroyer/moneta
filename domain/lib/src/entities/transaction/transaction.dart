@@ -69,5 +69,8 @@ abstract class Transaction with _$Transaction {
 
     /// Optional free-form user note.
     String? note,
+
+    /// Optional grouping identifier linking related entries (such as principal and interest repayments).
+    String? groupId,
   }) = _Transaction;
 }

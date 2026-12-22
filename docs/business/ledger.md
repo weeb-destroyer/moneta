@@ -8,7 +8,7 @@ Tài liệu này mô tả thiết kế nghiệp vụ và hợp đồng dữ li�
 - **Sổ thu chi cá nhân theo chủ sở hữu** (`ledgers.owner_id` gắn với Firebase Auth UID), hỗ trợ tạo mới, chỉnh sửa, nhân bản và xóa nhiều sổ cái (luôn giữ lại ít nhất 1 sổ).
 - **Quản lý ví / nguồn tiền** (`wallets`), sẵn sàng cho đa tiền tệ.
 - **Quản lý danh mục thu/chi** (`categories`), hỗ trợ phân cấp tối đa 2 cấp (Cha → Con).
-- **Ghi chép giao dịch** (`transactions`): Chi tiêu (`expense`), Thu nhập (`income`), Chuyển tiền giữa các ví (`transfer`).
+- **Ghi chép giao dịch** (`transactions`): Chi tiêu (`expense`), Thu nhập (`income`), Chuyển tiền giữa các ví (`transfer`), và 4 loại dòng tiền nợ (`lend`, `borrow`, `repay_in`, `repay_out` — xem [LOANS.md](LOANS.md)).
 - **Hỗ trợ báo cáo tách theo 2 mốc thời gian**:
   - `transacted_at`: ngày thực hiện giao dịch (dòng tiền thực sự ra/vào ví).
   - `incurred_at`: ngày hành động thực tế xảy ra (phục vụ báo cáo chi tiêu/thu nhập thực tế).
@@ -252,10 +252,10 @@ Tất cả RPC chạy với `SECURITY INVOKER` và `SET search_path = ''`.
 
 ## 8. Lộ trình mở rộng (không phá vỡ Giai đoạn 1)
 
-- **Giai đoạn 2 — Trả hộ / Chia tiền & Sổ nợ**:
-  - Mở rộng `CHECK` của `wallets.type` thêm `'receivable'` và `'payable'`, thêm `is_system` trên `wallets`.
-  - Thêm bảng `contacts`, `debts`, `debt_settlements`.
-  - Thêm các cột tùy chọn trên `transactions`: `group_id`, `contact_id`, `related_transaction_id`.
+- **Giai đoạn 2 — Sổ nợ & Trả hộ / Chia tiền**:
+  - **2A (Đã triển khai — xem [LOANS.md](LOANS.md))**: Theo Cách B (mở rộng `transactions.type` với `lend`, `borrow`, `repay_in`, `repay_out` và thêm `group_id`), triển khai bảng `contacts`, `debts`, `debt_settlements` và 4 RPC nguyên tử (`create_debt`, `record_debt_settlement`, `delete_debt_settlement`, `delete_debt`).
+  - **2B (Chưa triển khai)**: Trả hộ / chia tiền ngay trong form chi tiêu (sử dụng chung `group_id`).
+  - **2C (Chưa triển khai)**: Cấn trừ nợ 2 chiều theo `contact`, xóa nợ (`written_off`), lịch trả góp định kỳ.
 - **Giai đoạn 3 — Sổ gia đình & Đa tiền tệ hoàn chỉnh**:
   - Thêm bảng `ledger_members` (`ledger_id`, `user_id`, `role`) và cập nhật RLS predicate từ `owner_id` sang kiểm tra membership.
   - Thêm bảng `exchange_rates` để gợi ý tỷ giá tự động và quy đổi tổng tài sản giữa các ví khác tiền tệ về `ledgers.base_currency_code`.

@@ -19,7 +19,7 @@ mixin _$Category {
  String get ledgerId;/// Human-readable category name.
  String get name;/// Transaction direction supported by this category.
  CategoryType get type;/// Display ordering within its ledger and type.
- int get sortOrder;/// Whether this category was created by the default system bootstrap.
+ int get sortOrder;/// Whether this category is a protected system fallback category (such as "Khác") that cannot be deleted.
  bool get isSystem;/// Whether this category is archived and hidden from new entries.
  bool get isArchived;/// Timestamp when the category was created.
  DateTime get createdAt;/// Timestamp when the category was last updated.
@@ -244,7 +244,7 @@ class _Category implements Category {
 @override final  CategoryType type;
 /// Display ordering within its ledger and type.
 @override final  int sortOrder;
-/// Whether this category was created by the default system bootstrap.
+/// Whether this category is a protected system fallback category (such as "Khác") that cannot be deleted.
 @override final  bool isSystem;
 /// Whether this category is archived and hidden from new entries.
 @override final  bool isArchived;

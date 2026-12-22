@@ -12,6 +12,7 @@ import '../../layout/layout.dart';
 import '../../widgets/widgets.dart';
 import '../ledger/bloc/ledger_bloc.dart';
 import '../ledger/ledger_view.dart';
+import '../loans/loans_view.dart';
 import '../workspace_settings/workspace_settings_view.dart';
 import 'bloc/home_bloc.dart';
 import 'widgets/home_sidebar.dart';
@@ -201,8 +202,9 @@ class _HomeSectionBody extends StatelessWidget {
       builder: (context, activeSection) {
         return switch (activeSection) {
           HomeSection.ledger => const LedgerView(),
+          HomeSection.loans => const LoansView(),
           HomeSection.settings => const WorkspaceSettingsView(),
-          HomeSection.overview || HomeSection.budgets || HomeSection.loans => const SizedBox.shrink(),
+          HomeSection.overview || HomeSection.budgets => const SizedBox.shrink(),
         };
       },
     );

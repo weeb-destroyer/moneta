@@ -12,7 +12,12 @@
 import 'package:data/src/category/category_repository.dart' as _i781;
 import 'package:data/src/category/remote_client/category_api_client.dart'
     as _i889;
+import 'package:data/src/contact/contact_repository.dart' as _i501;
+import 'package:data/src/contact/remote_client/contact_api_client.dart'
+    as _i841;
 import 'package:data/src/data.dart' as _i44;
+import 'package:data/src/debt/debt_repository.dart' as _i208;
+import 'package:data/src/debt/remote_client/debt_api_client.dart' as _i635;
 import 'package:data/src/ledger/ledger_repository.dart' as _i410;
 import 'package:data/src/ledger/remote_client/ledger_api_client.dart' as _i188;
 import 'package:data/src/session/session_repository.dart' as _i665;
@@ -50,6 +55,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i889.CategoryApiClient>(
       () => _i889.CategoryApiClient(gh<_i454.SupabaseClient>()),
     );
+    gh.factory<_i841.ContactApiClient>(
+      () => _i841.ContactApiClient(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i635.DebtApiClient>(
+      () => _i635.DebtApiClient(gh<_i454.SupabaseClient>()),
+    );
     gh.factory<_i188.LedgerApiClient>(
       () => _i188.LedgerApiClient(gh<_i454.SupabaseClient>()),
     );
@@ -68,6 +79,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i494.LedgerRepository>(
       () => _i410.LedgerRepositoryImpl(gh<_i188.LedgerApiClient>()),
     );
+    gh.factory<_i494.ContactRepository>(
+      () => _i501.ContactRepositoryImpl(gh<_i841.ContactApiClient>()),
+    );
     gh.factory<_i494.UserRepository>(
       () => _i215.UserRepositoryImpl(
         gh<_i873.UserApiClient>(),
@@ -82,6 +96,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i494.WalletRepository>(
       () => _i506.WalletRepositoryImpl(gh<_i907.WalletApiClient>()),
+    );
+    gh.factory<_i494.DebtRepository>(
+      () => _i208.DebtRepositoryImpl(gh<_i635.DebtApiClient>()),
     );
     gh.factory<_i494.CategoryRepository>(
       () => _i781.CategoryRepositoryImpl(gh<_i889.CategoryApiClient>()),

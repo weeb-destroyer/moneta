@@ -1,5 +1,7 @@
 export 'base/base.dart';
 export 'category/category.dart';
+export 'contact/contact.dart';
+export 'debt/debt.dart';
 export 'ledger/ledger.dart';
 export 'session/session.dart';
 export 'settings/settings.dart';

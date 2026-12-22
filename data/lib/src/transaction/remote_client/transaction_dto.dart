@@ -170,6 +170,9 @@ abstract class TransactionDto with _$TransactionDto {
 
     /// Optional user note.
     String? note,
+
+    /// Optional grouping identifier linking related entries (such as principal and interest repayments).
+    @JsonKey(name: 'group_id') String? groupId,
   }) = _TransactionDto;
 
   /// Decodes a [TransactionDto] from a JSON map.
@@ -197,6 +200,7 @@ extension TransactionDtoX on TransactionDto {
       destinationCurrencyCode: destinationCurrencyCode,
       description: description,
       note: note,
+      groupId: groupId,
       createdBy: createdBy,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -210,6 +214,10 @@ String encodeTransactionType(TransactionType type) {
     TransactionType.expense => 'expense',
     TransactionType.income => 'income',
     TransactionType.transfer => 'transfer',
+    TransactionType.lend => 'lend',
+    TransactionType.borrow => 'borrow',
+    TransactionType.repayIn => 'repay_in',
+    TransactionType.repayOut => 'repay_out',
   };
 }
 
@@ -219,6 +227,10 @@ TransactionType _parseTransactionType(String raw) {
     'expense' => TransactionType.expense,
     'income' => TransactionType.income,
     'transfer' => TransactionType.transfer,
+    'lend' => TransactionType.lend,
+    'borrow' => TransactionType.borrow,
+    'repay_in' => TransactionType.repayIn,
+    'repay_out' => TransactionType.repayOut,
     _ => throw FormatException('Unknown transaction type: $raw'),
   };
 }

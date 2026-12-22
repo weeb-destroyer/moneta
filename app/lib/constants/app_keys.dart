@@ -11,6 +11,9 @@ abstract final class AppKeys {
 
   /// Widget identities for the transaction ledger screen and form dialog.
   static const ledger = _LedgerKeys();
+
+  /// Widget identities for the loans and debts screen and dialogs.
+  static const loans = _LoansKeys();
 }
 
 /// Stable identities for the login flow.
@@ -245,4 +248,145 @@ class _LedgerKeys {
 
   /// Identifies the submit button in the transaction form dialog.
   String get formSubmitButton => 'ledgerTransactionFormSubmitButton';
+}
+
+/// Stable identities for the loans and debts screen and dialogs.
+class _LoansKeys {
+  /// Creates loans widget identities.
+  const _LoansKeys();
+
+  /// Identifies the primary button that opens the create-debt dialog.
+  String get createDebtButton => 'loansCreateDebtButton';
+
+  /// Identifies the empty-state button that opens the create-debt dialog.
+  String get emptyCreateDebtButton => 'loansEmptyCreateDebtButton';
+
+  /// Identifies the view mode toggle showing individual debts.
+  String get viewModeByDebt => 'loansViewModeByDebt';
+
+  /// Identifies the view mode toggle grouping debts by contact.
+  String get viewModeByContact => 'loansViewModeByContact';
+
+  /// Identifies the filter tab showing all debts.
+  String get filterAll => 'loansFilterAll';
+
+  /// Identifies the filter tab showing open/partial receivable debts.
+  String get filterReceivable => 'loansFilterReceivable';
+
+  /// Identifies the filter tab showing open/partial payable debts.
+  String get filterPayable => 'loansFilterPayable';
+
+  /// Identifies the filter tab showing settled debts.
+  String get filterSettled => 'loansFilterSettled';
+
+  /// Identifies the contact filter dropdown in the loans toolbar.
+  String get contactFilterField => 'loansContactFilterField';
+
+  /// Identifies the rendered card/row for debt [id].
+  String debtRow(String id) => 'loansDebtRow_$id';
+
+  /// Identifies the settle (collect/repay) button for debt [id].
+  String settleDebtButton(String id) => 'loansSettleDebtButton_$id';
+
+  /// Identifies the edit button for debt [id].
+  String editDebtButton(String id) => 'loansEditDebtButton_$id';
+
+  /// Identifies the delete button for debt [id].
+  String deleteDebtButton(String id) => 'loansDeleteDebtButton_$id';
+
+  /// Identifies the toggle button expanding settlement history for debt [id].
+  String toggleSettlementsButton(String id) => 'loansToggleSettlementsButton_$id';
+
+  /// Identifies the delete button for settlement [id].
+  String deleteSettlementButton(String id) => 'loansDeleteSettlementButton_$id';
+
+  /// Identifies the grouped card for contact [id].
+  String contactGroupCard(String id) => 'loansContactGroupCard_$id';
+
+  /// Identifies the contact dropdown in the debt form dialog.
+  String get formContactField => 'loansFormContactField';
+
+  /// Identifies the inline button to quickly create a new contact in the debt form dialog.
+  String get formAddContactButton => 'loansFormAddContactButton';
+
+  /// Identifies the inline new contact name field in the debt form dialog.
+  String get formNewContactNameField => 'loansFormNewContactNameField';
+
+  /// Identifies the inline save contact button in the debt form dialog.
+  String get formSaveContactButton => 'loansFormSaveContactButton';
+
+  /// Identifies the direction segmented control in the debt form dialog.
+  String get formDirectionField => 'loansFormDirectionField';
+
+  /// Identifies the title input field in the debt form dialog.
+  String get formTitleField => 'loansFormTitleField';
+
+  /// Identifies the principal amount field in the debt form dialog.
+  String get formAmountField => 'loansFormAmountField';
+
+  /// Identifies the record-to-wallet toggle switch in the debt form dialog.
+  String get formRecordWalletSwitch => 'loansFormRecordWalletSwitch';
+
+  /// Identifies the ledger dropdown in the debt form dialog.
+  String get formLedgerField => 'loansFormLedgerField';
+
+  /// Identifies the wallet dropdown in the debt form dialog.
+  String get formWalletField => 'loansFormWalletField';
+
+  /// Identifies the currency dropdown in the debt form dialog (legacy debts).
+  String get formCurrencyField => 'loansFormCurrencyField';
+
+  /// Identifies the issued-date picker button in the debt form dialog.
+  String get formIssuedDateField => 'loansFormIssuedDateField';
+
+  /// Identifies the due-date picker button in the debt form dialog.
+  String get formDueDateField => 'loansFormDueDateField';
+
+  /// Identifies the clear due-date button in the debt form dialog.
+  String get formClearDueDateButton => 'loansFormClearDueDateButton';
+
+  /// Identifies the note input field in the debt form dialog.
+  String get formNoteField => 'loansFormNoteField';
+
+  /// Identifies the cancel button in the debt form dialog.
+  String get formCancelButton => 'loansFormCancelButton';
+
+  /// Identifies the submit button in the debt form dialog.
+  String get formSubmitButton => 'loansFormSubmitButton';
+
+  /// Identifies the principal amount field in the settlement dialog.
+  String get settlementPrincipalField => 'loansSettlementPrincipalField';
+
+  /// Identifies the optional interest amount field in the settlement dialog.
+  String get settlementInterestField => 'loansSettlementInterestField';
+
+  /// Identifies the record-to-wallet switch in the settlement dialog.
+  String get settlementRecordWalletSwitch => 'loansSettlementRecordWalletSwitch';
+
+  /// Identifies the ledger dropdown in the settlement dialog.
+  String get settlementLedgerField => 'loansSettlementLedgerField';
+
+  /// Identifies the wallet dropdown in the settlement dialog.
+  String get settlementWalletField => 'loansSettlementWalletField';
+
+  /// Identifies the interest category dropdown in the settlement dialog.
+  String get settlementInterestCategoryField => 'loansSettlementInterestCategoryField';
+
+  /// Identifies the settled-date picker button in the settlement dialog.
+  String get settlementDateField => 'loansSettlementDateField';
+
+  /// Identifies the note field in the settlement dialog.
+  String get settlementNoteField => 'loansSettlementNoteField';
+
+  /// Identifies the cancel button in the settlement dialog.
+  String get settlementCancelButton => 'loansSettlementCancelButton';
+
+  /// Identifies the submit button in the settlement dialog.
+  String get settlementSubmitButton => 'loansSettlementSubmitButton';
+
+  /// Identifies the cancel button in delete confirmation dialogs.
+  String get deleteCancelButton => 'loansDeleteCancelButton';
+
+  /// Identifies the confirm button in delete confirmation dialogs.
+  String get deleteConfirmButton => 'loansDeleteConfirmButton';
 }

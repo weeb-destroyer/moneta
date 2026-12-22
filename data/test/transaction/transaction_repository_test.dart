@@ -64,6 +64,39 @@ void main() {
       expect(fromString.exchangeRate, 25400.5);
       expect(fromString.toDomain().type, TransactionType.expense);
     });
+
+    test('parses debt cash-flow types and group_id cleanly', () {
+      final cases = <(String, TransactionType)>[
+        ('lend', TransactionType.lend),
+        ('borrow', TransactionType.borrow),
+        ('repay_in', TransactionType.repayIn),
+        ('repay_out', TransactionType.repayOut),
+      ];
+
+      for (final (rawType, expectedType) in cases) {
+        final dto = TransactionDto.fromJson({
+          'id': 'tx-debt',
+          'ledger_id': 'ledger-1',
+          'type': rawType,
+          'transacted_at': transactedAt.toIso8601String(),
+          'incurred_at': transactedAt.toIso8601String(),
+          'wallet_id': 'wallet-1',
+          'amount_minor': 500000,
+          'currency_code': 'VND',
+          'exchange_rate': 1,
+          'base_amount_minor': 500000,
+          'group_id': 'group-123',
+          'created_by': 'uid-123',
+          'created_at': transactedAt.toIso8601String(),
+          'updated_at': transactedAt.toIso8601String(),
+        });
+
+        final domain = dto.toDomain();
+        expect(domain.type, expectedType);
+        expect(domain.type.isDebtCashFlow, isTrue);
+        expect(domain.groupId, 'group-123');
+      }
+    });
   });
 
   group('TransactionRepositoryImpl', () {

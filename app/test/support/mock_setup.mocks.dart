@@ -3,18 +3,20 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i10;
+import 'dart:async' as _i12;
 
 import 'package:domain/src/entities/category/category.dart' as _i5;
+import 'package:domain/src/entities/contact/contact.dart' as _i8;
+import 'package:domain/src/entities/debt/debt.dart' as _i9;
 import 'package:domain/src/entities/ledger/ledger.dart' as _i4;
 import 'package:domain/src/entities/session/session.dart' as _i2;
 import 'package:domain/src/entities/transaction/transaction.dart' as _i7;
 import 'package:domain/src/entities/user/user.dart' as _i3;
 import 'package:domain/src/entities/wallet/wallet.dart' as _i6;
-import 'package:domain_shared/domain_shared.dart' as _i11;
-import 'package:fpdart/fpdart.dart' as _i8;
+import 'package:domain_shared/domain_shared.dart' as _i13;
+import 'package:fpdart/fpdart.dart' as _i10;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i9;
+import 'package:mockito/src/dummies.dart' as _i11;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -64,76 +66,87 @@ class _FakeTransactionFailure_5 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
+class _FakeContactFailure_6 extends _i1.SmartFake
+    implements _i8.ContactFailure {
+  _FakeContactFailure_6(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeDebtFailure_7 extends _i1.SmartFake implements _i9.DebtFailure {
+  _FakeDebtFailure_7(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [SessionRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
   @override
-  _i8.TaskEither<_i2.SessionFailure, _i2.Session> signInWithGoogle() =>
+  _i10.TaskEither<_i2.SessionFailure, _i2.Session> signInWithGoogle() =>
       (super.noSuchMethod(
             Invocation.method(#signInWithGoogle, []),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i2.Session>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i2.Session>>(
                   this,
                   Invocation.method(#signInWithGoogle, []),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i2.Session>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i2.Session>>(
                   this,
                   Invocation.method(#signInWithGoogle, []),
                 ),
           )
-          as _i8.TaskEither<_i2.SessionFailure, _i2.Session>);
+          as _i10.TaskEither<_i2.SessionFailure, _i2.Session>);
 
   @override
-  _i8.TaskEither<_i2.SessionFailure, _i2.Session?> getCurrent() =>
+  _i10.TaskEither<_i2.SessionFailure, _i2.Session?> getCurrent() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrent, []),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i2.Session?>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i2.Session?>>(
                   this,
                   Invocation.method(#getCurrent, []),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i2.Session?>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i2.Session?>>(
                   this,
                   Invocation.method(#getCurrent, []),
                 ),
           )
-          as _i8.TaskEither<_i2.SessionFailure, _i2.Session?>);
+          as _i10.TaskEither<_i2.SessionFailure, _i2.Session?>);
 
   @override
-  _i8.TaskEither<_i2.SessionFailure, _i8.Unit> revoke() =>
+  _i10.TaskEither<_i2.SessionFailure, _i10.Unit> revoke() =>
       (super.noSuchMethod(
             Invocation.method(#revoke, []),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i8.Unit>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#revoke, []),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, _i8.Unit>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#revoke, []),
                 ),
           )
-          as _i8.TaskEither<_i2.SessionFailure, _i8.Unit>);
+          as _i10.TaskEither<_i2.SessionFailure, _i10.Unit>);
 
   @override
-  _i10.Stream<_i8.Either<_i2.SessionFailure, _i11.SessionStatus>>
+  _i12.Stream<_i10.Either<_i2.SessionFailure, _i13.SessionStatus>>
   watchStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchStatus, []),
             returnValue:
-                _i10.Stream<
-                  _i8.Either<_i2.SessionFailure, _i11.SessionStatus>
+                _i12.Stream<
+                  _i10.Either<_i2.SessionFailure, _i13.SessionStatus>
                 >.empty(),
             returnValueForMissingStub:
-                _i10.Stream<
-                  _i8.Either<_i2.SessionFailure, _i11.SessionStatus>
+                _i12.Stream<
+                  _i10.Either<_i2.SessionFailure, _i13.SessionStatus>
                 >.empty(),
           )
-          as _i10.Stream<_i8.Either<_i2.SessionFailure, _i11.SessionStatus>>);
+          as _i12.Stream<_i10.Either<_i2.SessionFailure, _i13.SessionStatus>>);
 
   @override
   _i2.SessionFailure provideDefaultFailure(Object? error) =>
@@ -151,37 +164,38 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
           as _i2.SessionFailure);
 
   @override
-  _i8.TaskEither<_i2.SessionFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i2.SessionFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i2.SessionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.TaskEither<_i2.SessionFailure, T>>(
-              this,
-              Invocation.method(#safeCall, [action], {#onError: onError}),
-            ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i2.SessionFailure, T>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i2.SessionFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i2.SessionFailure, T>);
+          as _i10.TaskEither<_i2.SessionFailure, T>);
 
   @override
-  _i8.Either<_i2.SessionFailure, T> safeCallSync<T>(
+  _i10.Either<_i2.SessionFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i2.SessionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i2.SessionFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.Either<_i2.SessionFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i2.SessionFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i2.SessionFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -190,20 +204,21 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
                   ),
                 ),
           )
-          as _i8.Either<_i2.SessionFailure, T>);
+          as _i10.Either<_i2.SessionFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i2.SessionFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i2.SessionFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i2.SessionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
-            returnValue: _i10.Stream<_i8.Either<_i2.SessionFailure, T>>.empty(),
+            returnValue:
+                _i12.Stream<_i10.Either<_i2.SessionFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i2.SessionFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i2.SessionFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i2.SessionFailure, T>>);
+          as _i12.Stream<_i10.Either<_i2.SessionFailure, T>>);
 }
 
 /// A class which mocks [UserRepository].
@@ -211,21 +226,23 @@ class MockSessionRepository extends _i1.Mock implements _i2.SessionRepository {
 /// See the documentation for Mockito's code generation for more information.
 class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
   @override
-  _i8.TaskEither<_i3.UserFailure, _i3.User> get({bool? forceRefresh = false}) =>
+  _i10.TaskEither<_i3.UserFailure, _i3.User> get({
+    bool? forceRefresh = false,
+  }) =>
       (super.noSuchMethod(
             Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i3.UserFailure, _i3.User>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i3.UserFailure, _i3.User>>(
                   this,
                   Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i3.UserFailure, _i3.User>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i3.UserFailure, _i3.User>>(
                   this,
                   Invocation.method(#get, [], {#forceRefresh: forceRefresh}),
                 ),
           )
-          as _i8.TaskEither<_i3.UserFailure, _i3.User>);
+          as _i10.TaskEither<_i3.UserFailure, _i3.User>);
 
   @override
   _i3.UserFailure provideDefaultFailure(Object? error) =>
@@ -243,37 +260,37 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
           as _i3.UserFailure);
 
   @override
-  _i8.TaskEither<_i3.UserFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i3.UserFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i3.UserFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.TaskEither<_i3.UserFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.TaskEither<_i3.UserFailure, T>>(
               this,
               Invocation.method(#safeCall, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i3.UserFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i3.UserFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i3.UserFailure, T>);
+          as _i10.TaskEither<_i3.UserFailure, T>);
 
   @override
-  _i8.Either<_i3.UserFailure, T> safeCallSync<T>(
+  _i10.Either<_i3.UserFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i3.UserFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i3.UserFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.Either<_i3.UserFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i3.UserFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i3.UserFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -282,20 +299,20 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
                   ),
                 ),
           )
-          as _i8.Either<_i3.UserFailure, T>);
+          as _i10.Either<_i3.UserFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i3.UserFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i3.UserFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i3.UserFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
-            returnValue: _i10.Stream<_i8.Either<_i3.UserFailure, T>>.empty(),
+            returnValue: _i12.Stream<_i10.Either<_i3.UserFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i3.UserFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i3.UserFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i3.UserFailure, T>>);
+          as _i12.Stream<_i10.Either<_i3.UserFailure, T>>);
 }
 
 /// A class which mocks [LedgerRepository].
@@ -303,7 +320,7 @@ class MockUserRepository extends _i1.Mock implements _i3.UserRepository {
 /// See the documentation for Mockito's code generation for more information.
 class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
   @override
-  _i8.TaskEither<_i4.LedgerFailure, String> bootstrapPersonalLedger({
+  _i10.TaskEither<_i4.LedgerFailure, String> bootstrapPersonalLedger({
     String? name,
     String? baseCurrencyCode,
   }) =>
@@ -312,16 +329,16 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
               #name: name,
               #baseCurrencyCode: baseCurrencyCode,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, String>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, String>>(
                   this,
                   Invocation.method(#bootstrapPersonalLedger, [], {
                     #name: name,
                     #baseCurrencyCode: baseCurrencyCode,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, String>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, String>>(
                   this,
                   Invocation.method(#bootstrapPersonalLedger, [], {
                     #name: name,
@@ -329,25 +346,25 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, String>);
+          as _i10.TaskEither<_i4.LedgerFailure, String>);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>> getAll() =>
+  _i10.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>> getAll() =>
       (super.noSuchMethod(
             Invocation.method(#getAll, []),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>
+                  _i10.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>
                 >(this, Invocation.method(#getAll, [])),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>
+                  _i10.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>
                 >(this, Invocation.method(#getAll, [])),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>);
+          as _i10.TaskEither<_i4.LedgerFailure, List<_i4.Ledger>>);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger> create({
+  _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger> create({
     required String? name,
     required String? baseCurrencyCode,
   }) =>
@@ -356,16 +373,16 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
               #name: name,
               #baseCurrencyCode: baseCurrencyCode,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#create, [], {
                     #name: name,
                     #baseCurrencyCode: baseCurrencyCode,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#create, [], {
                     #name: name,
@@ -373,10 +390,10 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
+          as _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger> update({
+  _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger> update({
     required String? id,
     required String? name,
     required String? baseCurrencyCode,
@@ -387,8 +404,8 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
               #name: name,
               #baseCurrencyCode: baseCurrencyCode,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -396,8 +413,8 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                     #baseCurrencyCode: baseCurrencyCode,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -406,10 +423,10 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
+          as _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger> duplicate({
+  _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger> duplicate({
     required String? sourceLedgerId,
     required String? name,
     required String? baseCurrencyCode,
@@ -420,8 +437,8 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
               #name: name,
               #baseCurrencyCode: baseCurrencyCode,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#duplicate, [], {
                     #sourceLedgerId: sourceLedgerId,
@@ -429,8 +446,8 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                     #baseCurrencyCode: baseCurrencyCode,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>>(
                   this,
                   Invocation.method(#duplicate, [], {
                     #sourceLedgerId: sourceLedgerId,
@@ -439,24 +456,24 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
+          as _i10.TaskEither<_i4.LedgerFailure, _i4.Ledger>);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, _i8.Unit> delete(String? id) =>
+  _i10.TaskEither<_i4.LedgerFailure, _i10.Unit> delete(String? id) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [id]),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i8.Unit>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, _i8.Unit>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, _i8.Unit>);
+          as _i10.TaskEither<_i4.LedgerFailure, _i10.Unit>);
 
   @override
   _i4.LedgerFailure provideDefaultFailure(Object? error) =>
@@ -474,37 +491,37 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
           as _i4.LedgerFailure);
 
   @override
-  _i8.TaskEither<_i4.LedgerFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i4.LedgerFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i4.LedgerFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.TaskEither<_i4.LedgerFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.TaskEither<_i4.LedgerFailure, T>>(
               this,
               Invocation.method(#safeCall, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i4.LedgerFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i4.LedgerFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i4.LedgerFailure, T>);
+          as _i10.TaskEither<_i4.LedgerFailure, T>);
 
   @override
-  _i8.Either<_i4.LedgerFailure, T> safeCallSync<T>(
+  _i10.Either<_i4.LedgerFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i4.LedgerFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i4.LedgerFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.Either<_i4.LedgerFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i4.LedgerFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i4.LedgerFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -513,20 +530,20 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
                   ),
                 ),
           )
-          as _i8.Either<_i4.LedgerFailure, T>);
+          as _i10.Either<_i4.LedgerFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i4.LedgerFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i4.LedgerFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i4.LedgerFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
-            returnValue: _i10.Stream<_i8.Either<_i4.LedgerFailure, T>>.empty(),
+            returnValue: _i12.Stream<_i10.Either<_i4.LedgerFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i4.LedgerFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i4.LedgerFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i4.LedgerFailure, T>>);
+          as _i12.Stream<_i10.Either<_i4.LedgerFailure, T>>);
 }
 
 /// A class which mocks [CategoryRepository].
@@ -535,42 +552,42 @@ class MockLedgerRepository extends _i1.Mock implements _i4.LedgerRepository {
 class MockCategoryRepository extends _i1.Mock
     implements _i5.CategoryRepository {
   @override
-  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>> getAll() =>
+  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>> getAll() =>
       (super.noSuchMethod(
             Invocation.method(#getAll, []),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
+                  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
                 >(this, Invocation.method(#getAll, [])),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
+                  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
                 >(this, Invocation.method(#getAll, [])),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>);
+          as _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>);
 
   @override
-  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>> getByLedgerId(
+  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>> getByLedgerId(
     String? ledgerId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [ledgerId]),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
+                  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
                 >(this, Invocation.method(#getByLedgerId, [ledgerId])),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
+                  _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>
                 >(this, Invocation.method(#getByLedgerId, [ledgerId])),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, List<_i5.Category>>);
+          as _i10.TaskEither<_i5.CategoryFailure, List<_i5.Category>>);
 
   @override
-  _i8.TaskEither<_i5.CategoryFailure, _i5.Category> create({
+  _i10.TaskEither<_i5.CategoryFailure, _i5.Category> create({
     required String? ledgerId,
     required String? name,
-    required _i11.CategoryType? type,
+    required _i13.CategoryType? type,
     String? parentId,
     String? color,
     int? sortOrder,
@@ -584,8 +601,8 @@ class MockCategoryRepository extends _i1.Mock
               #color: color,
               #sortOrder: sortOrder,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i5.Category>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i5.Category>>(
                   this,
                   Invocation.method(#create, [], {
                     #ledgerId: ledgerId,
@@ -596,8 +613,8 @@ class MockCategoryRepository extends _i1.Mock
                     #sortOrder: sortOrder,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i5.Category>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i5.Category>>(
                   this,
                   Invocation.method(#create, [], {
                     #ledgerId: ledgerId,
@@ -609,13 +626,13 @@ class MockCategoryRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, _i5.Category>);
+          as _i10.TaskEither<_i5.CategoryFailure, _i5.Category>);
 
   @override
-  _i8.TaskEither<_i5.CategoryFailure, _i5.Category> update({
+  _i10.TaskEither<_i5.CategoryFailure, _i5.Category> update({
     required String? id,
     required String? name,
-    required _i11.CategoryType? type,
+    required _i13.CategoryType? type,
     String? parentId,
     String? color,
   }) =>
@@ -627,8 +644,8 @@ class MockCategoryRepository extends _i1.Mock
               #parentId: parentId,
               #color: color,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i5.Category>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i5.Category>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -638,8 +655,8 @@ class MockCategoryRepository extends _i1.Mock
                     #color: color,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i5.Category>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i5.Category>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -650,24 +667,24 @@ class MockCategoryRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, _i5.Category>);
+          as _i10.TaskEither<_i5.CategoryFailure, _i5.Category>);
 
   @override
-  _i8.TaskEither<_i5.CategoryFailure, _i8.Unit> delete(String? id) =>
+  _i10.TaskEither<_i5.CategoryFailure, _i10.Unit> delete(String? id) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [id]),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i8.Unit>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, _i8.Unit>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, _i8.Unit>);
+          as _i10.TaskEither<_i5.CategoryFailure, _i10.Unit>);
 
   @override
   _i5.CategoryFailure provideDefaultFailure(Object? error) =>
@@ -685,37 +702,38 @@ class MockCategoryRepository extends _i1.Mock
           as _i5.CategoryFailure);
 
   @override
-  _i8.TaskEither<_i5.CategoryFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i5.CategoryFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i5.CategoryFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.TaskEither<_i5.CategoryFailure, T>>(
-              this,
-              Invocation.method(#safeCall, [action], {#onError: onError}),
-            ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i5.CategoryFailure, T>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i5.CategoryFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i5.CategoryFailure, T>);
+          as _i10.TaskEither<_i5.CategoryFailure, T>);
 
   @override
-  _i8.Either<_i5.CategoryFailure, T> safeCallSync<T>(
+  _i10.Either<_i5.CategoryFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i5.CategoryFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i5.CategoryFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.Either<_i5.CategoryFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i5.CategoryFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i5.CategoryFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -724,21 +742,21 @@ class MockCategoryRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i8.Either<_i5.CategoryFailure, T>);
+          as _i10.Either<_i5.CategoryFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i5.CategoryFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i5.CategoryFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i5.CategoryFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
             returnValue:
-                _i10.Stream<_i8.Either<_i5.CategoryFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i5.CategoryFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i5.CategoryFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i5.CategoryFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i5.CategoryFailure, T>>);
+          as _i12.Stream<_i10.Either<_i5.CategoryFailure, T>>);
 }
 
 /// A class which mocks [WalletRepository].
@@ -746,24 +764,24 @@ class MockCategoryRepository extends _i1.Mock
 /// See the documentation for Mockito's code generation for more information.
 class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
   @override
-  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>> getAll() =>
+  _i10.TaskEither<_i6.WalletFailure, List<_i6.Wallet>> getAll() =>
       (super.noSuchMethod(
             Invocation.method(#getAll, []),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
+                  _i10.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
                 >(this, Invocation.method(#getAll, [])),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
+                  _i10.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>
                 >(this, Invocation.method(#getAll, [])),
           )
-          as _i8.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>);
+          as _i10.TaskEither<_i6.WalletFailure, List<_i6.Wallet>>);
 
   @override
-  _i8.TaskEither<_i6.WalletFailure, _i6.Wallet> create({
+  _i10.TaskEither<_i6.WalletFailure, _i6.Wallet> create({
     required String? name,
-    required _i11.WalletType? type,
+    required _i13.WalletType? type,
     required String? currencyCode,
     required int? openingBalanceMinor,
     String? icon,
@@ -778,8 +796,8 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #icon: icon,
               #sortOrder: sortOrder,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
                   this,
                   Invocation.method(#create, [], {
                     #name: name,
@@ -790,8 +808,8 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #sortOrder: sortOrder,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
                   this,
                   Invocation.method(#create, [], {
                     #name: name,
@@ -803,13 +821,13 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i6.WalletFailure, _i6.Wallet>);
+          as _i10.TaskEither<_i6.WalletFailure, _i6.Wallet>);
 
   @override
-  _i8.TaskEither<_i6.WalletFailure, _i6.Wallet> update({
+  _i10.TaskEither<_i6.WalletFailure, _i6.Wallet> update({
     required String? id,
     required String? name,
-    required _i11.WalletType? type,
+    required _i13.WalletType? type,
     required String? currencyCode,
     required int? openingBalanceMinor,
     String? icon,
@@ -823,8 +841,8 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #openingBalanceMinor: openingBalanceMinor,
               #icon: icon,
             }),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -835,8 +853,8 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #icon: icon,
                   }),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
                   this,
                   Invocation.method(#update, [], {
                     #id: id,
@@ -848,24 +866,24 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                   }),
                 ),
           )
-          as _i8.TaskEither<_i6.WalletFailure, _i6.Wallet>);
+          as _i10.TaskEither<_i6.WalletFailure, _i6.Wallet>);
 
   @override
-  _i8.TaskEither<_i6.WalletFailure, _i8.Unit> delete(String? id) =>
+  _i10.TaskEither<_i6.WalletFailure, _i10.Unit> delete(String? id) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [id]),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i8.Unit>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, _i8.Unit>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
           )
-          as _i8.TaskEither<_i6.WalletFailure, _i8.Unit>);
+          as _i10.TaskEither<_i6.WalletFailure, _i10.Unit>);
 
   @override
   _i6.WalletFailure provideDefaultFailure(Object? error) =>
@@ -883,37 +901,37 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
           as _i6.WalletFailure);
 
   @override
-  _i8.TaskEither<_i6.WalletFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i6.WalletFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i6.WalletFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.TaskEither<_i6.WalletFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.TaskEither<_i6.WalletFailure, T>>(
               this,
               Invocation.method(#safeCall, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i6.WalletFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i6.WalletFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i6.WalletFailure, T>);
+          as _i10.TaskEither<_i6.WalletFailure, T>);
 
   @override
-  _i8.Either<_i6.WalletFailure, T> safeCallSync<T>(
+  _i10.Either<_i6.WalletFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i6.WalletFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i6.WalletFailure, T>>(
+            returnValue: _i11.dummyValue<_i10.Either<_i6.WalletFailure, T>>(
               this,
               Invocation.method(#safeCallSync, [action], {#onError: onError}),
             ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i6.WalletFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i6.WalletFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -922,20 +940,20 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                   ),
                 ),
           )
-          as _i8.Either<_i6.WalletFailure, T>);
+          as _i10.Either<_i6.WalletFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i6.WalletFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i6.WalletFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i6.WalletFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
-            returnValue: _i10.Stream<_i8.Either<_i6.WalletFailure, T>>.empty(),
+            returnValue: _i12.Stream<_i10.Either<_i6.WalletFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i6.WalletFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i6.WalletFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i6.WalletFailure, T>>);
+          as _i12.Stream<_i10.Either<_i6.WalletFailure, T>>);
 }
 
 /// A class which mocks [TransactionRepository].
@@ -944,15 +962,15 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
 class MockTransactionRepository extends _i1.Mock
     implements _i7.TransactionRepository {
   @override
-  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>> getAll({
+  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>> getAll({
     required DateTime? startAt,
     required DateTime? endAt,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getAll, [], {#startAt: startAt, #endAt: endAt}),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
+                  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
                 >(
                   this,
                   Invocation.method(#getAll, [], {
@@ -960,9 +978,9 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                   }),
                 ),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
+                  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
                 >(
                   this,
                   Invocation.method(#getAll, [], {
@@ -971,10 +989,10 @@ class MockTransactionRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>);
+          as _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>);
 
   @override
-  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>> getByLedgerId({
+  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>> getByLedgerId({
     required String? ledgerId,
     required DateTime? startAt,
     required DateTime? endAt,
@@ -985,9 +1003,9 @@ class MockTransactionRepository extends _i1.Mock
               #startAt: startAt,
               #endAt: endAt,
             }),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
+                  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
                 >(
                   this,
                   Invocation.method(#getByLedgerId, [], {
@@ -996,9 +1014,9 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                   }),
                 ),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
+                  _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>
                 >(
                   this,
                   Invocation.method(#getByLedgerId, [], {
@@ -1008,12 +1026,12 @@ class MockTransactionRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>);
+          as _i10.TaskEither<_i7.TransactionFailure, List<_i7.Transaction>>);
 
   @override
-  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction> create({
+  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction> create({
     required String? ledgerId,
-    required _i11.TransactionType? type,
+    required _i13.TransactionType? type,
     required DateTime? transactedAt,
     required String? walletId,
     required int? amountMinor,
@@ -1046,9 +1064,9 @@ class MockTransactionRepository extends _i1.Mock
               #description: description,
               #note: note,
             }),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
                 >(
                   this,
                   Invocation.method(#create, [], {
@@ -1069,9 +1087,9 @@ class MockTransactionRepository extends _i1.Mock
                     #note: note,
                   }),
                 ),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
                 >(
                   this,
                   Invocation.method(#create, [], {
@@ -1093,12 +1111,12 @@ class MockTransactionRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
+          as _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
 
   @override
-  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction> update({
+  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction> update({
     required String? id,
-    required _i11.TransactionType? type,
+    required _i13.TransactionType? type,
     required DateTime? transactedAt,
     required String? walletId,
     required int? amountMinor,
@@ -1131,9 +1149,9 @@ class MockTransactionRepository extends _i1.Mock
               #description: description,
               #note: note,
             }),
-            returnValue: _i9
+            returnValue: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
                 >(
                   this,
                   Invocation.method(#update, [], {
@@ -1154,9 +1172,9 @@ class MockTransactionRepository extends _i1.Mock
                     #note: note,
                   }),
                 ),
-            returnValueForMissingStub: _i9
+            returnValueForMissingStub: _i11
                 .dummyValue<
-                  _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
                 >(
                   this,
                   Invocation.method(#update, [], {
@@ -1178,24 +1196,24 @@ class MockTransactionRepository extends _i1.Mock
                   }),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
+          as _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
 
   @override
-  _i8.TaskEither<_i7.TransactionFailure, _i8.Unit> delete(String? id) =>
+  _i10.TaskEither<_i7.TransactionFailure, _i10.Unit> delete(String? id) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [id]),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, _i8.Unit>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, _i8.Unit>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, _i10.Unit>>(
                   this,
                   Invocation.method(#delete, [id]),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, _i8.Unit>);
+          as _i10.TaskEither<_i7.TransactionFailure, _i10.Unit>);
 
   @override
   _i7.TransactionFailure provideDefaultFailure(Object? error) =>
@@ -1213,38 +1231,43 @@ class MockTransactionRepository extends _i1.Mock
           as _i7.TransactionFailure);
 
   @override
-  _i8.TaskEither<_i7.TransactionFailure, T> safeCall<T>(
-    _i10.Future<T> Function()? action, {
+  _i10.TaskEither<_i7.TransactionFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
     _i7.TransactionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCall, [action], {#onError: onError}),
-            returnValue: _i9
-                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, T>>(
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.TaskEither<_i7.TransactionFailure, T>>(
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, T>>(
                   this,
                   Invocation.method(#safeCall, [action], {#onError: onError}),
                 ),
           )
-          as _i8.TaskEither<_i7.TransactionFailure, T>);
+          as _i10.TaskEither<_i7.TransactionFailure, T>);
 
   @override
-  _i8.Either<_i7.TransactionFailure, T> safeCallSync<T>(
+  _i10.Either<_i7.TransactionFailure, T> safeCallSync<T>(
     T Function()? action, {
     _i7.TransactionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            returnValue: _i9.dummyValue<_i8.Either<_i7.TransactionFailure, T>>(
-              this,
-              Invocation.method(#safeCallSync, [action], {#onError: onError}),
-            ),
-            returnValueForMissingStub: _i9
-                .dummyValue<_i8.Either<_i7.TransactionFailure, T>>(
+            returnValue: _i11
+                .dummyValue<_i10.Either<_i7.TransactionFailure, T>>(
+                  this,
+                  Invocation.method(
+                    #safeCallSync,
+                    [action],
+                    {#onError: onError},
+                  ),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i7.TransactionFailure, T>>(
                   this,
                   Invocation.method(
                     #safeCallSync,
@@ -1253,19 +1276,505 @@ class MockTransactionRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i8.Either<_i7.TransactionFailure, T>);
+          as _i10.Either<_i7.TransactionFailure, T>);
 
   @override
-  _i10.Stream<_i8.Either<_i7.TransactionFailure, T>> safeStream<T>(
-    _i10.Stream<T>? source, {
+  _i12.Stream<_i10.Either<_i7.TransactionFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
     _i7.TransactionFailure Function(Object)? onError,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#safeStream, [source], {#onError: onError}),
             returnValue:
-                _i10.Stream<_i8.Either<_i7.TransactionFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i7.TransactionFailure, T>>.empty(),
             returnValueForMissingStub:
-                _i10.Stream<_i8.Either<_i7.TransactionFailure, T>>.empty(),
+                _i12.Stream<_i10.Either<_i7.TransactionFailure, T>>.empty(),
           )
-          as _i10.Stream<_i8.Either<_i7.TransactionFailure, T>>);
+          as _i12.Stream<_i10.Either<_i7.TransactionFailure, T>>);
+}
+
+/// A class which mocks [ContactRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockContactRepository extends _i1.Mock implements _i8.ContactRepository {
+  @override
+  _i10.TaskEither<_i8.ContactFailure, List<_i8.Contact>> getAll() =>
+      (super.noSuchMethod(
+            Invocation.method(#getAll, []),
+            returnValue: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i8.ContactFailure, List<_i8.Contact>>
+                >(this, Invocation.method(#getAll, [])),
+            returnValueForMissingStub: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i8.ContactFailure, List<_i8.Contact>>
+                >(this, Invocation.method(#getAll, [])),
+          )
+          as _i10.TaskEither<_i8.ContactFailure, List<_i8.Contact>>);
+
+  @override
+  _i10.TaskEither<_i8.ContactFailure, _i8.Contact> create({
+    required String? name,
+    String? phone,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#create, [], {
+              #name: name,
+              #phone: phone,
+              #note: note,
+            }),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i8.Contact>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #name: name,
+                    #phone: phone,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i8.Contact>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #name: name,
+                    #phone: phone,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i8.ContactFailure, _i8.Contact>);
+
+  @override
+  _i10.TaskEither<_i8.ContactFailure, _i8.Contact> update({
+    required String? id,
+    required String? name,
+    String? phone,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#update, [], {
+              #id: id,
+              #name: name,
+              #phone: phone,
+              #note: note,
+            }),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i8.Contact>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #name: name,
+                    #phone: phone,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i8.Contact>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #name: name,
+                    #phone: phone,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i8.ContactFailure, _i8.Contact>);
+
+  @override
+  _i10.TaskEither<_i8.ContactFailure, _i10.Unit> delete(String? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#delete, [id]),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+          )
+          as _i10.TaskEither<_i8.ContactFailure, _i10.Unit>);
+
+  @override
+  _i8.ContactFailure provideDefaultFailure(Object? error) =>
+      (super.noSuchMethod(
+            Invocation.method(#provideDefaultFailure, [error]),
+            returnValue: _FakeContactFailure_6(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+            returnValueForMissingStub: _FakeContactFailure_6(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+          )
+          as _i8.ContactFailure);
+
+  @override
+  _i10.TaskEither<_i8.ContactFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
+    _i8.ContactFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeCall, [action], {#onError: onError}),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i8.ContactFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
+          )
+          as _i10.TaskEither<_i8.ContactFailure, T>);
+
+  @override
+  _i10.Either<_i8.ContactFailure, T> safeCallSync<T>(
+    T Function()? action, {
+    _i8.ContactFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeCallSync, [action], {#onError: onError}),
+            returnValue: _i11.dummyValue<_i10.Either<_i8.ContactFailure, T>>(
+              this,
+              Invocation.method(#safeCallSync, [action], {#onError: onError}),
+            ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i8.ContactFailure, T>>(
+                  this,
+                  Invocation.method(
+                    #safeCallSync,
+                    [action],
+                    {#onError: onError},
+                  ),
+                ),
+          )
+          as _i10.Either<_i8.ContactFailure, T>);
+
+  @override
+  _i12.Stream<_i10.Either<_i8.ContactFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
+    _i8.ContactFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeStream, [source], {#onError: onError}),
+            returnValue:
+                _i12.Stream<_i10.Either<_i8.ContactFailure, T>>.empty(),
+            returnValueForMissingStub:
+                _i12.Stream<_i10.Either<_i8.ContactFailure, T>>.empty(),
+          )
+          as _i12.Stream<_i10.Either<_i8.ContactFailure, T>>);
+}
+
+/// A class which mocks [DebtRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockDebtRepository extends _i1.Mock implements _i9.DebtRepository {
+  @override
+  _i10.TaskEither<_i9.DebtFailure, List<_i9.Debt>> getAll() =>
+      (super.noSuchMethod(
+            Invocation.method(#getAll, []),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, List<_i9.Debt>>>(
+                  this,
+                  Invocation.method(#getAll, []),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, List<_i9.Debt>>>(
+                  this,
+                  Invocation.method(#getAll, []),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, List<_i9.Debt>>);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, _i9.Debt> create({
+    required String? contactId,
+    required _i13.DebtDirection? direction,
+    required String? title,
+    required String? currencyCode,
+    required int? principalMinor,
+    required DateTime? issuedAt,
+    DateTime? dueAt,
+    String? note,
+    bool? recordTransaction = false,
+    String? ledgerId,
+    String? walletId,
+    double? exchangeRate = 1.0,
+    int? baseAmountMinor,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#create, [], {
+              #contactId: contactId,
+              #direction: direction,
+              #title: title,
+              #currencyCode: currencyCode,
+              #principalMinor: principalMinor,
+              #issuedAt: issuedAt,
+              #dueAt: dueAt,
+              #note: note,
+              #recordTransaction: recordTransaction,
+              #ledgerId: ledgerId,
+              #walletId: walletId,
+              #exchangeRate: exchangeRate,
+              #baseAmountMinor: baseAmountMinor,
+            }),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #contactId: contactId,
+                    #direction: direction,
+                    #title: title,
+                    #currencyCode: currencyCode,
+                    #principalMinor: principalMinor,
+                    #issuedAt: issuedAt,
+                    #dueAt: dueAt,
+                    #note: note,
+                    #recordTransaction: recordTransaction,
+                    #ledgerId: ledgerId,
+                    #walletId: walletId,
+                    #exchangeRate: exchangeRate,
+                    #baseAmountMinor: baseAmountMinor,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#create, [], {
+                    #contactId: contactId,
+                    #direction: direction,
+                    #title: title,
+                    #currencyCode: currencyCode,
+                    #principalMinor: principalMinor,
+                    #issuedAt: issuedAt,
+                    #dueAt: dueAt,
+                    #note: note,
+                    #recordTransaction: recordTransaction,
+                    #ledgerId: ledgerId,
+                    #walletId: walletId,
+                    #exchangeRate: exchangeRate,
+                    #baseAmountMinor: baseAmountMinor,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, _i9.Debt>);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, _i9.Debt> update({
+    required String? id,
+    required String? title,
+    DateTime? dueAt,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#update, [], {
+              #id: id,
+              #title: title,
+              #dueAt: dueAt,
+              #note: note,
+            }),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #title: title,
+                    #dueAt: dueAt,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#update, [], {
+                    #id: id,
+                    #title: title,
+                    #dueAt: dueAt,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, _i9.Debt>);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, _i9.Debt> recordSettlement({
+    required String? debtId,
+    required int? principalMinor,
+    int? interestMinor = 0,
+    required DateTime? settledAt,
+    String? note,
+    bool? recordTransaction = false,
+    String? ledgerId,
+    String? walletId,
+    String? interestCategoryId,
+    double? exchangeRate = 1.0,
+    int? basePrincipalMinor,
+    int? baseInterestMinor,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#recordSettlement, [], {
+              #debtId: debtId,
+              #principalMinor: principalMinor,
+              #interestMinor: interestMinor,
+              #settledAt: settledAt,
+              #note: note,
+              #recordTransaction: recordTransaction,
+              #ledgerId: ledgerId,
+              #walletId: walletId,
+              #interestCategoryId: interestCategoryId,
+              #exchangeRate: exchangeRate,
+              #basePrincipalMinor: basePrincipalMinor,
+              #baseInterestMinor: baseInterestMinor,
+            }),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#recordSettlement, [], {
+                    #debtId: debtId,
+                    #principalMinor: principalMinor,
+                    #interestMinor: interestMinor,
+                    #settledAt: settledAt,
+                    #note: note,
+                    #recordTransaction: recordTransaction,
+                    #ledgerId: ledgerId,
+                    #walletId: walletId,
+                    #interestCategoryId: interestCategoryId,
+                    #exchangeRate: exchangeRate,
+                    #basePrincipalMinor: basePrincipalMinor,
+                    #baseInterestMinor: baseInterestMinor,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i9.Debt>>(
+                  this,
+                  Invocation.method(#recordSettlement, [], {
+                    #debtId: debtId,
+                    #principalMinor: principalMinor,
+                    #interestMinor: interestMinor,
+                    #settledAt: settledAt,
+                    #note: note,
+                    #recordTransaction: recordTransaction,
+                    #ledgerId: ledgerId,
+                    #walletId: walletId,
+                    #interestCategoryId: interestCategoryId,
+                    #exchangeRate: exchangeRate,
+                    #basePrincipalMinor: basePrincipalMinor,
+                    #baseInterestMinor: baseInterestMinor,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, _i9.Debt>);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, _i10.Unit> deleteSettlement(
+    String? settlementId,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#deleteSettlement, [settlementId]),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#deleteSettlement, [settlementId]),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#deleteSettlement, [settlementId]),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, _i10.Unit>);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, _i10.Unit> delete(String? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#delete, [id]),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#delete, [id]),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, _i10.Unit>);
+
+  @override
+  _i9.DebtFailure provideDefaultFailure(Object? error) =>
+      (super.noSuchMethod(
+            Invocation.method(#provideDefaultFailure, [error]),
+            returnValue: _FakeDebtFailure_7(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+            returnValueForMissingStub: _FakeDebtFailure_7(
+              this,
+              Invocation.method(#provideDefaultFailure, [error]),
+            ),
+          )
+          as _i9.DebtFailure);
+
+  @override
+  _i10.TaskEither<_i9.DebtFailure, T> safeCall<T>(
+    _i12.Future<T> Function()? action, {
+    _i9.DebtFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeCall, [action], {#onError: onError}),
+            returnValue: _i11.dummyValue<_i10.TaskEither<_i9.DebtFailure, T>>(
+              this,
+              Invocation.method(#safeCall, [action], {#onError: onError}),
+            ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i9.DebtFailure, T>>(
+                  this,
+                  Invocation.method(#safeCall, [action], {#onError: onError}),
+                ),
+          )
+          as _i10.TaskEither<_i9.DebtFailure, T>);
+
+  @override
+  _i10.Either<_i9.DebtFailure, T> safeCallSync<T>(
+    T Function()? action, {
+    _i9.DebtFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeCallSync, [action], {#onError: onError}),
+            returnValue: _i11.dummyValue<_i10.Either<_i9.DebtFailure, T>>(
+              this,
+              Invocation.method(#safeCallSync, [action], {#onError: onError}),
+            ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.Either<_i9.DebtFailure, T>>(
+                  this,
+                  Invocation.method(
+                    #safeCallSync,
+                    [action],
+                    {#onError: onError},
+                  ),
+                ),
+          )
+          as _i10.Either<_i9.DebtFailure, T>);
+
+  @override
+  _i12.Stream<_i10.Either<_i9.DebtFailure, T>> safeStream<T>(
+    _i12.Stream<T>? source, {
+    _i9.DebtFailure Function(Object)? onError,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#safeStream, [source], {#onError: onError}),
+            returnValue: _i12.Stream<_i10.Either<_i9.DebtFailure, T>>.empty(),
+            returnValueForMissingStub:
+                _i12.Stream<_i10.Either<_i9.DebtFailure, T>>.empty(),
+          )
+          as _i12.Stream<_i10.Either<_i9.DebtFailure, T>>);
 }

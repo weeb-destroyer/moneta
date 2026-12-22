@@ -431,4 +431,30 @@ void main() {
     expect(find.text(l10n.ledger_deleteError), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets('renders debt cash-flow transactions with locked edit and delete actions', (tester) async {
+    final debtTx = currentMonthTx.copyWith(
+      id: 'tx-lend-1',
+      type: TransactionType.lend,
+      categoryId: null,
+      description: 'Cho vay tiền nhà',
+    );
+    when(
+      transactionRepo.getByLedgerId(ledgerId: ledger.id, startAt: currentMonth.startAt, endAt: currentMonth.endAt),
+    ).thenReturn(TaskEither.right([debtTx]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cho vay tiền nhà'), findsOneWidget);
+    final editButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.ledger.editTransactionButton(debtTx.id))));
+    final deleteButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(debtTx.id))));
+    expect(editButton.onPressed, isNull);
+    expect(deleteButton.onPressed, isNull);
+    expect(editButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
+    expect(deleteButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
+  });
 }
