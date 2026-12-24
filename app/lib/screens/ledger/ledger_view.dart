@@ -43,15 +43,6 @@ const _walletColumnWidth = 176.0;
 /// Fixed width for the right-aligned amount column on medium and expanded viewports.
 const _amountColumnWidth = 148.0;
 
-/// Subtle shadow opacity for the selected date-basis pill.
-const _activeTabShadowAlpha = 0.06;
-
-/// Blur radius for the selected date-basis pill shadow.
-const _activeTabShadowBlurRadius = 4.0;
-
-/// Vertical offset for the selected date-basis pill shadow.
-const _activeTabShadowOffsetY = 1.0;
-
 /// Opens the create-transaction modal dialog and dispatches creation on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
   final bloc = context.read<LedgerBloc>();
@@ -762,81 +753,17 @@ class _DateBasisFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorScheme;
-
-    return DecoratedBox(
-      key: Key(AppKeys.ledger.dateBasisToggle),
-      decoration: BoxDecoration(color: colors.surfaceContainer, borderRadius: AppCorner.navItem),
-      child: Padding(
-        padding: AppInsets.segmentedControl,
-        child: Wrap(
-          spacing: AppGapSize.textPair,
-          runSpacing: AppGapSize.textPair,
-          children: [
-            for (final basis in const [TransactionDateBasis.incurredAt, TransactionDateBasis.transactedAt])
-              _DateBasisFilterTab(dateBasis: basis, isSelected: activeDateBasis == basis, isBusy: isBusy),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Individual pill tab inside [_DateBasisFilterBar].
-class _DateBasisFilterTab extends StatelessWidget {
-  /// Creates a date-basis filter tab for [dateBasis].
-  const _DateBasisFilterTab({required this.dateBasis, required this.isSelected, required this.isBusy});
-
-  /// Timestamp basis represented by this tab.
-  final TransactionDateBasis dateBasis;
-
-  /// Whether this tab is currently active.
-  final bool isSelected;
-
-  /// Whether ledger operations are currently in progress.
-  final bool isBusy;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorScheme;
     final l10n = context.l10n;
 
-    final label = switch (dateBasis) {
-      TransactionDateBasis.transactedAt => l10n.ledger_dateBasis_transacted,
-      TransactionDateBasis.incurredAt => l10n.ledger_dateBasis_incurred,
-    };
-
-    return DecoratedBox(
-      decoration: isSelected
-          ? BoxDecoration(
-              color: colors.surfaceContainerLowest,
-              borderRadius: AppCorner.compactControl,
-              boxShadow: [
-                BoxShadow(
-                  color: colors.shadow.withValues(alpha: _activeTabShadowAlpha),
-                  blurRadius: _activeTabShadowBlurRadius,
-                  offset: const Offset(0, _activeTabShadowOffsetY),
-                ),
-              ],
-            )
-          : const BoxDecoration(),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppCorner.compactControl,
-        child: InkWell(
-          borderRadius: AppCorner.compactControl,
-          onTap: isBusy ? null : () => context.read<LedgerBloc>().add(LedgerEvent.dateBasisChanged(dateBasis)),
-          child: Padding(
-            padding: AppInsets.segmentedTab,
-            child: Text(
-              label,
-              style: isSelected
-                  ? context.textTheme.labelMedium?.semiBold.copyWith(color: colors.primary)
-                  : context.textTheme.labelMedium?.medium.copyWith(color: colors.onSurfaceVariant),
-            ),
-          ),
-        ),
-      ),
+    return AppSegmentedTabBar<TransactionDateBasis>(
+      key: Key(AppKeys.ledger.dateBasisToggle),
+      selectedValue: activeDateBasis,
+      enabled: !isBusy,
+      items: [
+        AppSegmentedTabItem(value: TransactionDateBasis.incurredAt, label: l10n.ledger_dateBasis_incurred),
+        AppSegmentedTabItem(value: TransactionDateBasis.transactedAt, label: l10n.ledger_dateBasis_transacted),
+      ],
+      onSelected: (basis) => context.read<LedgerBloc>().add(LedgerEvent.dateBasisChanged(basis)),
     );
   }
 }

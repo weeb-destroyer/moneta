@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../constants/constants.dart';
 import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
+import '../../../widgets/widgets.dart';
 import '../bloc/workspace_settings_bloc.dart';
 import '../models/models.dart';
 import 'category_delete_dialog.dart';
@@ -18,15 +19,6 @@ const _hairlineWidth = 1.0;
 
 /// Single-line cap for category titles.
 const _singleLine = 1;
-
-/// Subtle shadow opacity for the selected filter pill.
-const _activeTabShadowAlpha = 0.06;
-
-/// Blur radius for the selected filter pill shadow.
-const _activeTabShadowBlurRadius = 4.0;
-
-/// Vertical offset for the selected filter pill shadow.
-const _activeTabShadowOffsetY = 1.0;
 
 /// Opacity applied to the category count suffix inside a selected ledger pill.
 const _selectedLedgerCountAlpha = 0.85;
@@ -240,90 +232,34 @@ class _CategoryFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorScheme;
+    final l10n = context.l10n;
 
     return BlocSelector<WorkspaceSettingsBloc, WorkspaceSettingsState, CategoryFilter>(
       selector: (state) => state.categoryFilter,
       builder: (context, activeFilter) {
-        return DecoratedBox(
-          decoration: BoxDecoration(color: colors.surfaceContainer, borderRadius: AppCorner.navItem),
-          child: Padding(
-            padding: AppInsets.segmentedControl,
-            child: Wrap(
-              spacing: AppGapSize.textPair,
-              runSpacing: AppGapSize.textPair,
-              children: [
-                for (final filter in CategoryFilter.values)
-                  _CategoryFilterTab(filter: filter, isSelected: activeFilter == filter),
-              ],
+        return AppSegmentedTabBar<CategoryFilter>(
+          selectedValue: activeFilter,
+          items: [
+            AppSegmentedTabItem(
+              key: Key(AppKeys.workspaceSettings.categoryFilterAll),
+              value: CategoryFilter.all,
+              label: l10n.settings_categories_filterAll,
             ),
-          ),
+            AppSegmentedTabItem(
+              key: Key(AppKeys.workspaceSettings.categoryFilterExpense),
+              value: CategoryFilter.expense,
+              label: l10n.settings_categories_filterExpense,
+            ),
+            AppSegmentedTabItem(
+              key: Key(AppKeys.workspaceSettings.categoryFilterIncome),
+              value: CategoryFilter.income,
+              label: l10n.settings_categories_filterIncome,
+            ),
+          ],
+          onSelected: (filter) =>
+              context.read<WorkspaceSettingsBloc>().add(WorkspaceSettingsEvent.categoryFilterChanged(filter)),
         );
       },
-    );
-  }
-}
-
-/// Individual tab inside [_CategoryFilterBar].
-class _CategoryFilterTab extends StatelessWidget {
-  /// Creates a filter tab for [filter].
-  const _CategoryFilterTab({required this.filter, required this.isSelected});
-
-  /// Filter represented by this tab.
-  final CategoryFilter filter;
-
-  /// Whether this filter is currently active.
-  final bool isSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorScheme;
-    final l10n = context.l10n;
-
-    final label = switch (filter) {
-      CategoryFilter.all => l10n.settings_categories_filterAll,
-      CategoryFilter.expense => l10n.settings_categories_filterExpense,
-      CategoryFilter.income => l10n.settings_categories_filterIncome,
-    };
-
-    final key = switch (filter) {
-      CategoryFilter.all => Key(AppKeys.workspaceSettings.categoryFilterAll),
-      CategoryFilter.expense => Key(AppKeys.workspaceSettings.categoryFilterExpense),
-      CategoryFilter.income => Key(AppKeys.workspaceSettings.categoryFilterIncome),
-    };
-
-    return DecoratedBox(
-      decoration: isSelected
-          ? BoxDecoration(
-              color: colors.surfaceContainerLowest,
-              borderRadius: AppCorner.compactControl,
-              boxShadow: [
-                BoxShadow(
-                  color: colors.shadow.withValues(alpha: _activeTabShadowAlpha),
-                  blurRadius: _activeTabShadowBlurRadius,
-                  offset: const Offset(0, _activeTabShadowOffsetY),
-                ),
-              ],
-            )
-          : const BoxDecoration(),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppCorner.compactControl,
-        child: InkWell(
-          key: key,
-          borderRadius: AppCorner.compactControl,
-          onTap: () => context.read<WorkspaceSettingsBloc>().add(WorkspaceSettingsEvent.categoryFilterChanged(filter)),
-          child: Padding(
-            padding: AppInsets.segmentedTab,
-            child: Text(
-              label,
-              style: isSelected
-                  ? context.textTheme.labelMedium?.semiBold.copyWith(color: colors.primary)
-                  : context.textTheme.labelMedium?.medium.copyWith(color: colors.onSurfaceVariant),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
