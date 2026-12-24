@@ -81,6 +81,18 @@
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "This section is coming soon.",
   "home_overview_emptyWallets": "No accounts or wallets yet. Add one in Settings to track your balance.",
+  "home_overview_expenseChartEmpty": "No expenses recorded this month.",
+  "home_overview_expenseChartMixedCurrency": "Multiple currencies cannot be combined into a single chart.",
+  "home_overview_expenseChartTitle": "Spending by category",
+  "home_overview_expenseChartTotal": "Total spent",
+  "home_overview_expenseChartUncategorized": "Uncategorized",
+  "home_overview_cashFlowChartEmpty": "No income or expenses recorded in the last 6 months.",
+  "home_overview_cashFlowChartExpense": "Expense",
+  "home_overview_cashFlowChartIncome": "Income",
+  "home_overview_cashFlowChartMixedCurrency": "Multiple currencies cannot be combined into a single chart.",
+  "home_overview_cashFlowChartNet": "Net",
+  "home_overview_cashFlowChartSubtitle": "Last 6 months",
+  "home_overview_cashFlowChartTitle": "Income vs. Expense",
   "home_overview_excludedWalletCount": "{count, plural, =1{1 excluded from total} other{{count} excluded from total}}",
   "@home_overview_excludedWalletCount": {
     "placeholders": {

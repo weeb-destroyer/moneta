@@ -11,6 +11,8 @@ import '../../../models/models.dart';
 import '../../../widgets/widgets.dart';
 import '../../ledger/bloc/ledger_bloc.dart';
 import '../bloc/home_bloc.dart';
+import 'expense_category_donut_card.dart';
+import 'monthly_cash_flow_bar_card.dart';
 
 /// Hairline thickness for card borders and row dividers.
 const _hairlineWidth = 1.0;
@@ -46,8 +48,24 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
       bloc.add(const LedgerEvent.started());
     } else if (!bloc.state.isLoading) {
       bloc.add(const LedgerEvent.refreshed());
+      bloc.add(const LedgerEvent.recentTransactionsRequested());
     }
   }
+
+  /// Whether [op] updates the ledger scope or transactions that feed the 6-month bar chart.
+  bool _shouldRefreshRecentTransactions(LedgerOperation? op) => switch (op) {
+    LedgerOperation.load ||
+    LedgerOperation.refresh ||
+    LedgerOperation.selectLedger ||
+    LedgerOperation.changeDateBasis ||
+    LedgerOperation.createTransaction ||
+    LedgerOperation.updateTransaction ||
+    LedgerOperation.deleteTransaction ||
+    LedgerOperation.createSplitExpense ||
+    LedgerOperation.updateSplitExpense ||
+    LedgerOperation.deleteSplitExpense => true,
+    null || LedgerOperation.changeMonth || LedgerOperation.createContact || LedgerOperation.loadSplitParticipants => false,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +73,11 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
       builder: (context, windowSize) {
         final padding = windowSize.isExpanded ? AppInsets.desktopPage : AppInsets.mobilePage;
 
-        return BlocBuilder<LedgerBloc, LedgerState>(
+        return BlocListener<LedgerBloc, LedgerState>(
+          listenWhen: (previous, current) =>
+              previous.isLoading && current.isSuccess && _shouldRefreshRecentTransactions(current.activeOperation),
+          listener: (context, _) => context.read<LedgerBloc>().add(const LedgerEvent.recentTransactionsRequested()),
+          child: BlocBuilder<LedgerBloc, LedgerState>(
           buildWhen: (previous, current) =>
               previous.status != current.status || previous.wallets.isEmpty != current.wallets.isEmpty,
           builder: (context, state) {
@@ -94,12 +116,21 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
-                    children: [_TotalBalanceCard(), AppGaps.sections, _OverviewWalletsCard()],
+                    children: [
+                      _TotalBalanceCard(),
+                      AppGaps.sections,
+                      ExpenseCategoryDonutCard(),
+                      AppGaps.sections,
+                      MonthlyCashFlowBarCard(),
+                      AppGaps.sections,
+                      _OverviewWalletsCard(),
+                    ],
                   ),
                 ),
               ),
             );
           },
+        ),
         );
       },
     );

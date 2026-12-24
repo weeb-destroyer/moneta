@@ -81,6 +81,18 @@
   "home_currencyDisplay": "VND ₫",
   "home_emptySectionMessage": "Tính năng đang được phát triển.",
   "home_overview_emptyWallets": "Chưa có tài khoản hoặc ví nào. Thêm mới trong Cài đặt để theo dõi số dư.",
+  "home_overview_expenseChartEmpty": "Chưa có khoản chi nào trong tháng này.",
+  "home_overview_expenseChartMixedCurrency": "Không thể gộp nhiều loại tiền tệ trong cùng một biểu đồ.",
+  "home_overview_expenseChartTitle": "Chi tiêu theo danh mục",
+  "home_overview_expenseChartTotal": "Tổng chi",
+  "home_overview_expenseChartUncategorized": "Chưa phân loại",
+  "home_overview_cashFlowChartEmpty": "Chưa có thu hoặc chi nào trong 6 tháng gần nhất.",
+  "home_overview_cashFlowChartExpense": "Chi tiêu",
+  "home_overview_cashFlowChartIncome": "Thu nhập",
+  "home_overview_cashFlowChartMixedCurrency": "Không thể gộp nhiều loại tiền tệ trong cùng một biểu đồ.",
+  "home_overview_cashFlowChartNet": "Ròng",
+  "home_overview_cashFlowChartSubtitle": "6 tháng gần nhất",
+  "home_overview_cashFlowChartTitle": "Thu nhập & Chi tiêu",
   "home_overview_excludedWalletCount": "{count} không tính vào tổng",
   "@home_overview_excludedWalletCount": {
     "placeholders": {

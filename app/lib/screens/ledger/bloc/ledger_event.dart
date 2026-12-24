@@ -108,4 +108,7 @@ abstract class LedgerEvent with _$LedgerEvent {
 
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt entries.
   const factory LedgerEvent.splitExpenseDeleted(String transactionId) = _LedgerSplitExpenseDeleted;
+
+  /// Loads transactions across the last 6 calendar months for the overview cash-flow bar chart.
+  const factory LedgerEvent.recentTransactionsRequested() = _LedgerRecentTransactionsRequested;
 }

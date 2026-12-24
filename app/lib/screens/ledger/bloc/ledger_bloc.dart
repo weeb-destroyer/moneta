@@ -49,6 +49,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerSplitExpenseCreated>(_onSplitExpenseCreated);
     on<_LedgerSplitExpenseUpdated>(_onSplitExpenseUpdated);
     on<_LedgerSplitExpenseDeleted>(_onSplitExpenseDeleted);
+    on<_LedgerRecentTransactionsRequested>(_onRecentTransactionsRequested);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty) and the active month's data.
@@ -452,6 +453,41 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       emit: emit,
       affectedLedgerId: state.selectedLedgerId,
       fallbackTransactions: fallbackTransactions,
+    );
+  }
+
+  /// Loads transactions for the last 6 calendar months without disturbing the active month's list state.
+  Future<void> _onRecentTransactionsRequested(
+    _LedgerRecentTransactionsRequested event,
+    Emitter<LedgerState> emit,
+  ) async {
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) return;
+
+    final endMonth = LedgerMonth.current();
+    var startMonth = endMonth;
+    for (var i = 0; i < 5; i++) {
+      startMonth = startMonth.previous;
+    }
+
+    emit(state.copyWith(isLoadingRecentTransactions: true));
+
+    final result = state.showAllLedgers
+        ? await _transactionRepository
+              .getAll(startAt: startMonth.startAt, endAt: endMonth.endAt, dateBasis: state.dateBasis)
+              .run()
+        : await _transactionRepository
+              .getByLedgerId(
+                ledgerId: activeLedgerId!,
+                startAt: startMonth.startAt,
+                endAt: endMonth.endAt,
+                dateBasis: state.dateBasis,
+              )
+              .run();
+
+    result.fold(
+      (_) => emit(state.copyWith(isLoadingRecentTransactions: false)),
+      (transactions) => emit(state.copyWith(recentTransactions: transactions, isLoadingRecentTransactions: false)),
     );
   }
 

@@ -102,6 +102,12 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Source wallet ID of the most recently created transaction in this session for prefilling new transactions.
     String? lastWalletId,
+
+    /// Transactions across the most recent 6 calendar months for the overview cash-flow bar chart.
+    @Default(<Transaction>[]) List<Transaction> recentTransactions,
+
+    /// Whether [recentTransactions] is currently being loaded.
+    @Default(false) bool isLoadingRecentTransactions,
   }) = _LedgerState;
 
   /// Builds the lookup key for [lastCategoryIds] scoped to [ledgerId] and [type].

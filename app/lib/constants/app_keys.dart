@@ -54,6 +54,15 @@ class _HomeKeys {
   /// Identifies the total available balance hero card on the Home overview screen.
   String get overviewTotalBalanceCard => 'homeOverviewTotalBalanceCard';
 
+  /// Identifies the monthly parent-category expense donut chart card on the Home overview screen.
+  String get overviewExpenseChartCard => 'homeOverviewExpenseChartCard';
+
+  /// Identifies a legend row for parent category [id] inside the expense donut chart card.
+  String overviewExpenseChartSlice(String id) => 'homeOverviewExpenseChartSlice_$id';
+
+  /// Identifies the 6-month income vs. expense vertical bar chart card on the Home overview screen.
+  String get overviewCashFlowChartCard => 'homeOverviewCashFlowChartCard';
+
   /// Identifies the wallet row for [id] on the Home overview screen.
   String overviewWalletRow(String id) => 'homeOverviewWalletRow_$id';
 
