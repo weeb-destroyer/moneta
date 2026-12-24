@@ -851,6 +851,49 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
+                              if (sourceWallet != null) ...[
+                                Builder(
+                                  builder: (context) {
+                                    final suggestions = suggestAmountsMinor(
+                                      rawInput: _amountController.text,
+                                      currencyCode: sourceWallet.currencyCode,
+                                    );
+                                    if (suggestions.isEmpty) return const SizedBox.shrink();
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: AppGapSize.inlineItems),
+                                      child: Wrap(
+                                        spacing: AppGapSize.inlineItems,
+                                        runSpacing: AppGapSize.inlineItems,
+                                        children: [
+                                          for (final minor in suggestions)
+                                            ActionChip(
+                                              key: Key(AppKeys.ledger.formAmountSuggestionChip(minor)),
+                                              label: Text(formatMinorCurrency(minor, sourceWallet.currencyCode)),
+                                              onPressed: view.isBusy
+                                                  ? null
+                                                  : () {
+                                                      final formatted = formatMinorAmountForInput(
+                                                        minor,
+                                                        sourceWallet.currencyCode,
+                                                      );
+                                                      _amountController.value = TextEditingValue(
+                                                        text: formatted,
+                                                        selection: TextSelection.collapsed(offset: formatted.length),
+                                                      );
+                                                      setState(() {
+                                                        _amountError = null;
+                                                        if (isSplitActive) {
+                                                          _splitError = null;
+                                                        }
+                                                      });
+                                                    },
+                                            ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
                               AppGaps.contentBlock,
                               TextField(
                                 key: Key(AppKeys.ledger.formDescriptionField),

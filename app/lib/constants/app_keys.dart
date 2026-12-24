@@ -253,6 +253,9 @@ class _LedgerKeys {
   /// Identifies the amount text field in the transaction form dialog.
   String get formAmountField => 'ledgerTransactionFormAmountField';
 
+  /// Identifies the quick-suggestion chip for [minorAmount] below the amount field.
+  String formAmountSuggestionChip(int minorAmount) => 'ledgerTransactionFormAmountChip_$minorAmount';
+
   /// Identifies the source wallet dropdown in the transaction form dialog.
   String get formWalletField => 'ledgerTransactionFormWalletField';
 
