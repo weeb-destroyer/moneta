@@ -93,7 +93,23 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Whether split-bill participants are currently being fetched for [activeSplitTransactionId].
     @Default(false) bool isLoadingSplitParticipants,
+
+    /// Last-used category ID keyed by [lastCategoryKey] for prefilling newly created transactions in this session.
+    @Default(<String, String>{}) Map<String, String> lastCategoryIds,
+
+    /// Cash-basis date of the most recently created transaction in this session for prefilling new transactions.
+    DateTime? lastTransactedAt,
+
+    /// Source wallet ID of the most recently created transaction in this session for prefilling new transactions.
+    String? lastWalletId,
   }) = _LedgerState;
+
+  /// Builds the lookup key for [lastCategoryIds] scoped to [ledgerId] and [type].
+  static String lastCategoryKey({required String ledgerId, required TransactionType type}) => '$ledgerId:${type.name}';
+
+  /// Returns the last-used category ID for [ledgerId] and [type], if recorded in this session.
+  String? lastCategoryIdFor({required String ledgerId, required TransactionType type}) =>
+      lastCategoryIds[lastCategoryKey(ledgerId: ledgerId, type: type)];
 
   /// Currently selected [Ledger], or the first available ledger when none is explicitly chosen.
   Ledger? get selectedLedger {

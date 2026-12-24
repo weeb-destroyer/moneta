@@ -814,7 +814,82 @@ void main() {
       isA<LedgerState>()
           .having((s) => s.status, 'status', AppStatus.success)
           .having((s) => s.transactions.length, 'count', 1)
-          .having((s) => s.transactions.first.groupId, 'groupId', 'grp-1'),
+          .having((s) => s.transactions.first.groupId, 'groupId', 'grp-1')
+          .having(
+            (s) => s.lastCategoryIdFor(ledgerId: ledger1.id, type: TransactionType.expense),
+            'lastCategoryId',
+            categoryFood.id,
+          )
+          .having((s) => s.lastTransactedAt, 'lastTransactedAt', expenseTx.transactedAt)
+          .having((s) => s.lastWalletId, 'lastWalletId', walletCash.id),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionCreated caches last category per ledger/type and last transactedAt',
+    build: () {
+      when(
+        transactionRepo.create(
+          ledgerId: ledger1.id,
+          type: TransactionType.expense,
+          transactedAt: expenseTx.transactedAt,
+          incurredAt: expenseTx.incurredAt,
+          walletId: walletCash.id,
+          amountMinor: expenseTx.amountMinor,
+          currencyCode: expenseTx.currencyCode,
+          exchangeRate: expenseTx.exchangeRate,
+          baseAmountMinor: expenseTx.baseAmountMinor,
+          categoryId: categoryFood.id,
+          contactIds: const <String>[],
+        ),
+      ).thenReturn(TaskEither.right(expenseTx));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+    ),
+    act: (bloc) => bloc.add(
+      LedgerEvent.transactionCreated(
+        ledgerId: ledger1.id,
+        type: TransactionType.expense,
+        transactedAt: expenseTx.transactedAt,
+        incurredAt: expenseTx.incurredAt,
+        walletId: walletCash.id,
+        amountMinor: expenseTx.amountMinor,
+        currencyCode: expenseTx.currencyCode,
+        exchangeRate: expenseTx.exchangeRate,
+        baseAmountMinor: expenseTx.baseAmountMinor,
+        categoryId: categoryFood.id,
+      ),
+    ),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.createTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having(
+            (s) => s.lastCategoryIdFor(ledgerId: ledger1.id, type: TransactionType.expense),
+            'lastCategoryId',
+            categoryFood.id,
+          )
+          .having((s) => s.lastTransactedAt, 'lastTransactedAt', expenseTx.transactedAt)
+          .having((s) => s.lastWalletId, 'lastWalletId', walletCash.id),
     ],
   );
 

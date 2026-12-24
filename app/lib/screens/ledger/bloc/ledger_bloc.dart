@@ -216,6 +216,13 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       fallbackTransactions: state.selectedMonth.contains(createdTimestamp)
           ? [created, ...state.transactions]
           : state.transactions,
+      lastCategoryIds: _updatedLastCategoryIds(
+        ledgerId: created.ledgerId,
+        type: created.type,
+        categoryId: created.categoryId,
+      ),
+      lastTransactedAt: created.transactedAt,
+      lastWalletId: created.walletId,
     );
   }
 
@@ -370,6 +377,13 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       fallbackTransactions: state.selectedMonth.contains(createdTimestamp)
           ? [created, ...state.transactions]
           : state.transactions,
+      lastCategoryIds: _updatedLastCategoryIds(
+        ledgerId: created.ledgerId,
+        type: created.type,
+        categoryId: created.categoryId,
+      ),
+      lastTransactedAt: created.transactedAt,
+      lastWalletId: created.walletId,
     );
   }
 
@@ -447,12 +461,34 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     TransactionDateBasis.incurredAt => tx.incurredAt,
   };
 
+  /// Returns an updated [LedgerState.lastCategoryIds] map recording [categoryId] for [ledgerId] and [type].
+  Map<String, String> _updatedLastCategoryIds({
+    required String ledgerId,
+    required TransactionType type,
+    required String? categoryId,
+  }) {
+    if (categoryId == null || categoryId.isEmpty || type == TransactionType.transfer) {
+      return state.lastCategoryIds;
+    }
+    return {
+      ...state.lastCategoryIds,
+      LedgerState.lastCategoryKey(ledgerId: ledgerId, type: type): categoryId,
+    };
+  }
+
   /// Reloads wallets and (when relevant to the active view) current-month transactions after a mutation.
   Future<void> _reloadAfterTransactionMutation({
     required Emitter<LedgerState> emit,
     required String? affectedLedgerId,
     required List<Transaction> fallbackTransactions,
+    Map<String, String>? lastCategoryIds,
+    DateTime? lastTransactedAt,
+    String? lastWalletId,
   }) async {
+    final nextLastCategoryIds = lastCategoryIds ?? state.lastCategoryIds;
+    final nextLastTransactedAt = lastTransactedAt ?? state.lastTransactedAt;
+    final nextLastWalletId = lastWalletId ?? state.lastWalletId;
+
     if (state.showAllLedgers) {
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
@@ -467,6 +503,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           error: null,
           wallets: walletsResult.fold((_) => state.wallets, (value) => value),
           transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
+          lastCategoryIds: nextLastCategoryIds,
+          lastTransactedAt: nextLastTransactedAt,
+          lastWalletId: nextLastWalletId,
         ),
       );
       return;
@@ -492,6 +531,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           error: null,
           wallets: walletsResult.fold((_) => state.wallets, (value) => value),
           transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
+          lastCategoryIds: nextLastCategoryIds,
+          lastTransactedAt: nextLastTransactedAt,
+          lastWalletId: nextLastWalletId,
         ),
       );
       return;
@@ -503,6 +545,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
         status: AppStatus.success,
         error: null,
         wallets: walletsResult.fold((_) => state.wallets, (value) => value),
+        lastCategoryIds: nextLastCategoryIds,
+        lastTransactedAt: nextLastTransactedAt,
+        lastWalletId: nextLastWalletId,
       ),
     );
   }

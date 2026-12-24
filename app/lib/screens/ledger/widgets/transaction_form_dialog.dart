@@ -228,8 +228,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       }
     } else {
       final now = DateTime.now();
-      _transactedAt = now;
-      _incurredAt = now;
+      final cachedDate = context.read<LedgerBloc>().state.lastTransactedAt?.toLocal();
+      final initialDate = cachedDate == null
+          ? now
+          : DateTime(cachedDate.year, cachedDate.month, cachedDate.day, now.hour, now.minute, now.second);
+      _transactedAt = initialDate;
+      _incurredAt = initialDate;
       _amountController = TextEditingController();
       _destinationAmountController = TextEditingController();
       _exchangeRateController = TextEditingController(text: _defaultExchangeRateText);
@@ -403,11 +407,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     return fallbackLedger ?? ledgers.first;
   }
 
-  /// Resolves the effective source wallet from [wallets], preferring [_selectedWalletId] when still present.
-  Wallet? _resolveSourceWallet(List<Wallet> wallets) {
+  /// Resolves the effective source wallet from [wallets], preferring [_selectedWalletId] then [fallbackWalletId].
+  Wallet? _resolveSourceWallet(List<Wallet> wallets, {String? fallbackWalletId}) {
     if (wallets.isEmpty) return null;
+    final preferredId = _selectedWalletId ?? fallbackWalletId;
     for (final wallet in wallets) {
-      if (wallet.id == _selectedWalletId) return wallet;
+      if (wallet.id == preferredId) return wallet;
     }
     return wallets.first;
   }
@@ -444,11 +449,15 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     return result;
   }
 
-  /// Resolves the effective category ID from [options].
-  String? _resolveCategoryId(List<({Category category, String displayName})> options) {
+  /// Resolves the effective category ID from [options], preferring [_selectedCategoryId] then [fallbackCategoryId].
+  String? _resolveCategoryId(
+    List<({Category category, String displayName})> options, {
+    String? fallbackCategoryId,
+  }) {
     if (options.isEmpty) return null;
+    final preferredId = _selectedCategoryId ?? fallbackCategoryId;
     for (final option in options) {
-      if (option.category.id == _selectedCategoryId) return option.category.id;
+      if (option.category.id == preferredId) return option.category.id;
     }
     return options.first.category.id;
   }
@@ -652,6 +661,8 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               List<Wallet> wallets,
               List<Category> categories,
               List<Contact> contacts,
+              Map<String, String> lastCategoryIds,
+              String? lastWalletId,
               bool isBusy,
               bool isCreatingContact,
             })
@@ -663,6 +674,8 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               wallets: state.wallets,
               categories: state.categories,
               contacts: state.contacts,
+              lastCategoryIds: state.lastCategoryIds,
+              lastWalletId: state.lastWalletId,
               isBusy:
                   state.isLoading &&
                   (state.activeOperation == LedgerOperation.load ||
@@ -676,13 +689,19 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               final ledgerCategories = ledger == null
                   ? const <Category>[]
                   : view.categories.where((category) => category.ledgerId == ledger.id).toList(growable: false);
-              final sourceWallet = _resolveSourceWallet(availableWallets);
+              final sourceWallet = _resolveSourceWallet(
+                availableWallets,
+                fallbackWalletId: !_isEditing ? view.lastWalletId : null,
+              );
               final destinationOptions = _destinationWalletOptions(availableWallets, sourceWallet?.id);
               final destinationWallet = _selectedType == TransactionType.transfer
                   ? _resolveDestinationWallet(destinationOptions)
                   : null;
               final categoryOptions = _categoryOptions(ledgerCategories);
-              final effectiveCategoryId = _resolveCategoryId(categoryOptions);
+              final fallbackCategoryId = !_isEditing && ledger != null
+                  ? view.lastCategoryIds[LedgerState.lastCategoryKey(ledgerId: ledger.id, type: _selectedType)]
+                  : null;
+              final effectiveCategoryId = _resolveCategoryId(categoryOptions, fallbackCategoryId: fallbackCategoryId);
               String? effectiveCategoryName;
               for (final option in categoryOptions) {
                 if (option.category.id == effectiveCategoryId) {
