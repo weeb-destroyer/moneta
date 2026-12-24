@@ -37,6 +37,9 @@ class WalletApiClient extends RemoteClient {
   /// Column storing the optional UI icon token.
   static const _iconColumn = 'icon';
 
+  /// Column storing the optional hex display color.
+  static const _colorColumn = 'color';
+
   /// Column filtering archived wallets.
   static const _isArchivedColumn = 'is_archived';
 
@@ -71,6 +74,7 @@ class WalletApiClient extends RemoteClient {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
     int? sortOrder,
   }) => run(() async {
     final payload = <String, dynamic>{
@@ -80,6 +84,7 @@ class WalletApiClient extends RemoteClient {
       _openingBalanceMinorColumn: openingBalanceMinor,
       _includeInTotalColumn: includeInTotal,
       _iconColumn: _normalizeIcon(icon),
+      _colorColumn: _normalizeColor(color),
       _sortOrderColumn: ?sortOrder,
     };
     final row = await client.from(_walletsTable).insert(payload).select(_selectWithTransactionCount).single();
@@ -95,6 +100,7 @@ class WalletApiClient extends RemoteClient {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
   }) => run(() async {
     final row = await client
         .from(_walletsTable)
@@ -105,6 +111,7 @@ class WalletApiClient extends RemoteClient {
           _openingBalanceMinorColumn: openingBalanceMinor,
           _includeInTotalColumn: includeInTotal,
           _iconColumn: _normalizeIcon(icon),
+          _colorColumn: _normalizeColor(color),
         })
         .eq(_idColumn, id)
         .select(_selectWithTransactionCount)
@@ -134,4 +141,11 @@ String? _normalizeIcon(String? raw) {
   final trimmed = raw?.trim();
   if (trimmed == null || trimmed.isEmpty) return null;
   return trimmed;
+}
+
+/// Trims and uppercases an optional hex color token, returning `null` when empty.
+String? _normalizeColor(String? raw) {
+  final trimmed = raw?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  return trimmed.toUpperCase();
 }

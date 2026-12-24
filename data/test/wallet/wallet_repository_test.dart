@@ -13,6 +13,9 @@ class _FakeWalletApiClient extends WalletApiClient {
   /// DTO returned by [create] or [update] when no error is configured.
   final WalletDto? dtoToReturn;
 
+  /// Last `color` argument passed to [create] or [update].
+  String? lastColor;
+
   /// Creates a fake wallet API client backed by a dummy [SupabaseClient].
   _FakeWalletApiClient({this.errorToThrow, this.dtoToReturn})
     : super(SupabaseClient('https://example.supabase.co', 'anon-key'));
@@ -25,8 +28,10 @@ class _FakeWalletApiClient extends WalletApiClient {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
     int? sortOrder,
   }) async {
+    lastColor = color;
     final error = errorToThrow;
     if (error != null) throw error;
     final dto = dtoToReturn;
@@ -43,7 +48,9 @@ class _FakeWalletApiClient extends WalletApiClient {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
   }) async {
+    lastColor = color;
     final error = errorToThrow;
     if (error != null) throw error;
     final dto = dtoToReturn;

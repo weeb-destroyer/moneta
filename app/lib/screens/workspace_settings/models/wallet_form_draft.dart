@@ -21,10 +21,14 @@ class WalletFormDraft {
     required this.currencyCode,
     required this.openingBalanceInput,
     this.includeInTotal = true,
+    this.color,
   });
 
   /// Maximum allowed character count for a wallet name after trimming.
   static const int maxNameLength = 100;
+
+  /// Pattern matching an optional `#` followed by exactly 6 hexadecimal digits.
+  static final RegExp _hexColorPattern = RegExp(r'^#?[0-9A-Fa-f]{6}$');
 
   /// Raw wallet name entered by the user.
   final String name;
@@ -40,6 +44,24 @@ class WalletFormDraft {
 
   /// Whether this wallet's balance should be counted toward the Home total balance.
   final bool includeInTotal;
+
+  /// Optional hex display color chosen by the user.
+  final String? color;
+
+  /// Trimmed and uppercased `#RRGGBB` hex color, or `null` when cleared.
+  String? get normalizedColor {
+    final trimmed = color?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    final digits = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
+    return '#${digits.toUpperCase()}';
+  }
+
+  /// Whether [color] is non-empty and does not match a valid 6-digit hex color code.
+  bool get isColorInvalid {
+    final trimmed = color?.trim();
+    if (trimmed == null || trimmed.isEmpty) return false;
+    return !_hexColorPattern.hasMatch(trimmed);
+  }
 
   /// Trimmed wallet name ready for persistence.
   String get normalizedName => name.trim();
@@ -69,7 +91,8 @@ class WalletFormDraft {
       !isNameEmpty &&
       !isNameTooLong &&
       RegExp(r'^[A-Z]{3}$').hasMatch(normalizedCurrencyCode) &&
-      !isOpeningBalanceInvalid;
+      !isOpeningBalanceInvalid &&
+      !isColorInvalid;
 
   /// Returns [supportedLedgerCurrencies], appending [currentCode] if not already included.
   static List<String> availableCurrencies(String currentCode) => LedgerFormDraft.availableCurrencies(currentCode);
@@ -96,6 +119,7 @@ class WalletFormResult {
     required this.openingBalanceMinor,
     this.includeInTotal = true,
     this.icon,
+    this.color,
   });
 
   /// Trimmed wallet name.
@@ -115,4 +139,7 @@ class WalletFormResult {
 
   /// Optional UI icon token.
   final String? icon;
+
+  /// Optional normalized hex display color.
+  final String? color;
 }

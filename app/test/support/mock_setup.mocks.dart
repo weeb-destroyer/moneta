@@ -786,6 +786,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
     required int? openingBalanceMinor,
     bool? includeInTotal = true,
     String? icon,
+    String? color,
     int? sortOrder,
   }) =>
       (super.noSuchMethod(
@@ -796,6 +797,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #openingBalanceMinor: openingBalanceMinor,
               #includeInTotal: includeInTotal,
               #icon: icon,
+              #color: color,
               #sortOrder: sortOrder,
             }),
             returnValue: _i11
@@ -808,6 +810,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #openingBalanceMinor: openingBalanceMinor,
                     #includeInTotal: includeInTotal,
                     #icon: icon,
+                    #color: color,
                     #sortOrder: sortOrder,
                   }),
                 ),
@@ -821,6 +824,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #openingBalanceMinor: openingBalanceMinor,
                     #includeInTotal: includeInTotal,
                     #icon: icon,
+                    #color: color,
                     #sortOrder: sortOrder,
                   }),
                 ),
@@ -836,6 +840,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
     required int? openingBalanceMinor,
     bool? includeInTotal = true,
     String? icon,
+    String? color,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#update, [], {
@@ -846,6 +851,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
               #openingBalanceMinor: openingBalanceMinor,
               #includeInTotal: includeInTotal,
               #icon: icon,
+              #color: color,
             }),
             returnValue: _i11
                 .dummyValue<_i10.TaskEither<_i6.WalletFailure, _i6.Wallet>>(
@@ -858,6 +864,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #openingBalanceMinor: openingBalanceMinor,
                     #includeInTotal: includeInTotal,
                     #icon: icon,
+                    #color: color,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -871,6 +878,7 @@ class MockWalletRepository extends _i1.Mock implements _i6.WalletRepository {
                     #openingBalanceMinor: openingBalanceMinor,
                     #includeInTotal: includeInTotal,
                     #icon: icon,
+                    #color: color,
                   }),
                 ),
           )

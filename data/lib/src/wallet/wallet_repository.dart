@@ -39,6 +39,7 @@ class WalletRepositoryImpl extends WalletRepository {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
     int? sortOrder,
   }) {
     return safeCall(() async {
@@ -49,6 +50,7 @@ class WalletRepositoryImpl extends WalletRepository {
         openingBalanceMinor: openingBalanceMinor,
         includeInTotal: includeInTotal,
         icon: icon,
+        color: color,
         sortOrder: sortOrder,
       );
       return dto.toDomain();
@@ -64,6 +66,7 @@ class WalletRepositoryImpl extends WalletRepository {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
   }) {
     return safeCall(() async {
       final dto = await _client.update(
@@ -74,6 +77,7 @@ class WalletRepositoryImpl extends WalletRepository {
         openingBalanceMinor: openingBalanceMinor,
         includeInTotal: includeInTotal,
         icon: icon,
+        color: color,
       );
       return dto.toDomain();
     });

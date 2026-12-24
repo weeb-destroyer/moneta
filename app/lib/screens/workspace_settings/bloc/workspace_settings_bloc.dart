@@ -525,6 +525,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
           openingBalanceMinor: event.openingBalanceMinor,
           includeInTotal: event.includeInTotal,
           icon: event.icon,
+          color: event.color,
           sortOrder: nextSortOrder,
         )
         .run();
@@ -556,6 +557,7 @@ class WorkspaceSettingsBloc extends Bloc<WorkspaceSettingsEvent, WorkspaceSettin
           openingBalanceMinor: event.openingBalanceMinor,
           includeInTotal: event.includeInTotal,
           icon: event.icon,
+          color: event.color,
         )
         .run();
 

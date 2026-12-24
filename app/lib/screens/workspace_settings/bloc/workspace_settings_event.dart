@@ -66,6 +66,7 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
     required int openingBalanceMinor,
     @Default(true) bool includeInTotal,
     String? icon,
+    String? color,
   }) = _WorkspaceSettingsWalletCreated;
 
   /// Updates an existing wallet identified by [id].
@@ -77,6 +78,7 @@ abstract class WorkspaceSettingsEvent with _$WorkspaceSettingsEvent {
     required int openingBalanceMinor,
     @Default(true) bool includeInTotal,
     String? icon,
+    String? color,
   }) = _WorkspaceSettingsWalletUpdated;
 
   /// Deletes an existing unused wallet identified by [id].

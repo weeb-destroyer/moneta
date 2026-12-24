@@ -168,6 +168,15 @@ class _WorkspaceSettingsKeys {
   /// Identifies the include-in-total toggle switch in the wallet form dialog.
   String get walletIncludeInTotalSwitch => 'settingsWalletIncludeInTotalSwitch';
 
+  /// Identifies the default color swatch option in the wallet form dialog.
+  String get walletColorDefault => 'settingsWalletColorDefault';
+
+  /// Identifies a preset color swatch option in the wallet form dialog for [hex].
+  String walletColorOption(String hex) => 'settingsWalletColorOption_$hex';
+
+  /// Identifies the manual hex color input field in the wallet form dialog.
+  String get walletColorHexField => 'settingsWalletColorHexField';
+
   /// Identifies the cancel button in the wallet form dialog.
   String get walletFormCancelButton => 'settingsWalletFormCancelButton';
 

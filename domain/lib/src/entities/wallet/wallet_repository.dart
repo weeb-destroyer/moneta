@@ -13,6 +13,7 @@ abstract class WalletRepository extends BaseRepository<WalletFailure> {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
     int? sortOrder,
   });
 
@@ -25,6 +26,7 @@ abstract class WalletRepository extends BaseRepository<WalletFailure> {
     required int openingBalanceMinor,
     bool includeInTotal = true,
     String? icon,
+    String? color,
   });
 
   /// Permanently deletes an unused wallet identified by [id].

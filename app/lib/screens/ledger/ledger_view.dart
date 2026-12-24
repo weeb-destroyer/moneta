@@ -858,13 +858,16 @@ class _TransactionListRow extends StatelessWidget {
     final colors = context.colorScheme;
     final financial = context.financialColors;
 
-    final sourceWalletName = walletById[transaction.walletId]?.name ?? l10n.ledger_unknownWallet;
-    final destWalletName = transaction.destinationWalletId != null
-        ? (walletById[transaction.destinationWalletId!]?.name ?? l10n.ledger_unknownWallet)
-        : null;
+    final sourceWallet = walletById[transaction.walletId];
+    final sourceWalletName = sourceWallet?.name ?? l10n.ledger_unknownWallet;
+    final destWallet = transaction.destinationWalletId != null ? walletById[transaction.destinationWalletId!] : null;
+    final destWalletName = destWallet?.name ?? l10n.ledger_unknownWallet;
     final walletLabel = transaction.type == TransactionType.transfer
-        ? l10n.ledger_transfer_route(sourceWalletName, destWalletName ?? l10n.ledger_unknownWallet)
+        ? l10n.ledger_transfer_route(sourceWalletName, destWalletName)
         : sourceWalletName;
+    final walletColor = sourceWallet?.color != null && sourceWallet!.color!.trim().isNotEmpty
+        ? resolveOptionalHexColor(sourceWallet.color, fallback: colors.onSurfaceVariant)
+        : null;
 
     final categoryOrTypeLabel = _resolveCategoryOrTypeLabel(context);
     final description = transaction.description?.trim();
@@ -1006,6 +1009,7 @@ class _TransactionListRow extends StatelessWidget {
     final walletColumn = _WalletColumn(
       key: Key(AppKeys.ledger.transactionWalletColumn(transaction.id)),
       label: walletLabel,
+      color: walletColor,
     );
 
     final amountText = Text(
@@ -1110,26 +1114,33 @@ class _TransactionListRow extends StatelessWidget {
 /// Dedicated column cell displaying the transaction's wallet or transfer route.
 class _WalletColumn extends StatelessWidget {
   /// Creates a wallet column cell.
-  const _WalletColumn({required this.label, super.key});
+  const _WalletColumn({required this.label, this.color, super.key});
 
   /// Wallet name or transfer route text.
   final String label;
 
+  /// Optional custom display color configured on the source wallet.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
+    final accentColor = color ?? colors.onSurfaceVariant;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(LucideIcons.wallet, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+        Icon(LucideIcons.wallet, size: AppSize.smallIconSize, color: accentColor),
         AppGaps.inlineItems,
         Flexible(
           child: Text(
             label,
             maxLines: _singleLine,
             overflow: TextOverflow.ellipsis,
-            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: accentColor,
+              fontWeight: color != null ? FontWeight.w500 : null,
+            ),
           ),
         ),
       ],

@@ -20,6 +20,9 @@ const _hairlineWidth = 1.0;
 /// Single-line cap for wallet titles and balance strings.
 const _singleLine = 1;
 
+/// Background opacity applied when a wallet uses a custom hex color.
+const _customBadgeBgAlpha = 0.16;
+
 /// Displays active wallets and accounts with interactive create, edit, and delete controls.
 class SettingsWalletsCard extends StatelessWidget {
   /// Creates the accounts and wallets settings card.
@@ -38,6 +41,7 @@ class SettingsWalletsCard extends StatelessWidget {
           openingBalanceMinor: result.openingBalanceMinor,
           includeInTotal: result.includeInTotal,
           icon: result.icon,
+          color: result.color,
         ),
       );
     }
@@ -117,6 +121,7 @@ class _WalletRow extends StatelessWidget {
           openingBalanceMinor: result.openingBalanceMinor,
           includeInTotal: result.includeInTotal,
           icon: result.icon,
+          color: result.color,
         ),
       );
     }
@@ -135,7 +140,11 @@ class _WalletRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
     final l10n = context.l10n;
-    final (badgeContainer, badgeForeground) = _badgeColors(context, wallet.type);
+    final (defaultContainer, defaultForeground) = _badgeColors(context, wallet.type);
+    final hasCustomColor = wallet.color != null && wallet.color!.trim().isNotEmpty;
+    final customColor = hasCustomColor ? resolveOptionalHexColor(wallet.color, fallback: defaultForeground) : null;
+    final badgeContainer = customColor != null ? customColor.withValues(alpha: _customBadgeBgAlpha) : defaultContainer;
+    final badgeForeground = customColor ?? defaultForeground;
     final currentFormatted = formatMinorCurrency(wallet.currentBalanceMinor, wallet.currencyCode);
     final openingFormatted = formatMinorCurrency(wallet.openingBalanceMinor, wallet.currencyCode);
     final inUse = wallet.transactionCount > 0;
