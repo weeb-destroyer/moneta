@@ -198,6 +198,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           destinationCurrencyCode: event.destinationCurrencyCode,
           description: event.description,
           note: event.note,
+          contactIds: event.contactIds,
         )
         .run();
 
@@ -241,6 +242,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           destinationCurrencyCode: event.destinationCurrencyCode,
           description: event.description,
           note: event.note,
+          contactIds: event.contactIds,
         )
         .run();
 
@@ -350,6 +352,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           splits: event.splits,
           description: event.description,
           note: event.note,
+          contactIds: event.contactIds,
         )
         .run();
 
@@ -391,6 +394,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           splits: event.splits,
           description: event.description,
           note: event.note,
+          contactIds: event.contactIds,
         )
         .run();
 

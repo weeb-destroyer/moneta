@@ -315,6 +315,28 @@ class _LedgerKeys {
 
   /// Identifies the warning banner shown when a split bill is locked by existing debt settlements.
   String get formSplitSettledBanner => 'ledgerTransactionFormSplitSettledBanner';
+
+  /// Identifies the contact-tagging section in the transaction form dialog.
+  String get formTagContactsSection => 'ledgerTransactionFormTagContactsSection';
+
+  /// Identifies the contact picker dropdown in the contact-tagging section.
+  String get formTagContactDropdown => 'ledgerTransactionFormTagContactDropdown';
+
+  /// Identifies the selectable chip for tagging [contactId] in the transaction form dialog.
+  String formTagContactChip(String contactId) => 'ledgerTransactionFormTagContactChip_$contactId';
+
+  /// Identifies the quick-add contact toggle button in the contact-tagging section.
+  String get formTagQuickAddContactButton => 'ledgerTransactionFormTagQuickAddContactButton';
+
+  /// Identifies the quick-add contact name field in the contact-tagging section.
+  String get formTagQuickAddContactNameField => 'ledgerTransactionFormTagQuickAddContactNameField';
+
+  /// Identifies the quick-add contact save button in the contact-tagging section.
+  String get formTagQuickAddContactSaveButton => 'ledgerTransactionFormTagQuickAddContactSaveButton';
+
+  /// Identifies the rendered contact tag chip for [contactId] on transaction row [transactionId].
+  String transactionTagChip(String transactionId, String contactId) =>
+      'ledgerTransactionTagChip_${transactionId}_$contactId';
 }
 
 /// Stable identities for the loans and debts screen and dialogs.

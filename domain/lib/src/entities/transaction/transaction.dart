@@ -73,5 +73,8 @@ abstract class Transaction with _$Transaction {
 
     /// Optional grouping identifier linking related entries (such as principal and interest repayments).
     String? groupId,
+
+    /// Optional identifiers of contacts tagged on this `expense` or `income` transaction.
+    @Default(<String>[]) List<String> contactIds,
   }) = _Transaction;
 }

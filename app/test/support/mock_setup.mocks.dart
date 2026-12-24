@@ -1066,6 +1066,7 @@ class MockTransactionRepository extends _i1.Mock
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String>? contactIds = const [],
   }) =>
       (super.noSuchMethod(
             Invocation.method(#create, [], {
@@ -1084,6 +1085,7 @@ class MockTransactionRepository extends _i1.Mock
               #destinationCurrencyCode: destinationCurrencyCode,
               #description: description,
               #note: note,
+              #contactIds: contactIds,
             }),
             returnValue: _i11
                 .dummyValue<
@@ -1106,6 +1108,7 @@ class MockTransactionRepository extends _i1.Mock
                     #destinationCurrencyCode: destinationCurrencyCode,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -1129,6 +1132,7 @@ class MockTransactionRepository extends _i1.Mock
                     #destinationCurrencyCode: destinationCurrencyCode,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
           )
@@ -1151,6 +1155,7 @@ class MockTransactionRepository extends _i1.Mock
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String>? contactIds = const [],
   }) =>
       (super.noSuchMethod(
             Invocation.method(#update, [], {
@@ -1169,6 +1174,7 @@ class MockTransactionRepository extends _i1.Mock
               #destinationCurrencyCode: destinationCurrencyCode,
               #description: description,
               #note: note,
+              #contactIds: contactIds,
             }),
             returnValue: _i11
                 .dummyValue<
@@ -1191,6 +1197,7 @@ class MockTransactionRepository extends _i1.Mock
                     #destinationCurrencyCode: destinationCurrencyCode,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -1214,6 +1221,7 @@ class MockTransactionRepository extends _i1.Mock
                     #destinationCurrencyCode: destinationCurrencyCode,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
           )
@@ -1282,6 +1290,7 @@ class MockTransactionRepository extends _i1.Mock
     double? exchangeRate = 1.0,
     String? description,
     String? note,
+    List<String>? contactIds = const [],
   }) =>
       (super.noSuchMethod(
             Invocation.method(#createSplitExpense, [], {
@@ -1298,6 +1307,7 @@ class MockTransactionRepository extends _i1.Mock
               #exchangeRate: exchangeRate,
               #description: description,
               #note: note,
+              #contactIds: contactIds,
             }),
             returnValue: _i11
                 .dummyValue<
@@ -1318,6 +1328,7 @@ class MockTransactionRepository extends _i1.Mock
                     #exchangeRate: exchangeRate,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -1339,6 +1350,7 @@ class MockTransactionRepository extends _i1.Mock
                     #exchangeRate: exchangeRate,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
           )
@@ -1359,6 +1371,7 @@ class MockTransactionRepository extends _i1.Mock
     String? title,
     String? description,
     String? note,
+    List<String>? contactIds = const [],
   }) =>
       (super.noSuchMethod(
             Invocation.method(#updateSplitExpense, [], {
@@ -1375,6 +1388,7 @@ class MockTransactionRepository extends _i1.Mock
               #title: title,
               #description: description,
               #note: note,
+              #contactIds: contactIds,
             }),
             returnValue: _i11
                 .dummyValue<
@@ -1395,6 +1409,7 @@ class MockTransactionRepository extends _i1.Mock
                     #title: title,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
             returnValueForMissingStub: _i11
@@ -1416,6 +1431,7 @@ class MockTransactionRepository extends _i1.Mock
                     #title: title,
                     #description: description,
                     #note: note,
+                    #contactIds: contactIds,
                   }),
                 ),
           )

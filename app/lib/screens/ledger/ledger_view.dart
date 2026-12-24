@@ -81,6 +81,7 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
         ],
         description: result.description,
         note: result.note,
+        contactIds: result.contactIds,
       ),
     );
     return;
@@ -103,6 +104,7 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
       destinationCurrencyCode: result.destinationCurrencyCode,
       description: result.description,
       note: result.note,
+      contactIds: result.contactIds,
     ),
   );
 }
@@ -136,6 +138,7 @@ Future<void> openEditTransactionDialog(BuildContext context, Transaction transac
         ],
         description: result.description,
         note: result.note,
+        contactIds: result.contactIds,
       ),
     );
     return;
@@ -158,6 +161,7 @@ Future<void> openEditTransactionDialog(BuildContext context, Transaction transac
       destinationCurrencyCode: result.destinationCurrencyCode,
       description: result.description,
       note: result.note,
+      contactIds: result.contactIds,
     ),
   );
 }
@@ -657,6 +661,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 Map<String, Ledger> ledgerById,
                 Map<String, Category> categoryById,
                 Map<String, Wallet> walletById,
+                Map<String, Contact> contactById,
                 TransactionDateBasis dateBasis,
                 bool showAllLedgers,
                 bool isLoading,
@@ -667,6 +672,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 ledgerById: state.ledgerById,
                 categoryById: state.categoryById,
                 walletById: state.walletById,
+                contactById: state.contactById,
                 dateBasis: state.dateBasis,
                 showAllLedgers: state.showAllLedgers,
                 isLoading: state.isLoading,
@@ -725,6 +731,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                               : null,
                           categoryById: data.categoryById,
                           walletById: data.walletById,
+                          contactById: data.contactById,
                           isBusy: data.isLoading,
                         ),
                         if (txIndex < dayGroups[groupIndex].transactions.length - 1)
@@ -895,6 +902,7 @@ class _TransactionListRow extends StatelessWidget {
     required this.transaction,
     required this.categoryById,
     required this.walletById,
+    required this.contactById,
     required this.isBusy,
     this.ledgerName,
   });
@@ -910,6 +918,9 @@ class _TransactionListRow extends StatelessWidget {
 
   /// Active ledger wallets indexed by ID.
   final Map<String, Wallet> walletById;
+
+  /// User-owned contacts indexed by ID for rendering tagged people chips.
+  final Map<String, Contact> contactById;
 
   /// Whether an asynchronous ledger operation is currently in progress.
   final bool isBusy;
@@ -1028,6 +1039,38 @@ class _TransactionListRow extends StatelessWidget {
             maxLines: _notePreviewMaxLines,
             overflow: TextOverflow.ellipsis,
             style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+        if (transaction.contactIds.isNotEmpty) ...[
+          AppGaps.textPair,
+          Wrap(
+            spacing: AppGapSize.textPair,
+            runSpacing: AppGapSize.textPair,
+            children: [
+              for (final contactId in transaction.contactIds)
+                if (contactById[contactId] case final contact?)
+                  DecoratedBox(
+                    key: Key(AppKeys.ledger.transactionTagChip(transaction.id, contact.id)),
+                    decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: AppCorner.badge),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppGapSize.inlineItems,
+                        vertical: AppGapSize.textPair,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.user, size: AppSize.colorDotSize, color: colors.onSecondaryContainer),
+                          AppGaps.tightInlineItems,
+                          Text(
+                            contact.name,
+                            style: context.textTheme.labelSmall?.copyWith(color: colors.onSecondaryContainer),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+            ],
           ),
         ],
       ],

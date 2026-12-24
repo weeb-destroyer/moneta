@@ -13,6 +13,9 @@ class TransactionApiClient extends RemoteClient {
   /// Supabase table storing ledger transactions.
   static const _transactionsTable = 'transactions';
 
+  /// PostgREST select projection embedding tagged contact IDs from `transaction_contacts`.
+  static const _transactionSelect = '*, transaction_contacts(contact_id)';
+
   /// Column filtering transactions by owning ledger.
   static const _ledgerIdColumn = 'ledger_id';
 
@@ -37,6 +40,9 @@ class TransactionApiClient extends RemoteClient {
   /// RPC atomically deleting a split-bill expense anchor and all linked `lend` + debt rows.
   static const _deleteSplitExpenseRpc = 'delete_split_expense';
 
+  /// RPC atomically replacing the tagged contact list for a transaction.
+  static const _setTransactionContactsRpc = 'set_transaction_contacts';
+
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
 
@@ -55,7 +61,7 @@ class TransactionApiClient extends RemoteClient {
     final dateColumn = _columnForDateBasis(dateBasis);
     final rows = await client
         .from(_transactionsTable)
-        .select()
+        .select(_transactionSelect)
         .gte(dateColumn, startAt.toUtc().toIso8601String())
         .lt(dateColumn, endAt.toUtc().toIso8601String())
         .order(dateColumn, ascending: false)
@@ -73,7 +79,7 @@ class TransactionApiClient extends RemoteClient {
     final dateColumn = _columnForDateBasis(dateBasis);
     final rows = await client
         .from(_transactionsTable)
-        .select()
+        .select(_transactionSelect)
         .eq(_ledgerIdColumn, ledgerId)
         .gte(dateColumn, startAt.toUtc().toIso8601String())
         .lt(dateColumn, endAt.toUtc().toIso8601String())
@@ -84,13 +90,18 @@ class TransactionApiClient extends RemoteClient {
 
   /// Inserts a new transaction row from [request] and returns the created DTO.
   Future<TransactionDto> create(TransactionCreateRequestDto request) => run(() async {
-    final row = await client.from(_transactionsTable).insert(request.toJson()).select().single();
+    final row = await client.from(_transactionsTable).insert(request.toJson()).select(_transactionSelect).single();
     return TransactionDto.fromJson(row);
   });
 
   /// Updates an existing transaction row identified by [id] from [request] and returns the updated DTO.
   Future<TransactionDto> update({required String id, required TransactionUpdateRequestDto request}) => run(() async {
-    final row = await client.from(_transactionsTable).update(request.toJson()).eq(_idColumn, id).select().single();
+    final row = await client
+        .from(_transactionsTable)
+        .update(request.toJson())
+        .eq(_idColumn, id)
+        .select(_transactionSelect)
+        .single();
     return TransactionDto.fromJson(row);
   });
 
@@ -144,7 +155,7 @@ class TransactionApiClient extends RemoteClient {
         'p_splits': splits,
       },
     );
-    final row = await client.from(_transactionsTable).select().eq(_idColumn, transactionId).single();
+    final row = await client.from(_transactionsTable).select(_transactionSelect).eq(_idColumn, transactionId).single();
     return TransactionDto.fromJson(row);
   });
 
@@ -182,7 +193,7 @@ class TransactionApiClient extends RemoteClient {
         'p_splits': splits,
       },
     );
-    final row = await client.from(_transactionsTable).select().eq(_idColumn, transactionId).single();
+    final row = await client.from(_transactionsTable).select(_transactionSelect).eq(_idColumn, transactionId).single();
     return TransactionDto.fromJson(row);
   });
 
@@ -190,4 +201,13 @@ class TransactionApiClient extends RemoteClient {
   Future<void> deleteSplitExpense(String transactionId) => run(() async {
     await client.rpc<void>(_deleteSplitExpenseRpc, params: <String, dynamic>{'p_transaction_id': transactionId});
   });
+
+  /// Calls `set_transaction_contacts` to replace the tagged contact IDs for [transactionId].
+  Future<void> setTransactionContacts({required String transactionId, required List<String> contactIds}) =>
+      run(() async {
+        await client.rpc<void>(
+          _setTransactionContactsRpc,
+          params: <String, dynamic>{'p_transaction_id': transactionId, 'p_contact_ids': contactIds},
+        );
+      });
 }

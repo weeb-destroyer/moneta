@@ -173,6 +173,9 @@ abstract class TransactionDto with _$TransactionDto {
 
     /// Optional grouping identifier linking related entries (such as principal and interest repayments).
     @JsonKey(name: 'group_id') String? groupId,
+
+    /// Identifiers of contacts tagged on this transaction via `public.transaction_contacts`.
+    @JsonKey(name: 'transaction_contacts', fromJson: _parseContactIds) @Default(<String>[]) List<String> contactIds,
   }) = _TransactionDto;
 
   /// Decodes a [TransactionDto] from a JSON map.
@@ -201,6 +204,7 @@ extension TransactionDtoX on TransactionDto {
       description: description,
       note: note,
       groupId: groupId,
+      contactIds: contactIds,
       createdBy: createdBy,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -243,6 +247,23 @@ double _parseNumericDouble(Object? raw) {
     if (parsed != null) return parsed;
   }
   throw FormatException('Invalid numeric exchange_rate value: $raw');
+}
+
+/// Extracts tagged `contact_id` strings from embedded `transaction_contacts(contact_id)` JSON rows.
+List<String> _parseContactIds(Object? raw) {
+  if (raw is! List) return const <String>[];
+  final ids = <String>[];
+  for (final item in raw) {
+    if (item is Map) {
+      final contactId = item['contact_id'];
+      if (contactId is String && contactId.isNotEmpty) {
+        ids.add(contactId);
+      }
+    } else if (item is String && item.isNotEmpty) {
+      ids.add(item);
+    }
+  }
+  return ids;
 }
 
 /// Serialized participant row returned by the `get_split_expense_participants` RPC.

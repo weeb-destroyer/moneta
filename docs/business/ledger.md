@@ -21,6 +21,7 @@ Tài liệu này mô tả thiết kế nghiệp vụ và hợp đồng dữ li�
 Các tính năng sau **chưa triển khai** ở Giai đoạn 1, nhưng thiết kế hiện tại đã chừa đường mở rộng không phá vỡ dữ liệu cũ:
 - **Chia sẻ sổ gia đình** (`ledger_members`, phân quyền `owner` / `member`).
 - **Trả hộ / chia tiền** — đã triển khai ở Giai đoạn 2B, xem [SPLIT_BILLS.md](SPLIT_BILLS.md) (tái sử dụng `contacts`, `debts`, `debt_settlements`, và `transactions.group_id`).
+- **Gắn thẻ người vào giao dịch (`transaction_contacts`)**: cho phép gắn một hoặc nhiều người (`contacts`) vào giao dịch **Chi tiêu (`expense`)** hoặc **Thu nhập (`income`)** chỉ để theo dõi thông tin (không tạo công nợ và không ảnh hưởng số dư ví). Hiển thị chip tên người trực tiếp trên từng dòng giao dịch ở màn hình Sổ cái. Migration: `supabase/migrations/20261224000001_transaction_contacts.sql`, RPC nguyên tử `set_transaction_contacts(p_transaction_id, p_contact_ids)`.
 - **Bảng tỷ giá tự động & quy đổi tổng tài sản đa tiền tệ** (`exchange_rates`).
 
 ---

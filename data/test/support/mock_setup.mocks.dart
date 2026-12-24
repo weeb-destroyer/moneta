@@ -458,6 +458,21 @@ class MockTransactionApiClient extends _i1.Mock
           as _i4.Future<void>);
 
   @override
+  _i4.Future<void> setTransactionContacts({
+    required String? transactionId,
+    required List<String>? contactIds,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#setTransactionContacts, [], {
+              #transactionId: transactionId,
+              #contactIds: contactIds,
+            }),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),

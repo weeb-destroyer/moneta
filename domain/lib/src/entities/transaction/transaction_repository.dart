@@ -34,6 +34,7 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   });
 
   /// Updates an existing transaction identified by [id] and returns the updated [Transaction].
@@ -53,6 +54,7 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   });
 
   /// Permanently deletes the transaction identified by [id] and reverses its wallet balance impact.
@@ -76,6 +78,7 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     double exchangeRate = 1.0,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   });
 
   /// Atomically updates an expense and its linked split-bill `lend` + receivable debt rows.
@@ -95,6 +98,7 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? title,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   });
 
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt rows.

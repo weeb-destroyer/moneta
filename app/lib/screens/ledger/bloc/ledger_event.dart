@@ -38,6 +38,7 @@ abstract class LedgerEvent with _$LedgerEvent {
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    @Default(<String>[]) List<String> contactIds,
   }) = _LedgerTransactionCreated;
 
   /// Persists changes to an existing transaction identified by [id] and refreshes the active ledger state.
@@ -57,6 +58,7 @@ abstract class LedgerEvent with _$LedgerEvent {
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    @Default(<String>[]) List<String> contactIds,
   }) = _LedgerTransactionUpdated;
 
   /// Permanently deletes the transaction identified by [id] and refreshes the active ledger state.
@@ -83,6 +85,7 @@ abstract class LedgerEvent with _$LedgerEvent {
     required List<SplitExpenseShareInput> splits,
     String? description,
     String? note,
+    @Default(<String>[]) List<String> contactIds,
   }) = _LedgerSplitExpenseCreated;
 
   /// Atomically updates an expense and its linked split-bill `lend` + receivable debt entries.
@@ -100,6 +103,7 @@ abstract class LedgerEvent with _$LedgerEvent {
     String? title,
     String? description,
     String? note,
+    @Default(<String>[]) List<String> contactIds,
   }) = _LedgerSplitExpenseUpdated;
 
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt entries.

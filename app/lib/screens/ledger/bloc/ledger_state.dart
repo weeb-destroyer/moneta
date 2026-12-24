@@ -115,6 +115,9 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
   /// Lookup table mapping wallet IDs to [Wallet] records for the active scope.
   Map<String, Wallet> get walletById => {for (final wallet in wallets) wallet.id: wallet};
 
+  /// Lookup table mapping contact IDs to [Contact] records owned by the user.
+  Map<String, Contact> get contactById => {for (final contact in contacts) contact.id: contact};
+
   /// Shared base currency code for monthly KPI totals, or `null` when all-ledgers mode mixes currencies.
   String? get summaryCurrencyCode {
     if (!showAllLedgers) {

@@ -56,6 +56,7 @@ class TransactionFormDraft {
     this.initiallyWasSplit = false,
     this.splitRows = const <TransactionSplitRowDraft>[],
     this.fallbackSplitTitle,
+    this.contactIds = const <String>[],
   });
 
   /// Maximum allowed character count for [description] after trimming.
@@ -120,6 +121,9 @@ class TransactionFormDraft {
 
   /// Fallback title (such as the selected category name) used for linked debts when [description] is empty.
   final String? fallbackSplitTitle;
+
+  /// Optional contact IDs tagged on this `expense` or `income` transaction.
+  final List<String> contactIds;
 
   /// Computes the equal per-person minor-unit share for [participantCount] others plus the user.
   ///
@@ -364,6 +368,7 @@ class TransactionFormDraft {
         initiallyWasSplit: initiallyWasSplit,
         splitShares: shares,
         splitTitle: resolvedSplitTitle,
+        contactIds: _normalizedContactIds,
       );
     }
 
@@ -388,7 +393,16 @@ class TransactionFormDraft {
       description: normalizedDescription,
       note: normalizedNote,
       initiallyWasSplit: initiallyWasSplit,
+      contactIds: _normalizedContactIds,
     );
+  }
+
+  /// Trims and deduplicates [contactIds] for `expense` and `income` entries.
+  List<String> get _normalizedContactIds {
+    if (type != TransactionType.expense && type != TransactionType.income) {
+      return const <String>[];
+    }
+    return contactIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toSet().toList(growable: false);
   }
 }
 
@@ -414,6 +428,7 @@ class TransactionFormResult {
     this.initiallyWasSplit = false,
     this.splitShares = const <TransactionSplitShareResult>[],
     this.splitTitle,
+    this.contactIds = const <String>[],
   });
 
   /// Owning ledger identifier.
@@ -469,6 +484,9 @@ class TransactionFormResult {
 
   /// Resolved title used for linked receivable debts when [splitShares] is non-empty.
   final String? splitTitle;
+
+  /// Optional contact IDs tagged on this `expense` or `income` transaction.
+  final List<String> contactIds;
 
   /// Whether this submission targets the atomic split-expense RPCs.
   bool get requiresSplitRpc => splitShares.isNotEmpty || initiallyWasSplit;

@@ -99,6 +99,7 @@ _TransactionDto _$TransactionDtoFromJson(Map<String, dynamic> json) => _Transact
   description: json['description'] as String?,
   note: json['note'] as String?,
   groupId: json['group_id'] as String?,
+  contactIds: json['transaction_contacts'] == null ? const <String>[] : _parseContactIds(json['transaction_contacts']),
 );
 
 Map<String, dynamic> _$TransactionDtoToJson(_TransactionDto instance) => <String, dynamic>{
@@ -122,6 +123,7 @@ Map<String, dynamic> _$TransactionDtoToJson(_TransactionDto instance) => <String
   'description': instance.description,
   'note': instance.note,
   'group_id': instance.groupId,
+  'transaction_contacts': instance.contactIds,
 };
 
 _SplitExpenseParticipantDto _$SplitExpenseParticipantDtoFromJson(Map<String, dynamic> json) =>

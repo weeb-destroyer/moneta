@@ -545,5 +545,75 @@ void main() {
       expect(failure, isA<TransactionSplitSettledFailure>());
       expect(failure?.type, FailureType.custom);
     });
+
+    test('parses embedded transaction_contacts and syncs tagged contacts on create/update', () async {
+      final parsed = TransactionDto.fromJson({
+        'id': 'tx-tag',
+        'ledger_id': 'ledger-1',
+        'type': 'expense',
+        'transacted_at': transactedAt.toIso8601String(),
+        'incurred_at': incurredAt.toIso8601String(),
+        'wallet_id': 'wallet-1',
+        'amount_minor': 100000,
+        'currency_code': 'VND',
+        'exchange_rate': 1,
+        'base_amount_minor': 100000,
+        'category_id': 'cat-1',
+        'created_by': 'uid-123',
+        'created_at': transactedAt.toIso8601String(),
+        'updated_at': transactedAt.toIso8601String(),
+        'transaction_contacts': [
+          {'contact_id': 'c-1'},
+          {'contact_id': 'c-2'},
+        ],
+      });
+      expect(parsed.toDomain().contactIds, ['c-1', 'c-2']);
+
+      when(client.create(any)).thenAnswer((_) async => expenseDto);
+      when(
+        client.setTransactionContacts(transactionId: expenseDto.id, contactIds: ['c-1', 'c-2']),
+      ).thenAnswer((_) async {});
+
+      final created = await repository
+          .create(
+            ledgerId: 'ledger-1',
+            type: TransactionType.expense,
+            transactedAt: transactedAt,
+            walletId: 'wallet-1',
+            amountMinor: 150000,
+            currencyCode: 'VND',
+            baseAmountMinor: 150000,
+            categoryId: 'cat-1',
+            contactIds: const [' c-1 ', 'c-2', 'c-1'],
+          )
+          .run();
+
+      expect(created.fold((_) => const <String>[], (t) => t.contactIds), ['c-1', 'c-2']);
+      verify(client.setTransactionContacts(transactionId: expenseDto.id, contactIds: ['c-1', 'c-2'])).called(1);
+
+      when(
+        client.update(id: 'tx-1', request: anyNamed('request')),
+      ).thenAnswer((_) async => expenseDto.copyWith(contactIds: const ['c-1']));
+      when(client.setTransactionContacts(transactionId: 'tx-1', contactIds: const [])).thenAnswer((_) async {});
+
+      final cleared = await repository
+          .update(
+            id: 'tx-1',
+            type: TransactionType.transfer,
+            transactedAt: transactedAt,
+            walletId: 'wallet-1',
+            amountMinor: 150000,
+            currencyCode: 'VND',
+            baseAmountMinor: 150000,
+            destinationWalletId: 'wallet-2',
+            destinationAmountMinor: 150000,
+            destinationCurrencyCode: 'VND',
+            contactIds: const ['c-1'],
+          )
+          .run();
+
+      expect(cleared.fold((_) => null, (t) => t.contactIds), isEmpty);
+      verify(client.setTransactionContacts(transactionId: 'tx-1', contactIds: const [])).called(1);
+    });
   });
 }

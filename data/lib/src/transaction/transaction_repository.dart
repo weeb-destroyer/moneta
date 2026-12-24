@@ -101,6 +101,7 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   }) {
     return safeCall(() async {
       final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
@@ -128,7 +129,11 @@ class TransactionRepositoryImpl extends TransactionRepository {
         note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
       );
       final dto = await _client.create(request);
-      return dto.toDomain();
+      final normalizedContacts = _normalizeTagContactIds(type, contactIds);
+      if (normalizedContacts.isNotEmpty) {
+        await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
+      }
+      return dto.toDomain().copyWith(contactIds: normalizedContacts);
     });
   }
 
@@ -149,6 +154,7 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? destinationCurrencyCode,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   }) {
     return safeCall(() async {
       final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
@@ -175,7 +181,11 @@ class TransactionRepositoryImpl extends TransactionRepository {
         note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
       );
       final dto = await _client.update(id: id, request: request);
-      return dto.toDomain();
+      final normalizedContacts = _normalizeTagContactIds(type, contactIds);
+      if (normalizedContacts.isNotEmpty || dto.contactIds.isNotEmpty) {
+        await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
+      }
+      return dto.toDomain().copyWith(contactIds: normalizedContacts);
     });
   }
 
@@ -210,6 +220,7 @@ class TransactionRepositoryImpl extends TransactionRepository {
     double exchangeRate = 1.0,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   }) {
     return safeCall(() async {
       final trimmedDescription = description?.trim();
@@ -236,7 +247,11 @@ class TransactionRepositoryImpl extends TransactionRepository {
             },
         ],
       );
-      return dto.toDomain();
+      final normalizedContacts = _normalizeTagContactIds(TransactionType.expense, contactIds);
+      if (normalizedContacts.isNotEmpty) {
+        await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
+      }
+      return dto.toDomain().copyWith(contactIds: normalizedContacts);
     });
   }
 
@@ -255,6 +270,7 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? title,
     String? description,
     String? note,
+    List<String> contactIds = const <String>[],
   }) {
     return safeCall(() async {
       final trimmedTitle = title?.trim();
@@ -282,8 +298,20 @@ class TransactionRepositoryImpl extends TransactionRepository {
             },
         ],
       );
-      return dto.toDomain();
+      final normalizedContacts = _normalizeTagContactIds(TransactionType.expense, contactIds);
+      if (normalizedContacts.isNotEmpty || dto.contactIds.isNotEmpty) {
+        await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
+      }
+      return dto.toDomain().copyWith(contactIds: normalizedContacts);
     });
+  }
+
+  /// Normalizes and deduplicates tagged contact IDs, returning empty for non-taggable transaction types.
+  List<String> _normalizeTagContactIds(TransactionType type, List<String> contactIds) {
+    if (type != TransactionType.expense && type != TransactionType.income) {
+      return const <String>[];
+    }
+    return contactIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toSet().toList(growable: false);
   }
 
   @override

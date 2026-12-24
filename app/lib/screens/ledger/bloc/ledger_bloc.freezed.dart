@@ -158,7 +158,7 @@ return splitExpenseDeleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionUpdated,TResult Function( String id)?  transactionDeleted,TResult Function( String name)?  contactCreated,TResult Function( String transactionId)?  splitParticipantsRequested,TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note)?  splitExpenseCreated,TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note)?  splitExpenseUpdated,TResult Function( String transactionId)?  splitExpenseDeleted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)?  transactionCreated,TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)?  transactionUpdated,TResult Function( String id)?  transactionDeleted,TResult Function( String name)?  contactCreated,TResult Function( String transactionId)?  splitParticipantsRequested,TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds)?  splitExpenseCreated,TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds)?  splitExpenseUpdated,TResult Function( String transactionId)?  splitExpenseDeleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -167,13 +167,13 @@ return refreshed();case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that.month);case _LedgerDateBasisChanged() when dateBasisChanged != null:
 return dateBasisChanged(_that.dateBasis);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated() when transactionUpdated != null:
-return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionDeleted() when transactionDeleted != null:
 return transactionDeleted(_that.id);case _LedgerContactCreated() when contactCreated != null:
 return contactCreated(_that.name);case _LedgerSplitParticipantsRequested() when splitParticipantsRequested != null:
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
-return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
-return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
+return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
+return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
 return splitExpenseDeleted(_that.transactionId);case _:
   return orElse();
 
@@ -192,7 +192,7 @@ return splitExpenseDeleted(_that.transactionId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( TransactionDateBasis dateBasis)  dateBasisChanged,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionCreated,required TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)  transactionUpdated,required TResult Function( String id)  transactionDeleted,required TResult Function( String name)  contactCreated,required TResult Function( String transactionId)  splitParticipantsRequested,required TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note)  splitExpenseCreated,required TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note)  splitExpenseUpdated,required TResult Function( String transactionId)  splitExpenseDeleted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( TransactionDateBasis dateBasis)  dateBasisChanged,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)  transactionCreated,required TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)  transactionUpdated,required TResult Function( String id)  transactionDeleted,required TResult Function( String name)  contactCreated,required TResult Function( String transactionId)  splitParticipantsRequested,required TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds)  splitExpenseCreated,required TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds)  splitExpenseUpdated,required TResult Function( String transactionId)  splitExpenseDeleted,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted():
 return started(_that.initialMonth);case _LedgerRetryRequested():
@@ -201,13 +201,13 @@ return refreshed();case _LedgerSelected():
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged():
 return monthChanged(_that.month);case _LedgerDateBasisChanged():
 return dateBasisChanged(_that.dateBasis);case _LedgerTransactionCreated():
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated():
-return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted():
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionUpdated():
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionDeleted():
 return transactionDeleted(_that.id);case _LedgerContactCreated():
 return contactCreated(_that.name);case _LedgerSplitParticipantsRequested():
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated():
-return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note);case _LedgerSplitExpenseUpdated():
-return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note);case _LedgerSplitExpenseDeleted():
+return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseUpdated():
+return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseDeleted():
 return splitExpenseDeleted(_that.transactionId);case _:
   throw StateError('Unexpected subclass');
 
@@ -225,7 +225,7 @@ return splitExpenseDeleted(_that.transactionId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionCreated,TResult? Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note)?  transactionUpdated,TResult? Function( String id)?  transactionDeleted,TResult? Function( String name)?  contactCreated,TResult? Function( String transactionId)?  splitParticipantsRequested,TResult? Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note)?  splitExpenseCreated,TResult? Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note)?  splitExpenseUpdated,TResult? Function( String transactionId)?  splitExpenseDeleted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)?  transactionCreated,TResult? Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds)?  transactionUpdated,TResult? Function( String id)?  transactionDeleted,TResult? Function( String name)?  contactCreated,TResult? Function( String transactionId)?  splitParticipantsRequested,TResult? Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds)?  splitExpenseCreated,TResult? Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds)?  splitExpenseUpdated,TResult? Function( String transactionId)?  splitExpenseDeleted,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -234,13 +234,13 @@ return refreshed();case _LedgerSelected() when ledgerSelected != null:
 return ledgerSelected(_that.ledgerId);case _LedgerMonthChanged() when monthChanged != null:
 return monthChanged(_that.month);case _LedgerDateBasisChanged() when dateBasisChanged != null:
 return dateBasisChanged(_that.dateBasis);case _LedgerTransactionCreated() when transactionCreated != null:
-return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionUpdated() when transactionUpdated != null:
-return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note);case _LedgerTransactionDeleted() when transactionDeleted != null:
+return transactionCreated(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionUpdated() when transactionUpdated != null:
+return transactionUpdated(_that.id,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.contactIds);case _LedgerTransactionDeleted() when transactionDeleted != null:
 return transactionDeleted(_that.id);case _LedgerContactCreated() when contactCreated != null:
 return contactCreated(_that.name);case _LedgerSplitParticipantsRequested() when splitParticipantsRequested != null:
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
-return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
-return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
+return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
+return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
 return splitExpenseDeleted(_that.transactionId);case _:
   return null;
 
@@ -581,7 +581,7 @@ as TransactionDateBasis,
 
 
 class _LedgerTransactionCreated implements LedgerEvent {
-  const _LedgerTransactionCreated({required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note});
+  const _LedgerTransactionCreated({required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note, final  List<String> contactIds = const <String>[]}): _contactIds = contactIds;
   
 
  final  String ledgerId;
@@ -599,6 +599,13 @@ class _LedgerTransactionCreated implements LedgerEvent {
  final  String? destinationCurrencyCode;
  final  String? description;
  final  String? note;
+ final  List<String> _contactIds;
+@JsonKey() List<String> get contactIds {
+  if (_contactIds is EqualUnmodifiableListView) return _contactIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_contactIds);
+}
+
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -610,16 +617,16 @@ _$LedgerTransactionCreatedCopyWith<_LedgerTransactionCreated> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,const DeepCollectionEquality().hash(_contactIds));
 
 @override
 String toString() {
-  return 'LedgerEvent.transactionCreated(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+  return 'LedgerEvent.transactionCreated(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, contactIds: $contactIds)';
 }
 
 
@@ -630,7 +637,7 @@ abstract mixin class _$LedgerTransactionCreatedCopyWith<$Res> implements $Ledger
   factory _$LedgerTransactionCreatedCopyWith(_LedgerTransactionCreated value, $Res Function(_LedgerTransactionCreated) _then) = __$LedgerTransactionCreatedCopyWithImpl;
 @useResult
 $Res call({
- String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note
+ String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, List<String> contactIds
 });
 
 
@@ -647,7 +654,7 @@ class __$LedgerTransactionCreatedCopyWithImpl<$Res>
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
   return _then(_LedgerTransactionCreated(
 ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -664,7 +671,8 @@ as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.des
 as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -675,7 +683,7 @@ as String?,
 
 
 class _LedgerTransactionUpdated implements LedgerEvent {
-  const _LedgerTransactionUpdated({required this.id, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note});
+  const _LedgerTransactionUpdated({required this.id, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note, final  List<String> contactIds = const <String>[]}): _contactIds = contactIds;
   
 
  final  String id;
@@ -693,6 +701,13 @@ class _LedgerTransactionUpdated implements LedgerEvent {
  final  String? destinationCurrencyCode;
  final  String? description;
  final  String? note;
+ final  List<String> _contactIds;
+@JsonKey() List<String> get contactIds {
+  if (_contactIds is EqualUnmodifiableListView) return _contactIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_contactIds);
+}
+
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -704,16 +719,16 @@ _$LedgerTransactionUpdatedCopyWith<_LedgerTransactionUpdated> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerTransactionUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note);
+int get hashCode => Object.hash(runtimeType,id,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,const DeepCollectionEquality().hash(_contactIds));
 
 @override
 String toString() {
-  return 'LedgerEvent.transactionUpdated(id: $id, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note)';
+  return 'LedgerEvent.transactionUpdated(id: $id, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, contactIds: $contactIds)';
 }
 
 
@@ -724,7 +739,7 @@ abstract mixin class _$LedgerTransactionUpdatedCopyWith<$Res> implements $Ledger
   factory _$LedgerTransactionUpdatedCopyWith(_LedgerTransactionUpdated value, $Res Function(_LedgerTransactionUpdated) _then) = __$LedgerTransactionUpdatedCopyWithImpl;
 @useResult
 $Res call({
- String id, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note
+ String id, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, List<String> contactIds
 });
 
 
@@ -741,7 +756,7 @@ class __$LedgerTransactionUpdatedCopyWithImpl<$Res>
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
   return _then(_LedgerTransactionUpdated(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -758,7 +773,8 @@ as String?,destinationAmountMinor: freezed == destinationAmountMinor ? _self.des
 as int?,destinationCurrencyCode: freezed == destinationCurrencyCode ? _self.destinationCurrencyCode : destinationCurrencyCode // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -967,7 +983,7 @@ as String,
 
 
 class _LedgerSplitExpenseCreated implements LedgerEvent {
-  const _LedgerSplitExpenseCreated({required this.ledgerId, required this.transactedAt, required this.incurredAt, required this.walletId, required this.categoryId, required this.myAmountMinor, required this.currencyCode, required this.exchangeRate, required this.baseMyAmountMinor, required this.title, required final  List<SplitExpenseShareInput> splits, this.description, this.note}): _splits = splits;
+  const _LedgerSplitExpenseCreated({required this.ledgerId, required this.transactedAt, required this.incurredAt, required this.walletId, required this.categoryId, required this.myAmountMinor, required this.currencyCode, required this.exchangeRate, required this.baseMyAmountMinor, required this.title, required final  List<SplitExpenseShareInput> splits, this.description, this.note, final  List<String> contactIds = const <String>[]}): _splits = splits,_contactIds = contactIds;
   
 
  final  String ledgerId;
@@ -989,6 +1005,13 @@ class _LedgerSplitExpenseCreated implements LedgerEvent {
 
  final  String? description;
  final  String? note;
+ final  List<String> _contactIds;
+@JsonKey() List<String> get contactIds {
+  if (_contactIds is EqualUnmodifiableListView) return _contactIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_contactIds);
+}
+
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -1000,16 +1023,16 @@ _$LedgerSplitExpenseCreatedCopyWith<_LedgerSplitExpenseCreated> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerSplitExpenseCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.myAmountMinor, myAmountMinor) || other.myAmountMinor == myAmountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseMyAmountMinor, baseMyAmountMinor) || other.baseMyAmountMinor == baseMyAmountMinor)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._splits, _splits)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerSplitExpenseCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.myAmountMinor, myAmountMinor) || other.myAmountMinor == myAmountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseMyAmountMinor, baseMyAmountMinor) || other.baseMyAmountMinor == baseMyAmountMinor)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._splits, _splits)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ledgerId,transactedAt,incurredAt,walletId,categoryId,myAmountMinor,currencyCode,exchangeRate,baseMyAmountMinor,title,const DeepCollectionEquality().hash(_splits),description,note);
+int get hashCode => Object.hash(runtimeType,ledgerId,transactedAt,incurredAt,walletId,categoryId,myAmountMinor,currencyCode,exchangeRate,baseMyAmountMinor,title,const DeepCollectionEquality().hash(_splits),description,note,const DeepCollectionEquality().hash(_contactIds));
 
 @override
 String toString() {
-  return 'LedgerEvent.splitExpenseCreated(ledgerId: $ledgerId, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, categoryId: $categoryId, myAmountMinor: $myAmountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseMyAmountMinor: $baseMyAmountMinor, title: $title, splits: $splits, description: $description, note: $note)';
+  return 'LedgerEvent.splitExpenseCreated(ledgerId: $ledgerId, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, categoryId: $categoryId, myAmountMinor: $myAmountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseMyAmountMinor: $baseMyAmountMinor, title: $title, splits: $splits, description: $description, note: $note, contactIds: $contactIds)';
 }
 
 
@@ -1020,7 +1043,7 @@ abstract mixin class _$LedgerSplitExpenseCreatedCopyWith<$Res> implements $Ledge
   factory _$LedgerSplitExpenseCreatedCopyWith(_LedgerSplitExpenseCreated value, $Res Function(_LedgerSplitExpenseCreated) _then) = __$LedgerSplitExpenseCreatedCopyWithImpl;
 @useResult
 $Res call({
- String ledgerId, DateTime transactedAt, DateTime incurredAt, String walletId, String categoryId, int myAmountMinor, String currencyCode, double exchangeRate, int baseMyAmountMinor, String title, List<SplitExpenseShareInput> splits, String? description, String? note
+ String ledgerId, DateTime transactedAt, DateTime incurredAt, String walletId, String categoryId, int myAmountMinor, String currencyCode, double exchangeRate, int baseMyAmountMinor, String title, List<SplitExpenseShareInput> splits, String? description, String? note, List<String> contactIds
 });
 
 
@@ -1037,7 +1060,7 @@ class __$LedgerSplitExpenseCreatedCopyWithImpl<$Res>
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? categoryId = null,Object? myAmountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseMyAmountMinor = null,Object? title = null,Object? splits = null,Object? description = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? categoryId = null,Object? myAmountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseMyAmountMinor = null,Object? title = null,Object? splits = null,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
   return _then(_LedgerSplitExpenseCreated(
 ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
 as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
@@ -1052,7 +1075,8 @@ as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_no
 as String,splits: null == splits ? _self._splits : splits // ignore: cast_nullable_to_non_nullable
 as List<SplitExpenseShareInput>,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -1063,7 +1087,7 @@ as String?,
 
 
 class _LedgerSplitExpenseUpdated implements LedgerEvent {
-  const _LedgerSplitExpenseUpdated({required this.id, required this.transactedAt, required this.incurredAt, required this.walletId, required this.categoryId, required this.myAmountMinor, required this.currencyCode, required this.exchangeRate, required this.baseMyAmountMinor, required final  List<SplitExpenseShareInput> splits, this.title, this.description, this.note}): _splits = splits;
+  const _LedgerSplitExpenseUpdated({required this.id, required this.transactedAt, required this.incurredAt, required this.walletId, required this.categoryId, required this.myAmountMinor, required this.currencyCode, required this.exchangeRate, required this.baseMyAmountMinor, required final  List<SplitExpenseShareInput> splits, this.title, this.description, this.note, final  List<String> contactIds = const <String>[]}): _splits = splits,_contactIds = contactIds;
   
 
  final  String id;
@@ -1085,6 +1109,13 @@ class _LedgerSplitExpenseUpdated implements LedgerEvent {
  final  String? title;
  final  String? description;
  final  String? note;
+ final  List<String> _contactIds;
+@JsonKey() List<String> get contactIds {
+  if (_contactIds is EqualUnmodifiableListView) return _contactIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_contactIds);
+}
+
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -1096,16 +1127,16 @@ _$LedgerSplitExpenseUpdatedCopyWith<_LedgerSplitExpenseUpdated> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerSplitExpenseUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.myAmountMinor, myAmountMinor) || other.myAmountMinor == myAmountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseMyAmountMinor, baseMyAmountMinor) || other.baseMyAmountMinor == baseMyAmountMinor)&&const DeepCollectionEquality().equals(other._splits, _splits)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerSplitExpenseUpdated&&(identical(other.id, id) || other.id == id)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.myAmountMinor, myAmountMinor) || other.myAmountMinor == myAmountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseMyAmountMinor, baseMyAmountMinor) || other.baseMyAmountMinor == baseMyAmountMinor)&&const DeepCollectionEquality().equals(other._splits, _splits)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,transactedAt,incurredAt,walletId,categoryId,myAmountMinor,currencyCode,exchangeRate,baseMyAmountMinor,const DeepCollectionEquality().hash(_splits),title,description,note);
+int get hashCode => Object.hash(runtimeType,id,transactedAt,incurredAt,walletId,categoryId,myAmountMinor,currencyCode,exchangeRate,baseMyAmountMinor,const DeepCollectionEquality().hash(_splits),title,description,note,const DeepCollectionEquality().hash(_contactIds));
 
 @override
 String toString() {
-  return 'LedgerEvent.splitExpenseUpdated(id: $id, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, categoryId: $categoryId, myAmountMinor: $myAmountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseMyAmountMinor: $baseMyAmountMinor, splits: $splits, title: $title, description: $description, note: $note)';
+  return 'LedgerEvent.splitExpenseUpdated(id: $id, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, categoryId: $categoryId, myAmountMinor: $myAmountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseMyAmountMinor: $baseMyAmountMinor, splits: $splits, title: $title, description: $description, note: $note, contactIds: $contactIds)';
 }
 
 
@@ -1116,7 +1147,7 @@ abstract mixin class _$LedgerSplitExpenseUpdatedCopyWith<$Res> implements $Ledge
   factory _$LedgerSplitExpenseUpdatedCopyWith(_LedgerSplitExpenseUpdated value, $Res Function(_LedgerSplitExpenseUpdated) _then) = __$LedgerSplitExpenseUpdatedCopyWithImpl;
 @useResult
 $Res call({
- String id, DateTime transactedAt, DateTime incurredAt, String walletId, String categoryId, int myAmountMinor, String currencyCode, double exchangeRate, int baseMyAmountMinor, List<SplitExpenseShareInput> splits, String? title, String? description, String? note
+ String id, DateTime transactedAt, DateTime incurredAt, String walletId, String categoryId, int myAmountMinor, String currencyCode, double exchangeRate, int baseMyAmountMinor, List<SplitExpenseShareInput> splits, String? title, String? description, String? note, List<String> contactIds
 });
 
 
@@ -1133,7 +1164,7 @@ class __$LedgerSplitExpenseUpdatedCopyWithImpl<$Res>
 
 /// Create a copy of LedgerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? categoryId = null,Object? myAmountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseMyAmountMinor = null,Object? splits = null,Object? title = freezed,Object? description = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? categoryId = null,Object? myAmountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseMyAmountMinor = null,Object? splits = null,Object? title = freezed,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
   return _then(_LedgerSplitExpenseUpdated(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
@@ -1148,7 +1179,8 @@ as int,splits: null == splits ? _self._splits : splits // ignore: cast_nullable_
 as List<SplitExpenseShareInput>,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

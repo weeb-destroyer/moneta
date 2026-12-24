@@ -900,4 +900,92 @@ void main() {
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteCancelButton)));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('renders tagged contact chips on transaction row and submits selected contactIds', (tester) async {
+    final taggedTx = currentMonthTx.copyWith(id: 'tx-tagged', contactIds: [contactAn.id, contactBinh.id]);
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    ).thenReturn(TaskEither.right([taggedTx]));
+    when(
+      transactionRepo.create(
+        ledgerId: ledger.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 50000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 50000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: null,
+        note: null,
+        contactIds: [contactAn.id],
+      ),
+    ).thenReturn(TaskEither.right(taggedTx));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionTagChip(taggedTx.id, contactAn.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionTagChip(taggedTx.id, contactBinh.id))), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '50000');
+
+    // Before selecting from dropdown, no tag chips are rendered in the form.
+    expect(find.byKey(Key(AppKeys.ledger.formTagContactChip(contactAn.id))), findsNothing);
+
+    final tagDropdown = find.byKey(Key(AppKeys.ledger.formTagContactDropdown));
+    await tester.ensureVisible(tagDropdown);
+    await tester.pumpAndSettle();
+
+    final dropdownMenu = tester.widget<DropdownMenu<String>>(
+      find.descendant(of: tagDropdown, matching: find.byType(DropdownMenu<String>)),
+    );
+    expect(dropdownMenu.dropdownMenuEntries.map((entry) => entry.value), [contactAn.id, contactBinh.id]);
+
+    dropdownMenu.onSelected?.call(contactAn.id);
+    await tester.pumpAndSettle();
+
+    // After selecting, the contact appears as a removable chip.
+    expect(find.byKey(Key(AppKeys.ledger.formTagContactChip(contactAn.id))), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      transactionRepo.create(
+        ledgerId: ledger.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 50000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 50000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: null,
+        note: null,
+        contactIds: [contactAn.id],
+      ),
+    ).called(1);
+  });
 }

@@ -43,6 +43,9 @@ const _splitCardBorderWidth = 1.0;
 /// Stroke width for the compact progress indicator shown while loading split details.
 const _splitLoadingStrokeWidth = 2.0;
 
+/// Target section that requested inline creation of a new contact.
+enum _ContactCreateTarget { split, tag }
+
 /// Holds the mutable state and text controller for a single split-bill participant row.
 class _SplitParticipantRowState {
   /// Creates a participant row controller bundle.
@@ -131,8 +134,17 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   /// Whether the inline quick-add contact form is expanded.
   bool _isAddingContact = false;
 
-  /// Whether a newly created contact should be auto-selected into a split row once saved.
-  bool _pendingAssignCreatedContact = false;
+  /// Controller owning the inline quick-add contact name input in the tag section.
+  final TextEditingController _newTagContactController = TextEditingController();
+
+  /// Whether the inline quick-add contact form inside the tag section is expanded.
+  bool _isAddingTagContact = false;
+
+  /// Contact IDs currently selected as informational tags for this `expense` or `income` transaction.
+  final Set<String> _selectedTagContactIds = <String>{};
+
+  /// Section awaiting auto-assignment of a newly created contact, or `null` when idle.
+  _ContactCreateTarget? _pendingContactTarget;
 
   /// Set of contact IDs snapshot right before creating a contact inline so we can detect the new ID.
   Set<String> _contactIdsBeforeCreate = const <String>{};
@@ -206,6 +218,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       _exchangeRateController = TextEditingController(text: _formatExchangeRateInput(existing.exchangeRate));
       _descriptionController = TextEditingController(text: existing.description ?? '');
       _noteController = TextEditingController(text: existing.note ?? '');
+      _selectedTagContactIds.addAll(existing.contactIds);
       if (existing.type == TransactionType.expense && existing.groupId != null) {
         _waitingForSplitHydration = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -241,6 +254,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     _descriptionController.dispose();
     _noteController.dispose();
     _newContactController.dispose();
+    _newTagContactController.dispose();
     for (final row in _splitRows) {
       row.dispose();
     }
@@ -346,11 +360,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   }
 
   /// Dispatches inline contact creation for the name entered in [_newContactController].
-  void _saveQuickAddContact(List<Contact> currentContacts) {
-    final name = _newContactController.text.trim();
+  void _saveQuickAddContact(List<Contact> currentContacts, {_ContactCreateTarget target = _ContactCreateTarget.split}) {
+    final controller = target == _ContactCreateTarget.tag ? _newTagContactController : _newContactController;
+    final name = controller.text.trim();
     if (name.isEmpty) return;
     _contactIdsBeforeCreate = {for (final c in currentContacts) c.id};
-    _pendingAssignCreatedContact = true;
+    _pendingContactTarget = target;
     context.read<LedgerBloc>().add(LedgerEvent.contactCreated(name: name));
   }
 
@@ -498,6 +513,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
           TransactionSplitRowDraft(contactId: row.contactId, amountInput: row.amountController.text),
       ],
       fallbackSplitTitle: categoryName,
+      contactIds: _selectedTagContactIds.toList(growable: false),
     );
 
     String? amountError;
@@ -582,7 +598,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         ),
         BlocListener<LedgerBloc, LedgerState>(
           listenWhen: (previous, current) =>
-              _pendingAssignCreatedContact &&
+              _pendingContactTarget != null &&
               previous.isCreatingContact &&
               !current.isCreatingContact &&
               current.isSuccess,
@@ -594,8 +610,17 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                 break;
               }
             }
+            final target = _pendingContactTarget;
             setState(() {
-              _pendingAssignCreatedContact = false;
+              _pendingContactTarget = null;
+              if (target == _ContactCreateTarget.tag) {
+                _isAddingTagContact = false;
+                _newTagContactController.clear();
+                if (created != null) {
+                  _selectedTagContactIds.add(created.id);
+                }
+                return;
+              }
               _isAddingContact = false;
               _newContactController.clear();
               if (created != null) {
@@ -1041,6 +1066,16 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
+                              if (_selectedType == TransactionType.expense ||
+                                  _selectedType == TransactionType.income) ...[
+                                AppGaps.contentBlock,
+                                _buildTagContactsCard(
+                                  context: context,
+                                  contacts: view.contacts,
+                                  isBusy: view.isBusy,
+                                  isCreatingContact: view.isCreatingContact,
+                                ),
+                              ],
                               if (_selectedType == TransactionType.expense) ...[
                                 AppGaps.contentBlock,
                                 _buildSplitBillCard(
@@ -1082,6 +1117,154 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               );
             },
           ),
+    );
+  }
+
+  /// Renders the optional contact-tagging card for `expense` and `income` transactions.
+  Widget _buildTagContactsCard({
+    required BuildContext context,
+    required List<Contact> contacts,
+    required bool isBusy,
+    required bool isCreatingContact,
+  }) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+    final availableContacts = contacts
+        .where((contact) => !_selectedTagContactIds.contains(contact.id))
+        .toList(growable: false);
+    final selectedContacts = contacts
+        .where((contact) => _selectedTagContactIds.contains(contact.id))
+        .toList(growable: false);
+
+    return DecoratedBox(
+      key: Key(AppKeys.ledger.formTagContactsSection),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppCorner.compactControl,
+        border: Border.all(color: colors.outlineVariant, width: _splitCardBorderWidth),
+      ),
+      child: Padding(
+        padding: AppInsets.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.userPlus, size: AppSize.smallIconSize, color: colors.primary),
+                AppGaps.inlineItems,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.ledger_form_tags_label,
+                        style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                      ),
+                      Text(
+                        l10n.ledger_form_tags_hint,
+                        style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                AppGaps.inlineItems,
+                AppButton(
+                  key: Key(AppKeys.ledger.formTagQuickAddContactButton),
+                  variant: AppButtonVariant.tertiary,
+                  size: AppButtonSize.small,
+                  icon: Icon(_isAddingTagContact ? LucideIcons.x : LucideIcons.plus, size: AppSize.smallIconSize),
+                  label: _isAddingTagContact ? l10n.common_cancel : l10n.ledger_form_split_newContact,
+                  onPressed: (isBusy || isCreatingContact)
+                      ? null
+                      : () => setState(() => _isAddingTagContact = !_isAddingTagContact),
+                ),
+              ],
+            ),
+            if (_isAddingTagContact) ...[
+              AppGaps.items,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: Key(AppKeys.ledger.formTagQuickAddContactNameField),
+                      controller: _newTagContactController,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _saveQuickAddContact(contacts, target: _ContactCreateTarget.tag),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: l10n.ledger_form_split_contactNameLabel,
+                        hintText: l10n.ledger_form_split_contactNameHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  AppGaps.inlineItems,
+                  AppButton(
+                    key: Key(AppKeys.ledger.formTagQuickAddContactSaveButton),
+                    variant: AppButtonVariant.primary,
+                    size: AppButtonSize.small,
+                    label: l10n.ledger_form_split_saveContact,
+                    isLoading: isCreatingContact,
+                    onPressed: isCreatingContact
+                        ? null
+                        : () => _saveQuickAddContact(contacts, target: _ContactCreateTarget.tag),
+                  ),
+                ],
+              ),
+            ],
+            AppGaps.items,
+            if (contacts.isEmpty)
+              Text(
+                l10n.ledger_form_tags_noContacts,
+                style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              )
+            else ...[
+              if (availableContacts.isNotEmpty)
+                KeyedSubtree(
+                  key: Key(AppKeys.ledger.formTagContactDropdown),
+                  child: DropdownMenu<String>(
+                    key: ValueKey((availableContacts.length, _selectedTagContactIds.length)),
+                    expandedInsets: EdgeInsets.zero,
+                    menuHeight: AppSize.dropdownMenuMaxHeight,
+                    requestFocusOnTap: false,
+                    enableFilter: false,
+                    enableSearch: false,
+                    enabled: !isBusy,
+                    label: Text(l10n.ledger_form_split_contactLabel),
+                    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                    dropdownMenuEntries: [
+                      for (final contact in availableContacts)
+                        DropdownMenuEntry<String>(value: contact.id, label: contact.name),
+                    ],
+                    onSelected: (value) {
+                      if (value == null) return;
+                      setState(() => _selectedTagContactIds.add(value));
+                    },
+                  ),
+                ),
+              if (selectedContacts.isNotEmpty) ...[
+                if (availableContacts.isNotEmpty) AppGaps.items,
+                Wrap(
+                  spacing: AppGapSize.inlineItems,
+                  runSpacing: AppGapSize.textPair,
+                  children: [
+                    for (final contact in selectedContacts)
+                      InputChip(
+                        key: Key(AppKeys.ledger.formTagContactChip(contact.id)),
+                        avatar: const Icon(LucideIcons.user, size: AppSize.colorDotSize),
+                        label: Text(contact.name),
+                        onDeleted: isBusy ? null : () => setState(() => _selectedTagContactIds.remove(contact.id)),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
     );
   }
 
