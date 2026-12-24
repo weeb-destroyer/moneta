@@ -285,6 +285,36 @@ class _LedgerKeys {
 
   /// Identifies the submit button in the transaction form dialog.
   String get formSubmitButton => 'ledgerTransactionFormSubmitButton';
+
+  /// Identifies the split-bill toggle switch in the transaction form dialog.
+  String get formSplitToggle => 'ledgerTransactionFormSplitToggle';
+
+  /// Identifies the split-evenly button in the transaction form dialog.
+  String get formSplitEvenButton => 'ledgerTransactionFormSplitEvenButton';
+
+  /// Identifies the add-participant button in the transaction form dialog.
+  String get formAddSplitParticipantButton => 'ledgerTransactionFormAddSplitParticipantButton';
+
+  /// Identifies the contact dropdown for split participant row at [index].
+  String formSplitParticipantContactField(int index) => 'ledgerTransactionFormSplitContactField_$index';
+
+  /// Identifies the share amount input for split participant row at [index].
+  String formSplitParticipantAmountField(int index) => 'ledgerTransactionFormSplitAmountField_$index';
+
+  /// Identifies the remove icon button for split participant row at [index].
+  String formSplitParticipantRemoveButton(int index) => 'ledgerTransactionFormSplitRemoveButton_$index';
+
+  /// Identifies the inline quick-add contact toggle button in the transaction form dialog.
+  String get formQuickAddContactButton => 'ledgerTransactionFormQuickAddContactButton';
+
+  /// Identifies the inline quick-add contact name field in the transaction form dialog.
+  String get formQuickAddContactNameField => 'ledgerTransactionFormQuickAddContactNameField';
+
+  /// Identifies the inline quick-add contact save button in the transaction form dialog.
+  String get formQuickAddContactSaveButton => 'ledgerTransactionFormQuickAddContactSaveButton';
+
+  /// Identifies the warning banner shown when a split bill is locked by existing debt settlements.
+  String get formSplitSettledBanner => 'ledgerTransactionFormSplitSettledBanner';
 }
 
 /// Stable identities for the loans and debts screen and dialogs.

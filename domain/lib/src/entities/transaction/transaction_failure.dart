@@ -47,3 +47,12 @@ final class TransactionInvalidAmountFailure extends TransactionFailure {
   /// Creates an invalid-amount transaction failure.
   const TransactionInvalidAmountFailure({super.debugMessage}) : super(failureCode, type: FailureType.custom);
 }
+
+/// Failure emitted when attempting to edit or delete a split bill that already has recorded debt settlements.
+final class TransactionSplitSettledFailure extends TransactionFailure {
+  /// Stable failure code reported when linked split-bill debts already have settlements.
+  static const failureCode = 'TRANSACTION_SPLIT_SETTLED';
+
+  /// Creates a split-bill settled failure.
+  const TransactionSplitSettledFailure({super.debugMessage}) : super(failureCode, type: FailureType.custom);
+}

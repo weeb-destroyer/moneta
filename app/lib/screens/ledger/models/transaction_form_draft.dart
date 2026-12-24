@@ -2,6 +2,37 @@ import 'package:domain_shared/domain_shared.dart';
 
 import '../../../models/models.dart';
 
+/// Editable draft representing a single counterparty share row inside a split-bill expense form.
+class TransactionSplitRowDraft {
+  /// Creates a split-bill participant row draft.
+  const TransactionSplitRowDraft({this.contactId, this.amountInput = ''});
+
+  /// Selected counterparty contact identifier, or `null` when unselected.
+  final String? contactId;
+
+  /// Raw share amount text entered by the user.
+  final String amountInput;
+}
+
+/// Validated share payload for a single counterparty included in a split-bill submission.
+class TransactionSplitShareResult {
+  /// Creates a validated split share result.
+  const TransactionSplitShareResult({
+    required this.contactId,
+    required this.amountMinor,
+    required this.baseAmountMinor,
+  });
+
+  /// Counterparty contact identifier.
+  final String contactId;
+
+  /// Positive share amount in minor units of the source wallet currency.
+  final int amountMinor;
+
+  /// Positive share amount converted to minor units of the ledger base currency.
+  final int baseAmountMinor;
+}
+
 /// Editable draft representing transaction form inputs and their presentation validation rules.
 class TransactionFormDraft {
   /// Creates a transaction form draft.
@@ -21,10 +52,17 @@ class TransactionFormDraft {
     this.exchangeRateInput = '1',
     this.description = '',
     this.note = '',
+    this.isSplit = false,
+    this.initiallyWasSplit = false,
+    this.splitRows = const <TransactionSplitRowDraft>[],
+    this.fallbackSplitTitle,
   });
 
   /// Maximum allowed character count for [description] after trimming.
   static const int maxDescriptionLength = 200;
+
+  /// Maximum allowed character count for a split bill's debt title.
+  static const int maxSplitTitleLength = 150;
 
   /// Owning ledger identifier.
   final String ledgerId;
@@ -35,7 +73,7 @@ class TransactionFormDraft {
   /// Selected transaction direction.
   final TransactionType type;
 
-  /// Raw amount string entered by the user for the source wallet.
+  /// Raw amount string entered by the user for the source wallet (or total bill when [isSplit] is enabled).
   final String amountInput;
 
   /// Cash-basis transaction date chosen by the user.
@@ -71,7 +109,31 @@ class TransactionFormDraft {
   /// Raw free-form user note.
   final String note;
 
-  /// Parsed positive minor-unit amount for the source wallet, or `null` when invalid.
+  /// Whether bill splitting is enabled for this expense transaction.
+  final bool isSplit;
+
+  /// Whether the edited transaction originally had split-bill participants in storage.
+  final bool initiallyWasSplit;
+
+  /// Counterparty share rows entered when [isSplit] is enabled.
+  final List<TransactionSplitRowDraft> splitRows;
+
+  /// Fallback title (such as the selected category name) used for linked debts when [description] is empty.
+  final String? fallbackSplitTitle;
+
+  /// Computes the equal per-person minor-unit share for [participantCount] others plus the user.
+  ///
+  /// Returns `null` when [participantCount] is not positive or [totalMinor] is too small for everyone
+  /// (including the user) to receive at least `1` minor unit. Any integer division remainder is absorbed
+  /// by the user's own share (`totalMinor - share * participantCount`).
+  static int? computeEqualSplitMinor({required int totalMinor, required int participantCount}) {
+    if (participantCount <= 0) return null;
+    final peopleCount = participantCount + 1;
+    if (totalMinor < peopleCount) return null;
+    return totalMinor ~/ peopleCount;
+  }
+
+  /// Parsed positive minor-unit amount for the source wallet (total bill when splitting), or `null` when invalid.
   int? get parsedAmountMinor {
     final currency = walletCurrencyCode;
     if (currency == null || currency.isEmpty) return null;
@@ -116,10 +178,82 @@ class TransactionFormDraft {
       destinationWalletId != null &&
       walletId == destinationWalletId;
 
+  /// Whether bill splitting actively applies to this draft.
+  bool get isSplitActive => isSplit && type == TransactionType.expense;
+
+  /// Parsed positive minor-unit share amounts aligned with [splitRows] (`null` for invalid or empty rows).
+  List<int?> get parsedSplitAmountsMinor {
+    final currency = walletCurrencyCode;
+    if (currency == null || currency.isEmpty) {
+      return List<int?>.filled(splitRows.length, null, growable: false);
+    }
+    return [for (final row in splitRows) parseAmountToMinor(row.amountInput, currency)];
+  }
+
+  /// Sum of all participant shares when every row has a valid positive amount, or `null` otherwise.
+  int? get parsedOthersTotalMinor {
+    if (!isSplitActive || splitRows.isEmpty) return null;
+    final amounts = parsedSplitAmountsMinor;
+    var sum = 0;
+    for (final amount in amounts) {
+      if (amount == null) return null;
+      sum += amount;
+    }
+    return sum;
+  }
+
+  /// User's remaining share (`total - sum(others)`) when total and all participant amounts are valid.
+  int? get parsedMyShareMinor {
+    final total = parsedAmountMinor;
+    final others = parsedOthersTotalMinor;
+    if (total == null || others == null) return null;
+    return total - others;
+  }
+
+  /// Whether two or more split rows select the same contact.
+  bool get hasDuplicateSplitContacts {
+    final seen = <String>{};
+    for (final row in splitRows) {
+      final contactId = row.contactId;
+      if (contactId == null || contactId.isEmpty) continue;
+      if (!seen.add(contactId)) return true;
+    }
+    return false;
+  }
+
+  /// Whether every split row has a selected contact and a valid positive share amount.
+  bool get hasCompleteSplitRows {
+    if (splitRows.isEmpty) return false;
+    final amounts = parsedSplitAmountsMinor;
+    for (var i = 0; i < splitRows.length; i++) {
+      final contactId = splitRows[i].contactId;
+      if (contactId == null || contactId.isEmpty || amounts[i] == null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Trimmed transaction description, or `null` when empty.
   String? get normalizedDescription {
     final trimmed = description.trim();
     return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Resolved title used for linked receivable debts when splitting, truncated to [maxSplitTitleLength].
+  String? get resolvedSplitTitle {
+    final raw = normalizedDescription ?? fallbackSplitTitle?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw.length <= maxSplitTitleLength ? raw : raw.substring(0, maxSplitTitleLength);
+  }
+
+  /// Whether [isSplitActive] satisfies all participant, uniqueness, title, and positive user-share rules.
+  bool get isSplitValid {
+    if (!isSplitActive) return true;
+    if (!hasCompleteSplitRows || hasDuplicateSplitContacts) return false;
+    final myShare = parsedMyShareMinor;
+    if (myShare == null || myShare <= 0) return false;
+    return resolvedSplitTitle != null;
   }
 
   /// Whether [normalizedDescription] exceeds [maxDescriptionLength].
@@ -149,14 +283,13 @@ class TransactionFormDraft {
       return null;
     }
 
-    final baseAmountMinor = computeBaseAmountMinor(
-      amountMinor: amountMinor,
-      sourceCurrencyCode: resolvedWalletCurrency,
-      baseCurrencyCode: ledgerBaseCurrencyCode,
-      exchangeRate: exchangeRate,
-    );
-
     if (type == TransactionType.transfer) {
+      final baseAmountMinor = computeBaseAmountMinor(
+        amountMinor: amountMinor,
+        sourceCurrencyCode: resolvedWalletCurrency,
+        baseCurrencyCode: ledgerBaseCurrencyCode,
+        exchangeRate: exchangeRate,
+      );
       final resolvedDestId = destinationWalletId;
       final resolvedDestCurrency = destinationWalletCurrencyCode?.toUpperCase();
       final destAmountMinor = parsedDestinationAmountMinor;
@@ -191,6 +324,56 @@ class TransactionFormDraft {
       return null;
     }
 
+    if (isSplitActive) {
+      if (!isSplitValid) return null;
+      final myShareMinor = parsedMyShareMinor!;
+      final parsedAmounts = parsedSplitAmountsMinor;
+      final myBaseAmountMinor = computeBaseAmountMinor(
+        amountMinor: myShareMinor,
+        sourceCurrencyCode: resolvedWalletCurrency,
+        baseCurrencyCode: ledgerBaseCurrencyCode,
+        exchangeRate: exchangeRate,
+      );
+      final shares = [
+        for (var i = 0; i < splitRows.length; i++)
+          TransactionSplitShareResult(
+            contactId: splitRows[i].contactId!,
+            amountMinor: parsedAmounts[i]!,
+            baseAmountMinor: computeBaseAmountMinor(
+              amountMinor: parsedAmounts[i]!,
+              sourceCurrencyCode: resolvedWalletCurrency,
+              baseCurrencyCode: ledgerBaseCurrencyCode,
+              exchangeRate: exchangeRate,
+            ),
+          ),
+      ];
+
+      return TransactionFormResult(
+        ledgerId: ledgerId,
+        type: type,
+        transactedAt: transactedAt,
+        incurredAt: incurredAt,
+        walletId: resolvedWalletId,
+        amountMinor: myShareMinor,
+        currencyCode: resolvedWalletCurrency,
+        exchangeRate: exchangeRate,
+        baseAmountMinor: myBaseAmountMinor,
+        categoryId: resolvedCategoryId,
+        description: normalizedDescription,
+        note: normalizedNote,
+        initiallyWasSplit: initiallyWasSplit,
+        splitShares: shares,
+        splitTitle: resolvedSplitTitle,
+      );
+    }
+
+    final baseAmountMinor = computeBaseAmountMinor(
+      amountMinor: amountMinor,
+      sourceCurrencyCode: resolvedWalletCurrency,
+      baseCurrencyCode: ledgerBaseCurrencyCode,
+      exchangeRate: exchangeRate,
+    );
+
     return TransactionFormResult(
       ledgerId: ledgerId,
       type: type,
@@ -204,6 +387,7 @@ class TransactionFormDraft {
       categoryId: resolvedCategoryId,
       description: normalizedDescription,
       note: normalizedNote,
+      initiallyWasSplit: initiallyWasSplit,
     );
   }
 }
@@ -227,6 +411,9 @@ class TransactionFormResult {
     this.destinationCurrencyCode,
     this.description,
     this.note,
+    this.initiallyWasSplit = false,
+    this.splitShares = const <TransactionSplitShareResult>[],
+    this.splitTitle,
   });
 
   /// Owning ledger identifier.
@@ -244,7 +431,7 @@ class TransactionFormResult {
   /// Source wallet identifier.
   final String walletId;
 
-  /// Positive amount in minor units of [currencyCode].
+  /// Positive amount in minor units of [currencyCode] (user's own share when [splitShares] is non-empty).
   final int amountMinor;
 
   /// Source wallet ISO 4217 currency code.
@@ -273,4 +460,16 @@ class TransactionFormResult {
 
   /// Optional trimmed note.
   final String? note;
+
+  /// Whether the edited expense originally belonged to a split bill before this edit.
+  final bool initiallyWasSplit;
+
+  /// Counterparty shares when creating or updating a split-bill expense.
+  final List<TransactionSplitShareResult> splitShares;
+
+  /// Resolved title used for linked receivable debts when [splitShares] is non-empty.
+  final String? splitTitle;
+
+  /// Whether this submission targets the atomic split-expense RPCs.
+  bool get requiresSplitRpc => splitShares.isNotEmpty || initiallyWasSplit;
 }

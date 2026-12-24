@@ -89,6 +89,24 @@ void main() {
   late MockCategoryRepository categoryRepo;
   late MockWalletRepository walletRepo;
   late MockTransactionRepository transactionRepo;
+  late MockContactRepository contactRepo;
+
+  final contactAn = Contact(
+    id: 'contact-1',
+    ownerId: 'uid-1',
+    name: 'An',
+    isArchived: false,
+    createdAt: now,
+    updatedAt: now,
+  );
+  final contactBinh = Contact(
+    id: 'contact-2',
+    ownerId: 'uid-1',
+    name: 'Bình',
+    isArchived: false,
+    createdAt: now,
+    updatedAt: now,
+  );
 
   setUp(() {
     sessionRepo = MockSessionRepository();
@@ -96,12 +114,14 @@ void main() {
     categoryRepo = MockCategoryRepository();
     walletRepo = MockWalletRepository();
     transactionRepo = MockTransactionRepository();
+    contactRepo = MockContactRepository();
 
     when(sessionRepo.getCurrent()).thenReturn(TaskEither.right(activeSession));
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([ledger, ledger2]));
     when(categoryRepo.getAll()).thenReturn(TaskEither.right([categoryFood]));
     when(categoryRepo.getByLedgerId(ledger.id)).thenReturn(TaskEither.right([categoryFood]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+    when(contactRepo.getAll()).thenReturn(TaskEither.right([contactAn, contactBinh]));
     when(
       transactionRepo.getAll(
         startAt: currentMonth.startAt,
@@ -140,7 +160,9 @@ void main() {
     getIt
       ..registerFactory<HomeBloc>(() => HomeBloc(sessionRepo))
       ..registerFactory<WorkspaceSettingsBloc>(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo))
-      ..registerFactory<LedgerBloc>(() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo));
+      ..registerFactory<LedgerBloc>(
+        () => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo),
+      );
     addTearDown(() async {
       if (getIt.isRegistered<HomeBloc>()) await getIt.unregister<HomeBloc>();
       if (getIt.isRegistered<WorkspaceSettingsBloc>()) await getIt.unregister<WorkspaceSettingsBloc>();
@@ -749,5 +771,133 @@ void main() {
         dateBasis: TransactionDateBasis.transactedAt,
       ),
     ).called(1);
+  });
+
+  testWidgets('creates a split-bill expense using equal split auto-fill', (tester) async {
+    final splitAnchor = currentMonthTx.copyWith(
+      id: 'tx-split-new',
+      amountMinor: 100000,
+      baseAmountMinor: 100000,
+      description: 'Lẩu cuối tuần',
+      groupId: 'grp-1',
+    );
+    when(
+      transactionRepo.createSplitExpense(
+        ledgerId: ledger.id,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        categoryId: categoryFood.id,
+        myAmountMinor: 100000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseMyAmountMinor: 100000,
+        title: 'Lẩu cuối tuần',
+        splits: anyNamed('splits'),
+        description: 'Lẩu cuối tuần',
+        note: null,
+      ),
+    ).thenReturn(TaskEither.right(splitAnchor));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '300000');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formDescriptionField)), 'Lẩu cuối tuần');
+
+    // Toggle split bill on and add a second participant.
+    final splitToggle = find.byKey(Key(AppKeys.ledger.formSplitToggle));
+    await tester.ensureVisible(splitToggle);
+    await tester.tap(splitToggle);
+    await tester.pumpAndSettle();
+
+    final addPersonBtn = find.byKey(Key(AppKeys.ledger.formAddSplitParticipantButton));
+    await tester.ensureVisible(addPersonBtn);
+    await tester.tap(addPersonBtn);
+    await tester.pumpAndSettle();
+
+    // Auto-fill equal shares (300000 / 3 = 100000 each).
+    final splitEvenBtn = find.byKey(Key(AppKeys.ledger.formSplitEvenButton));
+    await tester.ensureVisible(splitEvenBtn);
+    await tester.tap(splitEvenBtn);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(0)))).controller?.text,
+      '100000',
+    );
+    expect(
+      tester.widget<TextField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(1)))).controller?.text,
+      '100000',
+    );
+
+    // Submit the split bill.
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      transactionRepo.createSplitExpense(
+        ledgerId: ledger.id,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        categoryId: categoryFood.id,
+        myAmountMinor: 100000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseMyAmountMinor: 100000,
+        title: 'Lẩu cuối tuần',
+        splits: [
+          SplitExpenseShareInput(contactId: contactAn.id, amountMinor: 100000, baseAmountMinor: 100000),
+          SplitExpenseShareInput(contactId: contactBinh.id, amountMinor: 100000, baseAmountMinor: 100000),
+        ],
+        description: 'Lẩu cuối tuần',
+        note: null,
+      ),
+    ).called(1);
+  });
+
+  testWidgets('shows localized error snackbar when deleting a settled split bill fails', (tester) async {
+    final settledSplitTx = currentMonthTx.copyWith(id: 'tx-settled', groupId: 'grp-settled');
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    ).thenReturn(TaskEither.right([settledSplitTx]));
+    when(transactionRepo.getSplitParticipants(settledSplitTx.id)).thenReturn(
+      TaskEither.right(const [
+        SplitExpenseParticipant(
+          debtId: 'd-1',
+          contactId: 'contact-1',
+          contactName: 'An',
+          transactionId: 'tx-lend-1',
+          amountMinor: 100000,
+          remainingMinor: 50000,
+          hasSettlements: true,
+        ),
+      ]),
+    );
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(settledSplitTx.id))));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_deleteSplitSettledError), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.ledger.deleteCancelButton)));
+    await tester.pumpAndSettle();
   });
 }

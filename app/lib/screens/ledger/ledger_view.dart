@@ -52,11 +52,39 @@ const _activeTabShadowBlurRadius = 4.0;
 /// Vertical offset for the selected date-basis pill shadow.
 const _activeTabShadowOffsetY = 1.0;
 
-/// Opens the create-transaction modal dialog and dispatches [LedgerEvent.transactionCreated] on confirmation.
+/// Opens the create-transaction modal dialog and dispatches creation on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
   final bloc = context.read<LedgerBloc>();
   final result = await showTransactionFormDialog(context);
   if (result == null || bloc.isClosed) return;
+
+  if (result.splitShares.isNotEmpty) {
+    bloc.add(
+      LedgerEvent.splitExpenseCreated(
+        ledgerId: result.ledgerId,
+        transactedAt: result.transactedAt,
+        incurredAt: result.incurredAt,
+        walletId: result.walletId,
+        categoryId: result.categoryId!,
+        myAmountMinor: result.amountMinor,
+        currencyCode: result.currencyCode,
+        exchangeRate: result.exchangeRate,
+        baseMyAmountMinor: result.baseAmountMinor,
+        title: result.splitTitle!,
+        splits: [
+          for (final share in result.splitShares)
+            SplitExpenseShareInput(
+              contactId: share.contactId,
+              amountMinor: share.amountMinor,
+              baseAmountMinor: share.baseAmountMinor,
+            ),
+        ],
+        description: result.description,
+        note: result.note,
+      ),
+    );
+    return;
+  }
 
   bloc.add(
     LedgerEvent.transactionCreated(
@@ -79,11 +107,39 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
   );
 }
 
-/// Opens the edit-transaction modal dialog for [transaction] and dispatches [LedgerEvent.transactionUpdated].
+/// Opens the edit-transaction modal dialog for [transaction] and dispatches update on confirmation.
 Future<void> openEditTransactionDialog(BuildContext context, Transaction transaction) async {
   final bloc = context.read<LedgerBloc>();
   final result = await showTransactionFormDialog(context, initialTransaction: transaction);
   if (result == null || bloc.isClosed) return;
+
+  if (result.requiresSplitRpc) {
+    bloc.add(
+      LedgerEvent.splitExpenseUpdated(
+        id: transaction.id,
+        transactedAt: result.transactedAt,
+        incurredAt: result.incurredAt,
+        walletId: result.walletId,
+        categoryId: result.categoryId!,
+        myAmountMinor: result.amountMinor,
+        currencyCode: result.currencyCode,
+        exchangeRate: result.exchangeRate,
+        baseMyAmountMinor: result.baseAmountMinor,
+        title: result.splitTitle,
+        splits: [
+          for (final share in result.splitShares)
+            SplitExpenseShareInput(
+              contactId: share.contactId,
+              amountMinor: share.amountMinor,
+              baseAmountMinor: share.baseAmountMinor,
+            ),
+        ],
+        description: result.description,
+        note: result.note,
+      ),
+    );
+    return;
+  }
 
   bloc.add(
     LedgerEvent.transactionUpdated(
@@ -106,15 +162,20 @@ Future<void> openEditTransactionDialog(BuildContext context, Transaction transac
   );
 }
 
-/// Opens the delete-transaction confirmation dialog and dispatches [LedgerEvent.transactionDeleted] when confirmed.
+/// Opens the delete-transaction confirmation dialog and dispatches deletion when confirmed.
 Future<void> openDeleteTransactionDialog(
   BuildContext context, {
   required Transaction transaction,
   required String title,
 }) async {
   final bloc = context.read<LedgerBloc>();
-  final confirmed = await showDeleteTransactionDialog(context, title: title);
-  if (!confirmed || bloc.isClosed) return;
+  final decision = await showDeleteTransactionDialog(context, transaction: transaction, title: title);
+  if (decision == null || bloc.isClosed) return;
+
+  if (decision.isSplit) {
+    bloc.add(LedgerEvent.splitExpenseDeleted(transaction.id));
+    return;
+  }
 
   bloc.add(LedgerEvent.transactionDeleted(transaction.id));
 }

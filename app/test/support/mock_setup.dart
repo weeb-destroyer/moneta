@@ -38,6 +38,7 @@ void setUpTestMocks() {
   _registerTask<TransactionFailure, Unit>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, Transaction>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, List<Transaction>>(const TransactionDefaultFailure());
+  _registerTask<TransactionFailure, List<SplitExpenseParticipant>>(const TransactionDefaultFailure());
   _registerTask<ContactFailure, Unit>(const ContactDefaultFailure());
   _registerTask<ContactFailure, Contact>(const ContactDefaultFailure());
   _registerTask<ContactFailure, List<Contact>>(const ContactDefaultFailure());

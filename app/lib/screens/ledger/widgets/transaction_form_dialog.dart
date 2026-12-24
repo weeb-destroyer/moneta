@@ -34,6 +34,34 @@ const _minTransferWallets = 2;
 /// Separator placed between a parent category name and its subcategory name.
 const _subcategorySeparator = ' · ';
 
+/// Fixed width for each participant's share amount field inside the split-bill section.
+const _splitAmountFieldWidth = 136.0;
+
+/// Hairline border width for the split-bill container card.
+const _splitCardBorderWidth = 1.0;
+
+/// Stroke width for the compact progress indicator shown while loading split details.
+const _splitLoadingStrokeWidth = 2.0;
+
+/// Holds the mutable state and text controller for a single split-bill participant row.
+class _SplitParticipantRowState {
+  /// Creates a participant row controller bundle.
+  _SplitParticipantRowState({this.contactId, this.fallbackContactName, String initialAmount = ''})
+    : amountController = TextEditingController(text: initialAmount);
+
+  /// Selected counterparty contact ID, or `null` when unselected.
+  String? contactId;
+
+  /// Display name fallback for an existing participant whose contact is archived or not yet loaded.
+  String? fallbackContactName;
+
+  /// Text controller owning this participant's share amount input.
+  final TextEditingController amountController;
+
+  /// Disposes the underlying text controller.
+  void dispose() => amountController.dispose();
+}
+
 /// Opens a modal dialog for creating or editing a transaction and returns a validated [TransactionFormResult], or `null`.
 ///
 /// When [initialTransaction] is provided, the dialog opens in edit mode with existing values prefilled
@@ -81,6 +109,36 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
 
   /// Controller owning the optional transaction note input.
   late final TextEditingController _noteController;
+
+  /// Controller owning the inline quick-add contact name input.
+  final TextEditingController _newContactController = TextEditingController();
+
+  /// Mutable split-bill participant rows currently shown in the form.
+  final List<_SplitParticipantRowState> _splitRows = <_SplitParticipantRowState>[];
+
+  /// Whether bill splitting is currently toggled on.
+  bool _isSplit = false;
+
+  /// Whether the edited transaction already had split-bill participants in storage.
+  bool _initiallyWasSplit = false;
+
+  /// Whether editing is blocked because at least one linked split-bill debt has settlements.
+  bool _isSplitSettledLocked = false;
+
+  /// Whether the dialog is waiting for existing split-bill participants to finish loading.
+  bool _waitingForSplitHydration = false;
+
+  /// Whether the inline quick-add contact form is expanded.
+  bool _isAddingContact = false;
+
+  /// Whether a newly created contact should be auto-selected into a split row once saved.
+  bool _pendingAssignCreatedContact = false;
+
+  /// Set of contact IDs snapshot right before creating a contact inline so we can detect the new ID.
+  Set<String> _contactIdsBeforeCreate = const <String>{};
+
+  /// Inline validation error for the split-bill section.
+  String? _splitError;
 
   /// Ledger ID selected locally inside the dialog (especially when the main view is in all-ledgers mode).
   String? _selectedLedgerId;
@@ -148,6 +206,13 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       _exchangeRateController = TextEditingController(text: _formatExchangeRateInput(existing.exchangeRate));
       _descriptionController = TextEditingController(text: existing.description ?? '');
       _noteController = TextEditingController(text: existing.note ?? '');
+      if (existing.type == TransactionType.expense && existing.groupId != null) {
+        _waitingForSplitHydration = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          context.read<LedgerBloc>().add(LedgerEvent.splitParticipantsRequested(existing.id));
+        });
+      }
     } else {
       final now = DateTime.now();
       _transactedAt = now;
@@ -175,7 +240,141 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     _exchangeRateController.dispose();
     _descriptionController.dispose();
     _noteController.dispose();
+    _newContactController.dispose();
+    for (final row in _splitRows) {
+      row.dispose();
+    }
     super.dispose();
+  }
+
+  /// Hydrates split-bill rows once participants finish loading for the edited expense.
+  void _hydrateSplitParticipants(List<SplitExpenseParticipant> participants) {
+    final existing = widget.initialTransaction;
+    if (existing == null) return;
+
+    for (final row in _splitRows) {
+      row.dispose();
+    }
+    _splitRows.clear();
+
+    if (participants.isNotEmpty) {
+      final othersTotal = participants.fold<int>(0, (sum, p) => sum + p.amountMinor);
+      final totalMinor = existing.amountMinor + othersTotal;
+      _amountController.text = formatMinorAmountForInput(totalMinor, existing.currencyCode);
+      for (final participant in participants) {
+        _splitRows.add(
+          _SplitParticipantRowState(
+            contactId: participant.contactId,
+            fallbackContactName: participant.contactName,
+            initialAmount: formatMinorAmountForInput(participant.amountMinor, existing.currencyCode),
+          ),
+        );
+      }
+      _initiallyWasSplit = true;
+      _isSplit = true;
+      _isSplitSettledLocked = participants.any((p) => p.hasSettlements);
+    } else {
+      _initiallyWasSplit = false;
+      _isSplit = false;
+      _isSplitSettledLocked = false;
+    }
+    _waitingForSplitHydration = false;
+    _splitError = null;
+  }
+
+  /// Returns the first contact ID in [contacts] not already selected in any split row.
+  String? _firstUnselectedContactId(List<Contact> contacts) {
+    final used = {
+      for (final row in _splitRows)
+        if (row.contactId != null && row.contactId!.isNotEmpty) row.contactId!,
+    };
+    for (final contact in contacts) {
+      if (!used.contains(contact.id)) return contact.id;
+    }
+    return null;
+  }
+
+  /// Appends a new participant row pre-selecting the next available contact when possible.
+  void _addSplitRow(List<Contact> contacts) {
+    setState(() {
+      _splitRows.add(_SplitParticipantRowState(contactId: _firstUnselectedContactId(contacts)));
+      _splitError = null;
+    });
+  }
+
+  /// Removes and disposes the participant row at [index].
+  void _removeSplitRow(int index) {
+    setState(() {
+      final removed = _splitRows.removeAt(index);
+      removed.dispose();
+      _splitError = null;
+    });
+  }
+
+  /// Fills every participant row with an equal share (`total ~/ (count + 1)`), leaving any remainder to the user.
+  void _applyEqualSplit(Wallet? sourceWallet) {
+    final l10n = context.l10n;
+    final currency = sourceWallet?.currencyCode;
+    if (currency == null || currency.isEmpty) return;
+
+    final totalMinor = parseAmountToMinor(_amountController.text, currency);
+    if (totalMinor == null) {
+      setState(() => _splitError = l10n.ledger_form_split_error_totalRequiredForEven);
+      return;
+    }
+    if (_splitRows.isEmpty) {
+      setState(() => _splitError = l10n.ledger_form_split_error_emptyParticipants);
+      return;
+    }
+
+    final equalShareMinor = TransactionFormDraft.computeEqualSplitMinor(
+      totalMinor: totalMinor,
+      participantCount: _splitRows.length,
+    );
+    if (equalShareMinor == null) {
+      setState(() => _splitError = l10n.ledger_form_split_error_totalRequiredForEven);
+      return;
+    }
+
+    final formatted = formatMinorAmountForInput(equalShareMinor, currency);
+    setState(() {
+      for (final row in _splitRows) {
+        row.amountController.text = formatted;
+      }
+      _splitError = null;
+    });
+  }
+
+  /// Dispatches inline contact creation for the name entered in [_newContactController].
+  void _saveQuickAddContact(List<Contact> currentContacts) {
+    final name = _newContactController.text.trim();
+    if (name.isEmpty) return;
+    _contactIdsBeforeCreate = {for (final c in currentContacts) c.id};
+    _pendingAssignCreatedContact = true;
+    context.read<LedgerBloc>().add(LedgerEvent.contactCreated(name: name));
+  }
+
+  /// Builds dropdown entries for split row [rowIndex], excluding contacts chosen in other rows.
+  List<DropdownMenuEntry<String>> _contactEntriesForRow(int rowIndex, List<Contact> contacts) {
+    final usedElsewhere = {
+      for (var i = 0; i < _splitRows.length; i++)
+        if (i != rowIndex && _splitRows[i].contactId != null && _splitRows[i].contactId!.isNotEmpty)
+          _splitRows[i].contactId!,
+    };
+    final current = _splitRows[rowIndex];
+    final entries = <DropdownMenuEntry<String>>[
+      for (final contact in contacts)
+        if (!usedElsewhere.contains(contact.id)) DropdownMenuEntry<String>(value: contact.id, label: contact.name),
+    ];
+    final currentId = current.contactId;
+    if (currentId != null &&
+        currentId.isNotEmpty &&
+        !entries.any((entry) => entry.value == currentId) &&
+        current.fallbackContactName != null &&
+        current.fallbackContactName!.isNotEmpty) {
+      entries.add(DropdownMenuEntry<String>(value: currentId, label: current.fallbackContactName!));
+    }
+    return entries;
   }
 
   /// Resolves the ledger targeted by the dialog from [ledgers] and [fallbackLedger].
@@ -271,8 +470,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     required Wallet? sourceWallet,
     required Wallet? destinationWallet,
     required String? categoryId,
+    required String? categoryName,
   }) {
-    if (ledger == null || sourceWallet == null) return;
+    if (ledger == null || sourceWallet == null || _isSplitSettledLocked || _waitingForSplitHydration) return;
 
     final l10n = context.l10n;
     final draft = TransactionFormDraft(
@@ -291,6 +491,13 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       exchangeRateInput: _exchangeRateController.text,
       description: _descriptionController.text,
       note: _noteController.text,
+      isSplit: _isSplit,
+      initiallyWasSplit: _initiallyWasSplit,
+      splitRows: [
+        for (final row in _splitRows)
+          TransactionSplitRowDraft(contactId: row.contactId, amountInput: row.amountController.text),
+      ],
+      fallbackSplitTitle: categoryName,
     );
 
     String? amountError;
@@ -298,6 +505,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     String? exchangeRateError;
     String? destinationWalletError;
     String? descriptionError;
+    String? splitError;
 
     if (draft.parsedAmountMinor == null) {
       amountError = l10n.ledger_form_error_invalidAmount;
@@ -316,6 +524,17 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         destinationAmountError = l10n.ledger_form_error_invalidAmount;
       }
     }
+    if (draft.isSplitActive) {
+      if (draft.splitRows.isEmpty) {
+        splitError = l10n.ledger_form_split_error_emptyParticipants;
+      } else if (draft.hasDuplicateSplitContacts) {
+        splitError = l10n.ledger_form_split_error_duplicateContact;
+      } else if (!draft.hasCompleteSplitRows) {
+        splitError = l10n.ledger_form_split_error_invalidShare;
+      } else if (draft.parsedAmountMinor != null && (draft.parsedMyShareMinor ?? 0) <= 0) {
+        splitError = l10n.ledger_form_split_error_myShareMustBePositive;
+      }
+    }
 
     final result = draft.toResult();
     if (result == null ||
@@ -323,13 +542,15 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         destinationAmountError != null ||
         exchangeRateError != null ||
         destinationWalletError != null ||
-        descriptionError != null) {
+        descriptionError != null ||
+        splitError != null) {
       setState(() {
         _amountError = amountError;
         _destinationAmountError = destinationAmountError;
         _exchangeRateError = exchangeRateError;
         _destinationWalletError = destinationWalletError;
         _descriptionError = descriptionError;
+        _splitError = splitError;
       });
       return;
     }
@@ -343,407 +564,811 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     final colors = context.colorScheme;
     final dateFormat = DateFormat(l10n.settings_shortDate);
 
-    return BlocSelector<
-      LedgerBloc,
-      LedgerState,
-      ({
-        List<Ledger> ledgers,
-        Ledger? selectedLedger,
-        bool showAllLedgers,
-        List<Wallet> wallets,
-        List<Category> categories,
-        bool isBusy,
-      })
-    >(
-      selector: (state) => (
-        ledgers: state.ledgers,
-        selectedLedger: state.selectedLedger,
-        showAllLedgers: state.showAllLedgers,
-        wallets: state.wallets,
-        categories: state.categories,
-        isBusy:
-            state.isLoading &&
-            (state.activeOperation == LedgerOperation.load ||
-                state.activeOperation == LedgerOperation.selectLedger ||
-                state.activeOperation == LedgerOperation.refresh),
-      ),
-      builder: (context, view) {
-        final ledger = _resolveLedger(view.ledgers, view.selectedLedger);
-        final availableWallets = view.wallets;
-        final ledgerCategories = ledger == null
-            ? const <Category>[]
-            : view.categories.where((category) => category.ledgerId == ledger.id).toList(growable: false);
-        final sourceWallet = _resolveSourceWallet(availableWallets);
-        final destinationOptions = _destinationWalletOptions(availableWallets, sourceWallet?.id);
-        final destinationWallet = _selectedType == TransactionType.transfer
-            ? _resolveDestinationWallet(destinationOptions)
-            : null;
-        final categoryOptions = _categoryOptions(ledgerCategories);
-        final effectiveCategoryId = _resolveCategoryId(categoryOptions);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LedgerBloc, LedgerState>(
+          listenWhen: (previous, current) =>
+              widget.initialTransaction != null &&
+              previous.isLoadingSplitParticipants &&
+              !current.isLoadingSplitParticipants &&
+              current.activeSplitTransactionId == widget.initialTransaction!.id,
+          listener: (context, state) {
+            if (!state.isFailure) {
+              setState(() => _hydrateSplitParticipants(state.activeSplitParticipants));
+            } else {
+              setState(() => _waitingForSplitHydration = false);
+            }
+          },
+        ),
+        BlocListener<LedgerBloc, LedgerState>(
+          listenWhen: (previous, current) =>
+              _pendingAssignCreatedContact &&
+              previous.isCreatingContact &&
+              !current.isCreatingContact &&
+              current.isSuccess,
+          listener: (context, state) {
+            Contact? created;
+            for (final contact in state.contacts) {
+              if (!_contactIdsBeforeCreate.contains(contact.id)) {
+                created = contact;
+                break;
+              }
+            }
+            setState(() {
+              _pendingAssignCreatedContact = false;
+              _isAddingContact = false;
+              _newContactController.clear();
+              if (created != null) {
+                var assigned = false;
+                for (final row in _splitRows) {
+                  if (row.contactId == null || row.contactId!.isEmpty) {
+                    row.contactId = created.id;
+                    assigned = true;
+                    break;
+                  }
+                }
+                if (!assigned) {
+                  _splitRows.add(_SplitParticipantRowState(contactId: created.id));
+                }
+                _splitError = null;
+              }
+            });
+          },
+        ),
+      ],
+      child:
+          BlocSelector<
+            LedgerBloc,
+            LedgerState,
+            ({
+              List<Ledger> ledgers,
+              Ledger? selectedLedger,
+              bool showAllLedgers,
+              List<Wallet> wallets,
+              List<Category> categories,
+              List<Contact> contacts,
+              bool isBusy,
+              bool isCreatingContact,
+            })
+          >(
+            selector: (state) => (
+              ledgers: state.ledgers,
+              selectedLedger: state.selectedLedger,
+              showAllLedgers: state.showAllLedgers,
+              wallets: state.wallets,
+              categories: state.categories,
+              contacts: state.contacts,
+              isBusy:
+                  state.isLoading &&
+                  (state.activeOperation == LedgerOperation.load ||
+                      state.activeOperation == LedgerOperation.selectLedger ||
+                      state.activeOperation == LedgerOperation.refresh),
+              isCreatingContact: state.isCreatingContact,
+            ),
+            builder: (context, view) {
+              final ledger = _resolveLedger(view.ledgers, view.selectedLedger);
+              final availableWallets = view.wallets;
+              final ledgerCategories = ledger == null
+                  ? const <Category>[]
+                  : view.categories.where((category) => category.ledgerId == ledger.id).toList(growable: false);
+              final sourceWallet = _resolveSourceWallet(availableWallets);
+              final destinationOptions = _destinationWalletOptions(availableWallets, sourceWallet?.id);
+              final destinationWallet = _selectedType == TransactionType.transfer
+                  ? _resolveDestinationWallet(destinationOptions)
+                  : null;
+              final categoryOptions = _categoryOptions(ledgerCategories);
+              final effectiveCategoryId = _resolveCategoryId(categoryOptions);
+              String? effectiveCategoryName;
+              for (final option in categoryOptions) {
+                if (option.category.id == effectiveCategoryId) {
+                  effectiveCategoryName = option.category.name;
+                  break;
+                }
+              }
 
-        final needsExchangeRate =
-            ledger != null &&
-            sourceWallet != null &&
-            sourceWallet.currencyCode.toUpperCase() != ledger.baseCurrencyCode.toUpperCase();
-        final needsDestinationAmount =
-            _selectedType == TransactionType.transfer &&
-            sourceWallet != null &&
-            destinationWallet != null &&
-            sourceWallet.currencyCode.toUpperCase() != destinationWallet.currencyCode.toUpperCase();
+              final needsExchangeRate =
+                  ledger != null &&
+                  sourceWallet != null &&
+                  sourceWallet.currencyCode.toUpperCase() != ledger.baseCurrencyCode.toUpperCase();
+              final needsDestinationAmount =
+                  _selectedType == TransactionType.transfer &&
+                  sourceWallet != null &&
+                  destinationWallet != null &&
+                  sourceWallet.currencyCode.toUpperCase() != destinationWallet.currencyCode.toUpperCase();
 
-        final canSubmit =
-            !view.isBusy &&
-            ledger != null &&
-            sourceWallet != null &&
-            (_selectedType == TransactionType.transfer ? destinationWallet != null : effectiveCategoryId != null);
+              final isSplitActive = _isSplit && _selectedType == TransactionType.expense;
+              final draftPreview = TransactionFormDraft(
+                ledgerId: ledger?.id ?? '',
+                ledgerBaseCurrencyCode: ledger?.baseCurrencyCode ?? '',
+                type: _selectedType,
+                amountInput: _amountController.text,
+                transactedAt: _transactedAt,
+                incurredAt: _incurredAt,
+                walletId: sourceWallet?.id,
+                walletCurrencyCode: sourceWallet?.currencyCode,
+                categoryId: effectiveCategoryId,
+                isSplit: _isSplit,
+                initiallyWasSplit: _initiallyWasSplit,
+                splitRows: [
+                  for (final row in _splitRows)
+                    TransactionSplitRowDraft(contactId: row.contactId, amountInput: row.amountController.text),
+                ],
+                fallbackSplitTitle: effectiveCategoryName,
+              );
 
-        return AlertDialog(
-          title: Text(_isEditing ? l10n.ledger_editTitle : l10n.ledger_createTitle),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppContentWidth.narrow),
-            child: view.isBusy && view.ledgers.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (view.ledgers.isNotEmpty && ledger != null) ...[
-                          DropdownMenu<String>(
-                            key: Key(AppKeys.ledger.formLedgerField),
-                            initialSelection: ledger.id,
-                            expandedInsets: EdgeInsets.zero,
-                            menuHeight: AppSize.dropdownMenuMaxHeight,
-                            requestFocusOnTap: false,
-                            enableFilter: false,
-                            enableSearch: false,
-                            enabled: !view.isBusy && !_isEditing,
-                            label: Text(l10n.ledger_form_ledgerLabel),
-                            helperText: _isEditing ? l10n.ledger_form_ledgerLockedHint : null,
-                            inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-                            dropdownMenuEntries: [
-                              for (final item in view.ledgers)
-                                DropdownMenuEntry<String>(value: item.id, label: item.name),
-                            ],
-                            onSelected: _isEditing
-                                ? null
-                                : (value) {
-                                    if (value == null || value == ledger.id) return;
-                                    setState(() {
-                                      _selectedLedgerId = value;
-                                      _selectedCategoryId = null;
-                                    });
-                                    if (!view.showAllLedgers) {
-                                      context.read<LedgerBloc>().add(LedgerEvent.ledgerSelected(value));
-                                    }
-                                  },
-                          ),
-                          AppGaps.contentBlock,
-                        ],
-                        Text(
-                          l10n.ledger_form_typeLabel,
-                          style: context.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                        AppGaps.items,
-                        SegmentedButton<TransactionType>(
-                          key: Key(AppKeys.ledger.formTypeField),
-                          showSelectedIcon: false,
-                          segments: [
-                            for (final type in const [
-                              TransactionType.expense,
-                              TransactionType.income,
-                              TransactionType.transfer,
-                            ])
-                              ButtonSegment<TransactionType>(value: type, label: Text(l10n.transactionTypeLabel(type))),
-                          ],
-                          selected: <TransactionType>{_selectedType},
-                          onSelectionChanged: view.isBusy
-                              ? null
-                              : (selection) {
-                                  if (selection.isEmpty) return;
-                                  final nextType = selection.first;
-                                  if (nextType == _selectedType) return;
-                                  setState(() {
-                                    _selectedType = nextType;
-                                    _selectedCategoryId = null;
-                                    _destinationAmountError = null;
-                                    _destinationWalletError = null;
-                                  });
-                                },
-                        ),
-                        AppGaps.contentBlock,
-                        TextField(
-                          key: Key(AppKeys.ledger.formAmountField),
-                          controller: _amountController,
-                          autofocus: true,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) {
-                            if (_amountError != null) {
-                              setState(() => _amountError = null);
-                            }
-                          },
-                          decoration: InputDecoration(
-                            labelText: l10n.ledger_form_amountLabel,
-                            hintText: l10n.ledger_form_amountHint,
-                            suffixText: sourceWallet?.currencyCode,
-                            errorText: _amountError,
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                        AppGaps.contentBlock,
-                        TextField(
-                          key: Key(AppKeys.ledger.formDescriptionField),
-                          controller: _descriptionController,
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) {
-                            if (_descriptionError != null) {
-                              setState(() => _descriptionError = null);
-                            }
-                          },
-                          decoration: InputDecoration(
-                            labelText: l10n.ledger_form_descriptionLabel,
-                            hintText: l10n.ledger_form_descriptionHint,
-                            errorText: _descriptionError,
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                        AppGaps.contentBlock,
-                        if (availableWallets.isEmpty)
-                          Text(
-                            l10n.ledger_form_noWallets,
-                            style: context.textTheme.bodySmall?.copyWith(color: colors.error),
-                          )
-                        else
-                          KeyedSubtree(
-                            key: Key(AppKeys.ledger.formWalletField),
-                            child: DropdownMenu<String>(
-                              key: ValueKey((sourceWallet?.id, availableWallets.length)),
-                              initialSelection: sourceWallet?.id,
-                              expandedInsets: EdgeInsets.zero,
-                              menuHeight: AppSize.dropdownMenuMaxHeight,
-                              requestFocusOnTap: false,
-                              enableFilter: false,
-                              enableSearch: false,
-                              enabled: !view.isBusy,
-                              label: Text(
-                                _selectedType == TransactionType.transfer
-                                    ? l10n.ledger_form_sourceWalletLabel
-                                    : l10n.ledger_form_walletLabel,
-                              ),
-                              inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-                              dropdownMenuEntries: [
-                                for (final wallet in availableWallets)
-                                  DropdownMenuEntry<String>(
-                                    value: wallet.id,
-                                    label: '${wallet.name} (${wallet.currencyCode})',
-                                  ),
+              final canSubmit =
+                  !view.isBusy &&
+                  !_waitingForSplitHydration &&
+                  !_isSplitSettledLocked &&
+                  ledger != null &&
+                  sourceWallet != null &&
+                  (_selectedType == TransactionType.transfer ? destinationWallet != null : effectiveCategoryId != null);
+
+              return AlertDialog(
+                title: Text(_isEditing ? l10n.ledger_editTitle : l10n.ledger_createTitle),
+                content: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: AppContentWidth.narrow),
+                  child: view.isBusy && view.ledgers.isEmpty
+                      ? const Center(child: CircularProgressIndicator())
+                      : SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (view.ledgers.isNotEmpty && ledger != null) ...[
+                                DropdownMenu<String>(
+                                  key: Key(AppKeys.ledger.formLedgerField),
+                                  initialSelection: ledger.id,
+                                  expandedInsets: EdgeInsets.zero,
+                                  menuHeight: AppSize.dropdownMenuMaxHeight,
+                                  requestFocusOnTap: false,
+                                  enableFilter: false,
+                                  enableSearch: false,
+                                  enabled: !view.isBusy && !_isEditing,
+                                  label: Text(l10n.ledger_form_ledgerLabel),
+                                  helperText: _isEditing ? l10n.ledger_form_ledgerLockedHint : null,
+                                  inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                                  dropdownMenuEntries: [
+                                    for (final item in view.ledgers)
+                                      DropdownMenuEntry<String>(value: item.id, label: item.name),
+                                  ],
+                                  onSelected: _isEditing
+                                      ? null
+                                      : (value) {
+                                          if (value == null || value == ledger.id) return;
+                                          setState(() {
+                                            _selectedLedgerId = value;
+                                            _selectedCategoryId = null;
+                                          });
+                                          if (!view.showAllLedgers) {
+                                            context.read<LedgerBloc>().add(LedgerEvent.ledgerSelected(value));
+                                          }
+                                        },
+                                ),
+                                AppGaps.contentBlock,
                               ],
-                              onSelected: (value) {
-                                if (value == null || value == sourceWallet?.id) return;
-                                setState(() {
-                                  _selectedWalletId = value;
-                                  if (_selectedDestinationWalletId == value) {
-                                    _selectedDestinationWalletId = null;
-                                  }
-                                  _destinationWalletError = null;
-                                });
-                              },
-                            ),
-                          ),
-                        if (_selectedType == TransactionType.transfer) ...[
-                          AppGaps.contentBlock,
-                          if (availableWallets.length < _minTransferWallets)
-                            Text(
-                              l10n.ledger_form_needTwoWallets,
-                              style: context.textTheme.bodySmall?.copyWith(color: colors.error),
-                            )
-                          else
-                            KeyedSubtree(
-                              key: Key(AppKeys.ledger.formDestinationWalletField),
-                              child: DropdownMenu<String>(
-                                key: ValueKey((
-                                  ledger?.id,
-                                  sourceWallet?.id,
-                                  destinationWallet?.id,
-                                  destinationOptions.length,
-                                )),
-                                initialSelection: destinationWallet?.id,
-                                expandedInsets: EdgeInsets.zero,
-                                menuHeight: AppSize.dropdownMenuMaxHeight,
-                                requestFocusOnTap: false,
-                                enableFilter: false,
-                                enableSearch: false,
-                                enabled: !view.isBusy,
-                                label: Text(l10n.ledger_form_destinationWalletLabel),
-                                errorText: _destinationWalletError,
-                                inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-                                dropdownMenuEntries: [
-                                  for (final wallet in destinationOptions)
-                                    DropdownMenuEntry<String>(
-                                      value: wallet.id,
-                                      label: '${wallet.name} (${wallet.currencyCode})',
+                              Text(
+                                l10n.ledger_form_typeLabel,
+                                style: context.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant),
+                              ),
+                              AppGaps.items,
+                              SegmentedButton<TransactionType>(
+                                key: Key(AppKeys.ledger.formTypeField),
+                                showSelectedIcon: false,
+                                segments: [
+                                  for (final type in const [
+                                    TransactionType.expense,
+                                    TransactionType.income,
+                                    TransactionType.transfer,
+                                  ])
+                                    ButtonSegment<TransactionType>(
+                                      value: type,
+                                      label: Text(l10n.transactionTypeLabel(type)),
                                     ),
                                 ],
-                                onSelected: (value) {
-                                  if (value == null) return;
+                                selected: <TransactionType>{_selectedType},
+                                onSelectionChanged: (view.isBusy || _initiallyWasSplit || _waitingForSplitHydration)
+                                    ? null
+                                    : (selection) {
+                                        if (selection.isEmpty) return;
+                                        final nextType = selection.first;
+                                        if (nextType == _selectedType) return;
+                                        setState(() {
+                                          _selectedType = nextType;
+                                          _selectedCategoryId = null;
+                                          _destinationAmountError = null;
+                                          _destinationWalletError = null;
+                                          _splitError = null;
+                                        });
+                                      },
+                              ),
+                              AppGaps.contentBlock,
+                              TextField(
+                                key: Key(AppKeys.ledger.formAmountField),
+                                controller: _amountController,
+                                autofocus: true,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textInputAction: TextInputAction.next,
+                                onChanged: (_) {
                                   setState(() {
-                                    _selectedDestinationWalletId = value;
-                                    _destinationWalletError = null;
+                                    _amountError = null;
+                                    if (isSplitActive) {
+                                      _splitError = null;
+                                    }
                                   });
                                 },
-                              ),
-                            ),
-                          if (needsDestinationAmount) ...[
-                            AppGaps.contentBlock,
-                            TextField(
-                              key: Key(AppKeys.ledger.formDestinationAmountField),
-                              controller: _destinationAmountController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              textInputAction: TextInputAction.next,
-                              onChanged: (_) {
-                                if (_destinationAmountError != null) {
-                                  setState(() => _destinationAmountError = null);
-                                }
-                              },
-                              decoration: InputDecoration(
-                                labelText: l10n.ledger_form_destinationAmountLabel,
-                                hintText: l10n.ledger_form_amountHint,
-                                suffixText: destinationWallet.currencyCode,
-                                errorText: _destinationAmountError,
-                                border: const OutlineInputBorder(),
-                              ),
-                            ),
-                          ],
-                        ] else ...[
-                          AppGaps.contentBlock,
-                          if (categoryOptions.isEmpty)
-                            Text(
-                              l10n.ledger_form_noCategories,
-                              style: context.textTheme.bodySmall?.copyWith(color: colors.error),
-                            )
-                          else
-                            KeyedSubtree(
-                              key: Key(AppKeys.ledger.formCategoryField),
-                              child: DropdownMenu<String>(
-                                key: ValueKey((ledger?.id, _selectedType, effectiveCategoryId, categoryOptions.length)),
-                                initialSelection: effectiveCategoryId,
-                                expandedInsets: EdgeInsets.zero,
-                                menuHeight: AppSize.dropdownMenuMaxHeight,
-                                requestFocusOnTap: false,
-                                enableFilter: false,
-                                enableSearch: false,
-                                enabled: !view.isBusy,
-                                label: Text(l10n.ledger_form_categoryLabel),
-                                inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-                                dropdownMenuEntries: [
-                                  for (final option in categoryOptions)
-                                    DropdownMenuEntry<String>(value: option.category.id, label: option.displayName),
-                                ],
-                                onSelected: (value) {
-                                  if (value == null) return;
-                                  setState(() => _selectedCategoryId = value);
-                                },
-                              ),
-                            ),
-                        ],
-                        if (needsExchangeRate) ...[
-                          AppGaps.contentBlock,
-                          TextField(
-                            key: Key(AppKeys.ledger.formExchangeRateField),
-                            controller: _exchangeRateController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            textInputAction: TextInputAction.next,
-                            onChanged: (_) {
-                              if (_exchangeRateError != null) {
-                                setState(() => _exchangeRateError = null);
-                              }
-                            },
-                            decoration: InputDecoration(
-                              labelText: l10n.ledger_form_exchangeRateLabel(
-                                sourceWallet.currencyCode,
-                                ledger.baseCurrencyCode,
-                              ),
-                              errorText: _exchangeRateError,
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
-                        ],
-                        AppGaps.contentBlock,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _DateFieldButton(
-                                key: Key(AppKeys.ledger.formTransactedDateField),
-                                label: l10n.ledger_form_transactedDateLabel,
-                                formattedDate: dateFormat.format(_transactedAt),
-                                onPressed: view.isBusy ? null : () => _pickDate(isTransacted: true),
-                              ),
-                            ),
-                            if (_selectedType != TransactionType.transfer) ...[
-                              AppGaps.inlineControl,
-                              Expanded(
-                                child: _DateFieldButton(
-                                  key: Key(AppKeys.ledger.formIncurredDateField),
-                                  label: l10n.ledger_form_incurredDateLabel,
-                                  formattedDate: dateFormat.format(_incurredAt),
-                                  onPressed: view.isBusy ? null : () => _pickDate(isTransacted: false),
+                                decoration: InputDecoration(
+                                  labelText: isSplitActive
+                                      ? l10n.ledger_form_split_totalAmountLabel
+                                      : l10n.ledger_form_amountLabel,
+                                  hintText: l10n.ledger_form_amountHint,
+                                  suffixText: sourceWallet?.currencyCode,
+                                  errorText: _amountError,
+                                  border: const OutlineInputBorder(),
                                 ),
                               ),
+                              AppGaps.contentBlock,
+                              TextField(
+                                key: Key(AppKeys.ledger.formDescriptionField),
+                                controller: _descriptionController,
+                                textInputAction: TextInputAction.next,
+                                onChanged: (_) {
+                                  if (_descriptionError != null) {
+                                    setState(() => _descriptionError = null);
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  labelText: l10n.ledger_form_descriptionLabel,
+                                  hintText: l10n.ledger_form_descriptionHint,
+                                  errorText: _descriptionError,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                              AppGaps.contentBlock,
+                              if (availableWallets.isEmpty)
+                                Text(
+                                  l10n.ledger_form_noWallets,
+                                  style: context.textTheme.bodySmall?.copyWith(color: colors.error),
+                                )
+                              else
+                                KeyedSubtree(
+                                  key: Key(AppKeys.ledger.formWalletField),
+                                  child: DropdownMenu<String>(
+                                    key: ValueKey((sourceWallet?.id, availableWallets.length)),
+                                    initialSelection: sourceWallet?.id,
+                                    expandedInsets: EdgeInsets.zero,
+                                    menuHeight: AppSize.dropdownMenuMaxHeight,
+                                    requestFocusOnTap: false,
+                                    enableFilter: false,
+                                    enableSearch: false,
+                                    enabled: !view.isBusy,
+                                    label: Text(
+                                      _selectedType == TransactionType.transfer
+                                          ? l10n.ledger_form_sourceWalletLabel
+                                          : l10n.ledger_form_walletLabel,
+                                    ),
+                                    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                                    dropdownMenuEntries: [
+                                      for (final wallet in availableWallets)
+                                        DropdownMenuEntry<String>(
+                                          value: wallet.id,
+                                          label: '${wallet.name} (${wallet.currencyCode})',
+                                        ),
+                                    ],
+                                    onSelected: (value) {
+                                      if (value == null || value == sourceWallet?.id) return;
+                                      setState(() {
+                                        _selectedWalletId = value;
+                                        if (_selectedDestinationWalletId == value) {
+                                          _selectedDestinationWalletId = null;
+                                        }
+                                        _destinationWalletError = null;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              if (_selectedType == TransactionType.transfer) ...[
+                                AppGaps.contentBlock,
+                                if (availableWallets.length < _minTransferWallets)
+                                  Text(
+                                    l10n.ledger_form_needTwoWallets,
+                                    style: context.textTheme.bodySmall?.copyWith(color: colors.error),
+                                  )
+                                else
+                                  KeyedSubtree(
+                                    key: Key(AppKeys.ledger.formDestinationWalletField),
+                                    child: DropdownMenu<String>(
+                                      key: ValueKey((
+                                        ledger?.id,
+                                        sourceWallet?.id,
+                                        destinationWallet?.id,
+                                        destinationOptions.length,
+                                      )),
+                                      initialSelection: destinationWallet?.id,
+                                      expandedInsets: EdgeInsets.zero,
+                                      menuHeight: AppSize.dropdownMenuMaxHeight,
+                                      requestFocusOnTap: false,
+                                      enableFilter: false,
+                                      enableSearch: false,
+                                      enabled: !view.isBusy,
+                                      label: Text(l10n.ledger_form_destinationWalletLabel),
+                                      errorText: _destinationWalletError,
+                                      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                                      dropdownMenuEntries: [
+                                        for (final wallet in destinationOptions)
+                                          DropdownMenuEntry<String>(
+                                            value: wallet.id,
+                                            label: '${wallet.name} (${wallet.currencyCode})',
+                                          ),
+                                      ],
+                                      onSelected: (value) {
+                                        if (value == null) return;
+                                        setState(() {
+                                          _selectedDestinationWalletId = value;
+                                          _destinationWalletError = null;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                if (needsDestinationAmount) ...[
+                                  AppGaps.contentBlock,
+                                  TextField(
+                                    key: Key(AppKeys.ledger.formDestinationAmountField),
+                                    controller: _destinationAmountController,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    textInputAction: TextInputAction.next,
+                                    onChanged: (_) {
+                                      if (_destinationAmountError != null) {
+                                        setState(() => _destinationAmountError = null);
+                                      }
+                                    },
+                                    decoration: InputDecoration(
+                                      labelText: l10n.ledger_form_destinationAmountLabel,
+                                      hintText: l10n.ledger_form_amountHint,
+                                      suffixText: destinationWallet.currencyCode,
+                                      errorText: _destinationAmountError,
+                                      border: const OutlineInputBorder(),
+                                    ),
+                                  ),
+                                ],
+                              ] else ...[
+                                AppGaps.contentBlock,
+                                if (categoryOptions.isEmpty)
+                                  Text(
+                                    l10n.ledger_form_noCategories,
+                                    style: context.textTheme.bodySmall?.copyWith(color: colors.error),
+                                  )
+                                else
+                                  KeyedSubtree(
+                                    key: Key(AppKeys.ledger.formCategoryField),
+                                    child: DropdownMenu<String>(
+                                      key: ValueKey((
+                                        ledger?.id,
+                                        _selectedType,
+                                        effectiveCategoryId,
+                                        categoryOptions.length,
+                                      )),
+                                      initialSelection: effectiveCategoryId,
+                                      expandedInsets: EdgeInsets.zero,
+                                      menuHeight: AppSize.dropdownMenuMaxHeight,
+                                      requestFocusOnTap: false,
+                                      enableFilter: false,
+                                      enableSearch: false,
+                                      enabled: !view.isBusy,
+                                      label: Text(l10n.ledger_form_categoryLabel),
+                                      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                                      dropdownMenuEntries: [
+                                        for (final option in categoryOptions)
+                                          DropdownMenuEntry<String>(
+                                            value: option.category.id,
+                                            label: option.displayName,
+                                          ),
+                                      ],
+                                      onSelected: (value) {
+                                        if (value == null) return;
+                                        setState(() => _selectedCategoryId = value);
+                                      },
+                                    ),
+                                  ),
+                              ],
+                              if (needsExchangeRate) ...[
+                                AppGaps.contentBlock,
+                                TextField(
+                                  key: Key(AppKeys.ledger.formExchangeRateField),
+                                  controller: _exchangeRateController,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: (_) {
+                                    if (_exchangeRateError != null) {
+                                      setState(() => _exchangeRateError = null);
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    labelText: l10n.ledger_form_exchangeRateLabel(
+                                      sourceWallet.currencyCode,
+                                      ledger.baseCurrencyCode,
+                                    ),
+                                    errorText: _exchangeRateError,
+                                    border: const OutlineInputBorder(),
+                                  ),
+                                ),
+                              ],
+                              AppGaps.contentBlock,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _DateFieldButton(
+                                      key: Key(AppKeys.ledger.formTransactedDateField),
+                                      label: l10n.ledger_form_transactedDateLabel,
+                                      formattedDate: dateFormat.format(_transactedAt),
+                                      onPressed: view.isBusy ? null : () => _pickDate(isTransacted: true),
+                                    ),
+                                  ),
+                                  if (_selectedType != TransactionType.transfer) ...[
+                                    AppGaps.inlineControl,
+                                    Expanded(
+                                      child: _DateFieldButton(
+                                        key: Key(AppKeys.ledger.formIncurredDateField),
+                                        label: l10n.ledger_form_incurredDateLabel,
+                                        formattedDate: dateFormat.format(_incurredAt),
+                                        onPressed: view.isBusy ? null : () => _pickDate(isTransacted: false),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              AppGaps.contentBlock,
+                              TextField(
+                                key: Key(AppKeys.ledger.formNoteField),
+                                controller: _noteController,
+                                minLines: _noteMinLines,
+                                maxLines: _noteMaxLines,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) {
+                                  if (canSubmit) {
+                                    _submit(
+                                      ledger: ledger,
+                                      sourceWallet: sourceWallet,
+                                      destinationWallet: destinationWallet,
+                                      categoryId: effectiveCategoryId,
+                                      categoryName: effectiveCategoryName,
+                                    );
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  labelText: l10n.ledger_form_noteLabel,
+                                  hintText: l10n.ledger_form_noteHint,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                              if (_selectedType == TransactionType.expense) ...[
+                                AppGaps.contentBlock,
+                                _buildSplitBillCard(
+                                  context: context,
+                                  contacts: view.contacts,
+                                  sourceWallet: sourceWallet,
+                                  draft: draftPreview,
+                                  isBusy: view.isBusy,
+                                  isCreatingContact: view.isCreatingContact,
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
-                        AppGaps.contentBlock,
-                        TextField(
-                          key: Key(AppKeys.ledger.formNoteField),
-                          controller: _noteController,
-                          minLines: _noteMinLines,
-                          maxLines: _noteMaxLines,
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) {
-                            if (canSubmit) {
-                              _submit(
-                                ledger: ledger,
-                                sourceWallet: sourceWallet,
-                                destinationWallet: destinationWallet,
-                                categoryId: effectiveCategoryId,
-                              );
-                            }
-                          },
-                          decoration: InputDecoration(
-                            labelText: l10n.ledger_form_noteLabel,
-                            hintText: l10n.ledger_form_noteHint,
-                            border: const OutlineInputBorder(),
                           ),
                         ),
-                      ],
+                ),
+                actions: [
+                  AppButton(
+                    key: Key(AppKeys.ledger.formCancelButton),
+                    variant: AppButtonVariant.tertiary,
+                    label: l10n.common_cancel,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  AppButton(
+                    key: Key(AppKeys.ledger.formSubmitButton),
+                    variant: AppButtonVariant.primary,
+                    label: _isEditing ? l10n.ledger_editSubmit : l10n.ledger_createSubmit,
+                    isLoading: view.isBusy || _waitingForSplitHydration,
+                    onPressed: canSubmit
+                        ? () => _submit(
+                            ledger: ledger,
+                            sourceWallet: sourceWallet,
+                            destinationWallet: destinationWallet,
+                            categoryId: effectiveCategoryId,
+                            categoryName: effectiveCategoryName,
+                          )
+                        : null,
+                  ),
+                ],
+              );
+            },
+          ),
+    );
+  }
+
+  /// Renders the inline bill-splitting toggle, participant rows, quick-add contact form, and live summary.
+  Widget _buildSplitBillCard({
+    required BuildContext context,
+    required List<Contact> contacts,
+    required Wallet? sourceWallet,
+    required TransactionFormDraft draft,
+    required bool isBusy,
+    required bool isCreatingContact,
+  }) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+    final currency = sourceWallet?.currencyCode ?? '';
+    final isSplitActive = _isSplit && _selectedType == TransactionType.expense;
+    final myShareMinor = draft.parsedMyShareMinor;
+    final othersTotalMinor = draft.parsedOthersTotalMinor;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppCorner.compactControl,
+        border: Border.all(color: colors.outlineVariant, width: _splitCardBorderWidth),
+      ),
+      child: Padding(
+        padding: AppInsets.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.users, size: AppSize.smallIconSize, color: colors.primary),
+                AppGaps.inlineItems,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.ledger_form_split_toggleLabel,
+                        style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                      ),
+                      Text(
+                        l10n.ledger_form_split_toggleHint,
+                        style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                AppGaps.inlineItems,
+                Switch(
+                  key: Key(AppKeys.ledger.formSplitToggle),
+                  value: _isSplit,
+                  onChanged: (isBusy || _waitingForSplitHydration || _isSplitSettledLocked)
+                      ? null
+                      : (enabled) {
+                          setState(() {
+                            _isSplit = enabled;
+                            _splitError = null;
+                            if (enabled && _splitRows.isEmpty) {
+                              _splitRows.add(_SplitParticipantRowState(contactId: _firstUnselectedContactId(contacts)));
+                            }
+                          });
+                        },
+                ),
+              ],
+            ),
+            if (_waitingForSplitHydration) ...[
+              AppGaps.items,
+              Row(
+                children: [
+                  const SizedBox.square(
+                    dimension: AppSize.smallIconSize,
+                    child: CircularProgressIndicator(strokeWidth: _splitLoadingStrokeWidth),
+                  ),
+                  AppGaps.inlineItems,
+                  Expanded(
+                    child: Text(
+                      l10n.ledger_form_split_loading,
+                      style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ),
-          ),
-          actions: [
-            AppButton(
-              key: Key(AppKeys.ledger.formCancelButton),
-              variant: AppButtonVariant.tertiary,
-              label: l10n.common_cancel,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            AppButton(
-              key: Key(AppKeys.ledger.formSubmitButton),
-              variant: AppButtonVariant.primary,
-              label: _isEditing ? l10n.ledger_editSubmit : l10n.ledger_createSubmit,
-              isLoading: view.isBusy,
-              onPressed: canSubmit
-                  ? () => _submit(
-                      ledger: ledger,
-                      sourceWallet: sourceWallet,
-                      destinationWallet: destinationWallet,
-                      categoryId: effectiveCategoryId,
-                    )
-                  : null,
-            ),
+                ],
+              ),
+            ] else if (_isSplitSettledLocked) ...[
+              AppGaps.items,
+              DecoratedBox(
+                key: Key(AppKeys.ledger.formSplitSettledBanner),
+                decoration: BoxDecoration(color: colors.errorContainer, borderRadius: AppCorner.compactControl),
+                child: Padding(
+                  padding: AppInsets.segmentedTab,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(LucideIcons.lock, size: AppSize.smallIconSize, color: colors.onErrorContainer),
+                      AppGaps.inlineItems,
+                      Expanded(
+                        child: Text(
+                          l10n.ledger_form_split_settledWarning,
+                          style: context.textTheme.bodySmall?.copyWith(color: colors.onErrorContainer),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (isSplitActive && !_waitingForSplitHydration) ...[
+              AppGaps.contentBlock,
+              Wrap(
+                spacing: AppGapSize.inlineItems,
+                runSpacing: AppGapSize.inlineItems,
+                children: [
+                  AppButton(
+                    key: Key(AppKeys.ledger.formSplitEvenButton),
+                    variant: AppButtonVariant.secondary,
+                    size: AppButtonSize.small,
+                    icon: const Icon(LucideIcons.equal, size: AppSize.smallIconSize),
+                    label: l10n.ledger_form_split_splitEvenly,
+                    onPressed: (isBusy || _isSplitSettledLocked) ? null : () => _applyEqualSplit(sourceWallet),
+                  ),
+                  AppButton(
+                    key: Key(AppKeys.ledger.formAddSplitParticipantButton),
+                    variant: AppButtonVariant.tertiary,
+                    size: AppButtonSize.small,
+                    icon: const Icon(LucideIcons.userPlus, size: AppSize.smallIconSize),
+                    label: l10n.ledger_form_split_addPerson,
+                    onPressed: (isBusy || _isSplitSettledLocked) ? null : () => _addSplitRow(contacts),
+                  ),
+                  AppButton(
+                    key: Key(AppKeys.ledger.formQuickAddContactButton),
+                    variant: AppButtonVariant.tertiary,
+                    size: AppButtonSize.small,
+                    icon: Icon(_isAddingContact ? LucideIcons.x : LucideIcons.plus, size: AppSize.smallIconSize),
+                    label: _isAddingContact ? l10n.common_cancel : l10n.ledger_form_split_newContact,
+                    onPressed: (isBusy || _isSplitSettledLocked || isCreatingContact)
+                        ? null
+                        : () => setState(() => _isAddingContact = !_isAddingContact),
+                  ),
+                ],
+              ),
+              if (_isAddingContact) ...[
+                AppGaps.items,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: Key(AppKeys.ledger.formQuickAddContactNameField),
+                        controller: _newContactController,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _saveQuickAddContact(contacts),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          labelText: l10n.ledger_form_split_contactNameLabel,
+                          hintText: l10n.ledger_form_split_contactNameHint,
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    AppGaps.inlineItems,
+                    AppButton(
+                      key: Key(AppKeys.ledger.formQuickAddContactSaveButton),
+                      variant: AppButtonVariant.primary,
+                      size: AppButtonSize.small,
+                      label: l10n.ledger_form_split_saveContact,
+                      isLoading: isCreatingContact,
+                      onPressed: isCreatingContact ? null : () => _saveQuickAddContact(contacts),
+                    ),
+                  ],
+                ),
+              ],
+              if (contacts.isEmpty && _splitRows.every((row) => row.fallbackContactName == null)) ...[
+                AppGaps.items,
+                Text(
+                  l10n.ledger_form_split_noContacts,
+                  style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+              for (var i = 0; i < _splitRows.length; i++) ...[
+                AppGaps.items,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: KeyedSubtree(
+                        key: Key(AppKeys.ledger.formSplitParticipantContactField(i)),
+                        child: DropdownMenu<String>(
+                          key: ValueKey((i, _splitRows[i].contactId, contacts.length)),
+                          initialSelection: _splitRows[i].contactId,
+                          expandedInsets: EdgeInsets.zero,
+                          menuHeight: AppSize.dropdownMenuMaxHeight,
+                          requestFocusOnTap: false,
+                          enableFilter: false,
+                          enableSearch: false,
+                          enabled: !isBusy && !_isSplitSettledLocked,
+                          label: Text(l10n.ledger_form_split_contactLabel),
+                          inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+                          dropdownMenuEntries: _contactEntriesForRow(i, contacts),
+                          onSelected: (value) {
+                            if (value == null) return;
+                            setState(() {
+                              _splitRows[i].contactId = value;
+                              _splitRows[i].fallbackContactName = null;
+                              _splitError = null;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    AppGaps.inlineItems,
+                    SizedBox(
+                      width: _splitAmountFieldWidth,
+                      child: TextField(
+                        key: Key(AppKeys.ledger.formSplitParticipantAmountField(i)),
+                        controller: _splitRows[i].amountController,
+                        enabled: !isBusy && !_isSplitSettledLocked,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) => setState(() => _splitError = null),
+                        decoration: InputDecoration(
+                          labelText: l10n.ledger_form_split_shareLabel,
+                          hintText: l10n.ledger_form_amountHint,
+                          suffixText: currency.isEmpty ? null : currency,
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: Key(AppKeys.ledger.formSplitParticipantRemoveButton(i)),
+                      tooltip: l10n.ledger_form_split_removePerson,
+                      onPressed: (isBusy || _isSplitSettledLocked) ? null : () => _removeSplitRow(i),
+                      icon: const Icon(LucideIcons.x, size: AppSize.smallIconSize),
+                    ),
+                  ],
+                ),
+              ],
+              if (_splitRows.isNotEmpty && currency.isNotEmpty) ...[
+                AppGaps.contentBlock,
+                Divider(height: _splitCardBorderWidth, thickness: _splitCardBorderWidth, color: colors.outlineVariant),
+                AppGaps.items,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.ledger_form_split_myShareLabel,
+                        style: context.textTheme.bodySmall?.semiBold.copyWith(color: colors.onSurface),
+                      ),
+                    ),
+                    Text(
+                      myShareMinor != null ? formatMinorCurrency(myShareMinor, currency) : '—',
+                      style: context.textTheme.bodyMedium?.semiBold.copyWith(
+                        fontFamily: AppFontFamily.mono,
+                        color: myShareMinor != null && myShareMinor <= 0 ? colors.error : colors.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+                AppGaps.textPair,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.ledger_form_split_othersTotalLabel(_splitRows.length),
+                        style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ),
+                    Text(
+                      othersTotalMinor != null ? formatMinorCurrency(othersTotalMinor, currency) : '—',
+                      style: context.textTheme.bodySmall?.copyWith(
+                        fontFamily: AppFontFamily.mono,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (_splitError != null) ...[
+                AppGaps.items,
+                Text(_splitError!, style: context.textTheme.bodySmall?.copyWith(color: colors.error)),
+              ],
+            ],
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -122,6 +122,18 @@
     }
   },
   "ledger_deleteError": "Không thể xóa giao dịch. Vui lòng thử lại.",
+  "ledger_deleteSplitConfirmMessage": "Xóa \"{title}\" cùng {count} khoản phải thu liên quan? Toàn bộ số tiền sẽ được hoàn lại vào ví.",
+  "@ledger_deleteSplitConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_deleteSplitSettledError": "Không thể xóa hóa đơn chia tiền này vì đã có khoản nợ phát sinh đợt thu nợ. Hãy xóa các đợt thu nợ ở mục Khoản vay trước.",
   "ledger_deleteTitle": "Xóa giao dịch?",
   "ledger_editSubmit": "Lưu thay đổi",
   "ledger_editTitle": "Chỉnh sửa giao dịch",
@@ -131,6 +143,7 @@
   "ledger_error_archivedWallet": "Tài khoản đã chọn đang bị lưu trữ và không thể tạo giao dịch mới.",
   "ledger_error_invalidAmount": "Vui lòng nhập số tiền hợp lệ lớn hơn 0.",
   "ledger_error_invalidReference": "Tài khoản hoặc danh mục đã chọn không khớp với sổ cái này.",
+  "ledger_error_splitSettled": "Không thể sửa hoặc xóa hóa đơn chia tiền này vì đã có khoản nợ phát sinh đợt thu nợ. Hãy xóa các đợt thu nợ ở mục Khoản vay trước.",
   "ledger_form_amountHint": "0",
   "ledger_form_amountLabel": "Số tiền",
   "ledger_form_categoryLabel": "Danh mục",
@@ -162,6 +175,35 @@
   "ledger_form_noteHint": "Mô tả ngắn (không bắt buộc)...",
   "ledger_form_noteLabel": "Ghi chú",
   "ledger_form_sourceWalletLabel": "Từ tài khoản",
+  "ledger_form_split_addPerson": "Thêm người",
+  "ledger_form_split_contactLabel": "Người tham gia",
+  "ledger_form_split_contactNameHint": "Nhập tên người liên hệ",
+  "ledger_form_split_contactNameLabel": "Tên người liên hệ",
+  "ledger_form_split_error_duplicateContact": "Mỗi người chỉ được xuất hiện một lần.",
+  "ledger_form_split_error_emptyParticipants": "Hãy thêm ít nhất một người để chia hóa đơn.",
+  "ledger_form_split_error_invalidShare": "Vui lòng chọn người và nhập số tiền lớn hơn 0 cho mỗi dòng.",
+  "ledger_form_split_error_myShareMustBePositive": "Tổng phần của mọi người phải nhỏ hơn tổng hóa đơn để phần của bạn lớn hơn 0.",
+  "ledger_form_split_error_totalRequiredForEven": "Nhập tổng hóa đơn hợp lệ trước khi chia đều.",
+  "ledger_form_split_loading": "Đang tải thông tin chia hóa đơn...",
+  "ledger_form_split_myShareLabel": "Phần của bạn",
+  "ledger_form_split_newContact": "Liên hệ mới",
+  "ledger_form_split_noContacts": "Chưa có người liên hệ. Hãy tạo mới bên dưới.",
+  "ledger_form_split_othersTotalLabel": "Trả hộ ({count} người)",
+  "@ledger_form_split_othersTotalLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_form_split_removePerson": "Xóa người",
+  "ledger_form_split_saveContact": "Lưu",
+  "ledger_form_split_settledWarning": "Không thể sửa hoặc xóa hóa đơn chia tiền này vì đã có khoản nợ phát sinh đợt thu nợ. Hãy xóa các đợt thu nợ ở mục Khoản vay trước.",
+  "ledger_form_split_shareLabel": "Số tiền",
+  "ledger_form_split_splitEvenly": "Chia đều",
+  "ledger_form_split_toggleHint": "Tạo khoản phải thu cho từng người và chỉ tính phần của bạn vào chi tiêu.",
+  "ledger_form_split_toggleLabel": "Chia hóa đơn",
+  "ledger_form_split_totalAmountLabel": "Tổng hóa đơn",
   "ledger_form_transactedDateLabel": "Ngày giao dịch",
   "ledger_form_typeLabel": "Loại giao dịch",
   "ledger_form_walletLabel": "Tài khoản / Ví",

@@ -25,6 +25,21 @@ enum LedgerOperation {
 
   /// Deleting an existing transaction.
   deleteTransaction,
+
+  /// Creating a new contact inline from the split-bill form.
+  createContact,
+
+  /// Loading split-bill participants for an anchor expense transaction.
+  loadSplitParticipants,
+
+  /// Creating a split-bill expense and linked receivable debts.
+  createSplitExpense,
+
+  /// Updating a split-bill expense and linked receivable debts.
+  updateSplitExpense,
+
+  /// Deleting a split-bill expense and linked receivable debts.
+  deleteSplitExpense,
 }
 
 /// Presentation state for the transaction ledger screen and transaction creation flow.
@@ -66,6 +81,18 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Transactions belonging to [selectedLedgerId] within [selectedMonth].
     @Default(<Transaction>[]) List<Transaction> transactions,
+
+    /// Active counterparty contacts available for split-bill forms.
+    @Default(<Contact>[]) List<Contact> contacts,
+
+    /// Identifier of the expense whose split participants were most recently requested.
+    String? activeSplitTransactionId,
+
+    /// Split-bill participants loaded for [activeSplitTransactionId].
+    @Default(<SplitExpenseParticipant>[]) List<SplitExpenseParticipant> activeSplitParticipants,
+
+    /// Whether split-bill participants are currently being fetched for [activeSplitTransactionId].
+    @Default(false) bool isLoadingSplitParticipants,
   }) = _LedgerState;
 
   /// Currently selected [Ledger], or the first available ledger when none is explicitly chosen.
@@ -110,6 +137,11 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
   /// Net cash flow (`income - expense`) in base-currency minor units, excluding transfers.
   int get netBaseMinor => totalIncomeBaseMinor - totalExpenseBaseMinor;
 
-  /// Whether a transaction creation request is currently in flight.
-  bool get isCreatingTransaction => isLoading && activeOperation == LedgerOperation.createTransaction;
+  /// Whether a transaction or split-expense creation request is currently in flight.
+  bool get isCreatingTransaction =>
+      isLoading &&
+      (activeOperation == LedgerOperation.createTransaction || activeOperation == LedgerOperation.createSplitExpense);
+
+  /// Whether an inline contact creation request is currently in flight.
+  bool get isCreatingContact => isLoading && activeOperation == LedgerOperation.createContact;
 }

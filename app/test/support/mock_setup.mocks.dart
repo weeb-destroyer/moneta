@@ -1237,6 +1237,210 @@ class MockTransactionRepository extends _i1.Mock
           as _i10.TaskEither<_i7.TransactionFailure, _i10.Unit>);
 
   @override
+  _i10.TaskEither<_i7.TransactionFailure, List<_i7.SplitExpenseParticipant>>
+  getSplitParticipants(String? transactionId) =>
+      (super.noSuchMethod(
+            Invocation.method(#getSplitParticipants, [transactionId]),
+            returnValue: _i11
+                .dummyValue<
+                  _i10.TaskEither<
+                    _i7.TransactionFailure,
+                    List<_i7.SplitExpenseParticipant>
+                  >
+                >(
+                  this,
+                  Invocation.method(#getSplitParticipants, [transactionId]),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<
+                  _i10.TaskEither<
+                    _i7.TransactionFailure,
+                    List<_i7.SplitExpenseParticipant>
+                  >
+                >(
+                  this,
+                  Invocation.method(#getSplitParticipants, [transactionId]),
+                ),
+          )
+          as _i10.TaskEither<
+            _i7.TransactionFailure,
+            List<_i7.SplitExpenseParticipant>
+          >);
+
+  @override
+  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction> createSplitExpense({
+    required String? ledgerId,
+    required DateTime? transactedAt,
+    required String? walletId,
+    required String? categoryId,
+    required int? myAmountMinor,
+    required String? currencyCode,
+    required int? baseMyAmountMinor,
+    required String? title,
+    required List<_i7.SplitExpenseShareInput>? splits,
+    DateTime? incurredAt,
+    double? exchangeRate = 1.0,
+    String? description,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#createSplitExpense, [], {
+              #ledgerId: ledgerId,
+              #transactedAt: transactedAt,
+              #walletId: walletId,
+              #categoryId: categoryId,
+              #myAmountMinor: myAmountMinor,
+              #currencyCode: currencyCode,
+              #baseMyAmountMinor: baseMyAmountMinor,
+              #title: title,
+              #splits: splits,
+              #incurredAt: incurredAt,
+              #exchangeRate: exchangeRate,
+              #description: description,
+              #note: note,
+            }),
+            returnValue: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#createSplitExpense, [], {
+                    #ledgerId: ledgerId,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #categoryId: categoryId,
+                    #myAmountMinor: myAmountMinor,
+                    #currencyCode: currencyCode,
+                    #baseMyAmountMinor: baseMyAmountMinor,
+                    #title: title,
+                    #splits: splits,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#createSplitExpense, [], {
+                    #ledgerId: ledgerId,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #categoryId: categoryId,
+                    #myAmountMinor: myAmountMinor,
+                    #currencyCode: currencyCode,
+                    #baseMyAmountMinor: baseMyAmountMinor,
+                    #title: title,
+                    #splits: splits,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
+
+  @override
+  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction> updateSplitExpense({
+    required String? id,
+    required DateTime? transactedAt,
+    required String? walletId,
+    required String? categoryId,
+    required int? myAmountMinor,
+    required String? currencyCode,
+    required int? baseMyAmountMinor,
+    required List<_i7.SplitExpenseShareInput>? splits,
+    DateTime? incurredAt,
+    double? exchangeRate = 1.0,
+    String? title,
+    String? description,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateSplitExpense, [], {
+              #id: id,
+              #transactedAt: transactedAt,
+              #walletId: walletId,
+              #categoryId: categoryId,
+              #myAmountMinor: myAmountMinor,
+              #currencyCode: currencyCode,
+              #baseMyAmountMinor: baseMyAmountMinor,
+              #splits: splits,
+              #incurredAt: incurredAt,
+              #exchangeRate: exchangeRate,
+              #title: title,
+              #description: description,
+              #note: note,
+            }),
+            returnValue: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#updateSplitExpense, [], {
+                    #id: id,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #categoryId: categoryId,
+                    #myAmountMinor: myAmountMinor,
+                    #currencyCode: currencyCode,
+                    #baseMyAmountMinor: baseMyAmountMinor,
+                    #splits: splits,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #title: title,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<
+                  _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>
+                >(
+                  this,
+                  Invocation.method(#updateSplitExpense, [], {
+                    #id: id,
+                    #transactedAt: transactedAt,
+                    #walletId: walletId,
+                    #categoryId: categoryId,
+                    #myAmountMinor: myAmountMinor,
+                    #currencyCode: currencyCode,
+                    #baseMyAmountMinor: baseMyAmountMinor,
+                    #splits: splits,
+                    #incurredAt: incurredAt,
+                    #exchangeRate: exchangeRate,
+                    #title: title,
+                    #description: description,
+                    #note: note,
+                  }),
+                ),
+          )
+          as _i10.TaskEither<_i7.TransactionFailure, _i7.Transaction>);
+
+  @override
+  _i10.TaskEither<_i7.TransactionFailure, _i10.Unit> deleteSplitExpense(
+    String? transactionId,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#deleteSplitExpense, [transactionId]),
+            returnValue: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#deleteSplitExpense, [transactionId]),
+                ),
+            returnValueForMissingStub: _i11
+                .dummyValue<_i10.TaskEither<_i7.TransactionFailure, _i10.Unit>>(
+                  this,
+                  Invocation.method(#deleteSplitExpense, [transactionId]),
+                ),
+          )
+          as _i10.TaskEither<_i7.TransactionFailure, _i10.Unit>);
+
+  @override
   _i7.TransactionFailure provideDefaultFailure(Object? error) =>
       (super.noSuchMethod(
             Invocation.method(#provideDefaultFailure, [error]),

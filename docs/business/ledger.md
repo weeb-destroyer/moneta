@@ -20,7 +20,7 @@ Tài liệu này mô tả thiết kế nghiệp vụ và hợp đồng dữ li�
 ### Ngoài phạm vi Giai đoạn 1 (để dành mở rộng)
 Các tính năng sau **chưa triển khai** ở Giai đoạn 1, nhưng thiết kế hiện tại đã chừa đường mở rộng không phá vỡ dữ liệu cũ:
 - **Chia sẻ sổ gia đình** (`ledger_members`, phân quyền `owner` / `member`).
-- **Trả hộ / chia tiền** và **sổ nợ** (`contacts`, `debts`, `debt_settlements`, các loại ví hệ thống `receivable` / `payable`, `group_id`).
+- **Trả hộ / chia tiền** — đã triển khai ở Giai đoạn 2B, xem [SPLIT_BILLS.md](SPLIT_BILLS.md) (tái sử dụng `contacts`, `debts`, `debt_settlements`, và `transactions.group_id`).
 - **Bảng tỷ giá tự động & quy đổi tổng tài sản đa tiền tệ** (`exchange_rates`).
 
 ---

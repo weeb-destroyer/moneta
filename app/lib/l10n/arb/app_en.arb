@@ -122,6 +122,18 @@
     }
   },
   "ledger_deleteError": "Unable to delete transaction. Please try again.",
+  "ledger_deleteSplitConfirmMessage": "Delete \"{title}\" and {count} linked receivable debt(s)? The full amount will be refunded to the wallet.",
+  "@ledger_deleteSplitConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_deleteSplitSettledError": "This split bill cannot be deleted because one or more linked debts already have recorded settlements. Delete those settlements in Loans first.",
   "ledger_deleteTitle": "Delete transaction?",
   "ledger_editSubmit": "Save changes",
   "ledger_editTitle": "Edit transaction",
@@ -131,6 +143,7 @@
   "ledger_error_archivedWallet": "The selected account is archived and cannot be used for new transactions.",
   "ledger_error_invalidAmount": "Please enter a valid positive amount.",
   "ledger_error_invalidReference": "The selected account or category does not match this ledger.",
+  "ledger_error_splitSettled": "This split bill cannot be modified or deleted because a linked debt already has recorded settlements. Remove those settlements in Loans first.",
   "ledger_form_amountHint": "0",
   "ledger_form_amountLabel": "Amount",
   "ledger_form_categoryLabel": "Category",
@@ -162,6 +175,35 @@
   "ledger_form_noteHint": "Optional description...",
   "ledger_form_noteLabel": "Note",
   "ledger_form_sourceWalletLabel": "From account",
+  "ledger_form_split_addPerson": "Add person",
+  "ledger_form_split_contactLabel": "Person",
+  "ledger_form_split_contactNameHint": "Enter contact name",
+  "ledger_form_split_contactNameLabel": "Contact name",
+  "ledger_form_split_error_duplicateContact": "Each person can only appear once.",
+  "ledger_form_split_error_emptyParticipants": "Add at least one person to split this bill.",
+  "ledger_form_split_error_invalidShare": "Select a person and enter a share greater than 0 for every row.",
+  "ledger_form_split_error_myShareMustBePositive": "Total shares must be less than the total bill so your share stays above 0.",
+  "ledger_form_split_error_totalRequiredForEven": "Enter a valid total bill before splitting evenly.",
+  "ledger_form_split_loading": "Loading split details...",
+  "ledger_form_split_myShareLabel": "Your share",
+  "ledger_form_split_newContact": "New contact",
+  "ledger_form_split_noContacts": "No contacts yet. Add one below.",
+  "ledger_form_split_othersTotalLabel": "Paid for others ({count})",
+  "@ledger_form_split_othersTotalLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_form_split_removePerson": "Remove person",
+  "ledger_form_split_saveContact": "Save",
+  "ledger_form_split_settledWarning": "Cannot edit or delete this split bill because one or more linked debts already have recorded settlements. Remove those settlements in Loans first.",
+  "ledger_form_split_shareLabel": "Share",
+  "ledger_form_split_splitEvenly": "Split evenly",
+  "ledger_form_split_toggleHint": "Create receivable debts for each person while tracking only your share as an expense.",
+  "ledger_form_split_toggleLabel": "Split bill",
+  "ledger_form_split_totalAmountLabel": "Total bill",
   "ledger_form_transactedDateLabel": "Transaction date",
   "ledger_form_typeLabel": "Transaction type",
   "ledger_form_walletLabel": "Account / Wallet",

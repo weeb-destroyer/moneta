@@ -407,5 +407,143 @@ void main() {
         expect(failure?.type, expectedFailureType);
       }
     });
+
+    test('getSplitParticipants maps RPC participant DTOs to domain entities', () async {
+      const participantDto = SplitExpenseParticipantDto(
+        debtId: 'debt-1',
+        contactId: 'contact-1',
+        contactName: 'An',
+        transactionId: 'tx-lend-1',
+        amountMinor: 100000,
+        remainingMinor: 100000,
+        hasSettlements: false,
+      );
+      when(client.getSplitParticipants('tx-1')).thenAnswer((_) async => [participantDto]);
+
+      final result = await repository.getSplitParticipants('tx-1').run();
+
+      expect(result.isRight(), isTrue);
+      final participants = result.fold((_) => const <SplitExpenseParticipant>[], (v) => v);
+      expect(participants, hasLength(1));
+      expect(participants.first.debtId, 'debt-1');
+      expect(participants.first.contactName, 'An');
+      expect(participants.first.amountMinor, 100000);
+      expect(participants.first.hasSettlements, isFalse);
+    });
+
+    test('createSplitExpense encodes split JSON payload and maps returned anchor expense', () async {
+      when(
+        client.createSplitExpense(
+          ledgerId: 'ledger-1',
+          walletId: 'wallet-1',
+          categoryId: 'cat-1',
+          transactedAt: transactedAt,
+          incurredAt: incurredAt,
+          myAmountMinor: 100000,
+          currencyCode: 'VND',
+          exchangeRate: 1.0,
+          baseMyAmountMinor: 100000,
+          title: 'Lẩu',
+          description: 'Lẩu',
+          note: 'Cuối tuần',
+          splits: anyNamed('splits'),
+        ),
+      ).thenAnswer((_) async => expenseDto.copyWith(amountMinor: 100000, baseAmountMinor: 100000, groupId: 'grp-1'));
+
+      final result = await repository
+          .createSplitExpense(
+            ledgerId: 'ledger-1',
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            categoryId: 'cat-1',
+            myAmountMinor: 100000,
+            currencyCode: ' vnd ',
+            baseMyAmountMinor: 100000,
+            title: '  Lẩu  ',
+            description: '  Lẩu  ',
+            note: '  Cuối tuần  ',
+            splits: const [
+              SplitExpenseShareInput(contactId: 'contact-1', amountMinor: 100000, baseAmountMinor: 100000),
+              SplitExpenseShareInput(contactId: 'contact-2', amountMinor: 100000, baseAmountMinor: 100000),
+            ],
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      final captured =
+          verify(
+                client.createSplitExpense(
+                  ledgerId: 'ledger-1',
+                  walletId: 'wallet-1',
+                  categoryId: 'cat-1',
+                  transactedAt: transactedAt,
+                  incurredAt: incurredAt,
+                  myAmountMinor: 100000,
+                  currencyCode: 'VND',
+                  exchangeRate: 1.0,
+                  baseMyAmountMinor: 100000,
+                  title: 'Lẩu',
+                  description: 'Lẩu',
+                  note: 'Cuối tuần',
+                  splits: captureAnyNamed('splits'),
+                ),
+              ).captured.single
+              as List<Map<String, dynamic>>;
+      expect(captured, [
+        {'contact_id': 'contact-1', 'amount_minor': 100000, 'base_amount_minor': 100000},
+        {'contact_id': 'contact-2', 'amount_minor': 100000, 'base_amount_minor': 100000},
+      ]);
+    });
+
+    test('updateSplitExpense forwards empty splits when converting back to regular expense', () async {
+      when(
+        client.updateSplitExpense(
+          id: 'tx-1',
+          walletId: 'wallet-1',
+          categoryId: 'cat-1',
+          transactedAt: transactedAt,
+          incurredAt: incurredAt,
+          myAmountMinor: 300000,
+          currencyCode: 'VND',
+          exchangeRate: 1.0,
+          baseMyAmountMinor: 300000,
+          title: null,
+          description: null,
+          note: null,
+          splits: const [],
+        ),
+      ).thenAnswer((_) async => expenseDto.copyWith(amountMinor: 300000, baseAmountMinor: 300000, groupId: null));
+
+      final result = await repository
+          .updateSplitExpense(
+            id: 'tx-1',
+            transactedAt: transactedAt,
+            incurredAt: incurredAt,
+            walletId: 'wallet-1',
+            categoryId: 'cat-1',
+            myAmountMinor: 300000,
+            currencyCode: 'VND',
+            baseMyAmountMinor: 300000,
+            splits: const [],
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+    });
+
+    test('deleteSplitExpense delegates and maps settled exception to TransactionSplitSettledFailure', () async {
+      when(client.deleteSplitExpense('tx-1')).thenAnswer((_) async {});
+      final ok = await repository.deleteSplitExpense('tx-1').run();
+      expect(ok.isRight(), isTrue);
+
+      when(
+        client.deleteSplitExpense('tx-2'),
+      ).thenThrow(const DatabaseException('Cannot delete a split bill that already has recorded settlements.'));
+      final failed = await repository.deleteSplitExpense('tx-2').run();
+      final failure = failed.fold((f) => f, (_) => null);
+      expect(failure, isA<TransactionSplitSettledFailure>());
+      expect(failure?.type, FailureType.custom);
+    });
   });
 }

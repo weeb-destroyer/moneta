@@ -20,6 +20,9 @@ class TransactionRepositoryImpl extends TransactionRepository {
   /// Marker message returned when recording a transaction with an archived category.
   static const _archivedCategoryMessage = 'archived category';
 
+  /// Marker message returned when modifying or deleting a split bill that already has recorded settlements.
+  static const _splitSettledMessage = 'already has recorded settlements';
+
   /// Marker messages returned when referenced wallets, categories, or shape rules are invalid.
   static const _invalidReferenceMarkers = [
     'not found',
@@ -29,6 +32,10 @@ class TransactionRepositoryImpl extends TransactionRepository {
     'must match transaction type',
     'transactions_shape_valid',
     'Cannot directly delete a transaction linked to a debt',
+    'Cannot directly delete a split bill expense',
+    'Duplicate contact in split participants',
+    'Cannot split a bill with an archived contact',
+    'At least one split participant is required',
   ];
 
   /// Marker messages returned when amount or exchange-rate validation fails.
@@ -37,8 +44,11 @@ class TransactionRepositoryImpl extends TransactionRepository {
     'transactions_base_amount_positive',
     'transactions_exchange_rate_positive',
     'exchange_rate must be 1',
+    'exchange_rate must be positive',
     'base_amount_minor must equal',
+    'base_amount_minor must be positive',
     'destination_amount_minor must equal',
+    'amount_minor must be positive',
   ];
 
   /// Creates a transaction repository backed by [_client].
@@ -178,9 +188,119 @@ class TransactionRepositoryImpl extends TransactionRepository {
   }
 
   @override
+  TaskEither<TransactionFailure, List<SplitExpenseParticipant>> getSplitParticipants(String transactionId) {
+    return safeCall(() async {
+      final dtos = await _client.getSplitParticipants(transactionId);
+      return dtos.map((dto) => dto.toDomain()).toList(growable: false);
+    });
+  }
+
+  @override
+  TaskEither<TransactionFailure, Transaction> createSplitExpense({
+    required String ledgerId,
+    required DateTime transactedAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required int baseMyAmountMinor,
+    required String title,
+    required List<SplitExpenseShareInput> splits,
+    DateTime? incurredAt,
+    double exchangeRate = 1.0,
+    String? description,
+    String? note,
+  }) {
+    return safeCall(() async {
+      final trimmedDescription = description?.trim();
+      final trimmedNote = note?.trim();
+      final dto = await _client.createSplitExpense(
+        ledgerId: ledgerId,
+        walletId: walletId,
+        categoryId: categoryId,
+        transactedAt: transactedAt,
+        incurredAt: incurredAt ?? transactedAt,
+        myAmountMinor: myAmountMinor,
+        currencyCode: currencyCode.trim().toUpperCase(),
+        exchangeRate: exchangeRate,
+        baseMyAmountMinor: baseMyAmountMinor,
+        title: title.trim(),
+        description: trimmedDescription == null || trimmedDescription.isEmpty ? null : trimmedDescription,
+        note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+        splits: [
+          for (final share in splits)
+            <String, dynamic>{
+              'contact_id': share.contactId,
+              'amount_minor': share.amountMinor,
+              'base_amount_minor': share.baseAmountMinor,
+            },
+        ],
+      );
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<TransactionFailure, Transaction> updateSplitExpense({
+    required String id,
+    required DateTime transactedAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required int baseMyAmountMinor,
+    required List<SplitExpenseShareInput> splits,
+    DateTime? incurredAt,
+    double exchangeRate = 1.0,
+    String? title,
+    String? description,
+    String? note,
+  }) {
+    return safeCall(() async {
+      final trimmedTitle = title?.trim();
+      final trimmedDescription = description?.trim();
+      final trimmedNote = note?.trim();
+      final dto = await _client.updateSplitExpense(
+        id: id,
+        walletId: walletId,
+        categoryId: categoryId,
+        transactedAt: transactedAt,
+        incurredAt: incurredAt ?? transactedAt,
+        myAmountMinor: myAmountMinor,
+        currencyCode: currencyCode.trim().toUpperCase(),
+        exchangeRate: exchangeRate,
+        baseMyAmountMinor: baseMyAmountMinor,
+        title: trimmedTitle == null || trimmedTitle.isEmpty ? null : trimmedTitle,
+        description: trimmedDescription == null || trimmedDescription.isEmpty ? null : trimmedDescription,
+        note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+        splits: [
+          for (final share in splits)
+            <String, dynamic>{
+              'contact_id': share.contactId,
+              'amount_minor': share.amountMinor,
+              'base_amount_minor': share.baseAmountMinor,
+            },
+        ],
+      );
+      return dto.toDomain();
+    });
+  }
+
+  @override
+  TaskEither<TransactionFailure, Unit> deleteSplitExpense(String transactionId) {
+    return safeCall(() async {
+      await _client.deleteSplitExpense(transactionId);
+      return unit;
+    });
+  }
+
+  @override
   TransactionFailure provideDefaultFailure(Object error) {
     if (error is DatabaseException) {
       final message = error.message;
+      if (message.contains(_splitSettledMessage)) {
+        return TransactionSplitSettledFailure(debugMessage: error.toString());
+      }
       if (message.contains(_archivedSourceWalletMessage) || message.contains(_archivedDestinationWalletMessage)) {
         return TransactionArchivedWalletFailure(debugMessage: error.toString());
       }

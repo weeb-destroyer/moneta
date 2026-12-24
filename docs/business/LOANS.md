@@ -30,7 +30,7 @@ Migration: `supabase/migrations/20261222000001_loans_and_debts.sql` (mọi bản
 - **`public.debt_settlements`**: `id`, `debt_id` (`ON DELETE CASCADE`), `principal_minor` (> 0), `interest_minor` (≥ 0), `settled_at`, `transaction_id`, `interest_transaction_id`, `note`.
 
 ### 2.2. Cột mở rộng trên `public.transactions`
-- `group_id uuid` (nullable, partial index): nhóm cặp giao dịch gốc + lãi (và sẵn sàng cho chia hóa đơn Giai đoạn 2B).
+- `group_id uuid` (nullable, partial index): nhóm cặp giao dịch gốc + lãi, và nhóm các giao dịch trong hóa đơn chia tiền Giai đoạn 2B (xem [SPLIT_BILLS.md](SPLIT_BILLS.md)).
 
 ### 2.3. RPC nguyên tử
 | RPC | Hành vi |

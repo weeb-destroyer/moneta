@@ -97,15 +97,23 @@ class HomeScreen extends StatelessWidget {
     if (error.code == TransactionInvalidAmountFailure.failureCode) {
       return context.l10n.ledger_error_invalidAmount;
     }
+    if (error.code == TransactionSplitSettledFailure.failureCode) {
+      return context.l10n.ledger_error_splitSettled;
+    }
     return switch (state.activeOperation) {
-      LedgerOperation.createTransaction || LedgerOperation.updateTransaction => context.l10n.ledger_saveError,
-      LedgerOperation.deleteTransaction => context.l10n.ledger_deleteError,
+      LedgerOperation.createTransaction ||
+      LedgerOperation.updateTransaction ||
+      LedgerOperation.createSplitExpense ||
+      LedgerOperation.updateSplitExpense ||
+      LedgerOperation.createContact => context.l10n.ledger_saveError,
+      LedgerOperation.deleteTransaction || LedgerOperation.deleteSplitExpense => context.l10n.ledger_deleteError,
       null ||
       LedgerOperation.load ||
       LedgerOperation.refresh ||
       LedgerOperation.selectLedger ||
       LedgerOperation.changeMonth ||
-      LedgerOperation.changeDateBasis => context.l10n.ledger_loadError,
+      LedgerOperation.changeDateBasis ||
+      LedgerOperation.loadSplitParticipants => context.l10n.ledger_loadError,
     };
   }
 }

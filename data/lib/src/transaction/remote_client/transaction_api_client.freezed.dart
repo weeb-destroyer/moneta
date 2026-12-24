@@ -1036,4 +1036,299 @@ as String?,
 
 }
 
+
+/// @nodoc
+mixin _$SplitExpenseParticipantDto {
+
+/// Linked receivable debt UUID.
+@JsonKey(name: 'debt_id') String get debtId;/// Counterparty contact UUID.
+@JsonKey(name: 'contact_id') String get contactId;/// Display name of the counterparty contact.
+@JsonKey(name: 'contact_name') String get contactName;/// Linked `lend` transaction UUID.
+@JsonKey(name: 'transaction_id') String get transactionId;/// Positive principal share amount in minor units.
+@JsonKey(name: 'amount_minor') int get amountMinor;/// Remaining unpaid principal in minor units.
+@JsonKey(name: 'remaining_minor') int get remainingMinor;/// Whether the linked receivable debt already has recorded settlements.
+@JsonKey(name: 'has_settlements') bool get hasSettlements;
+/// Create a copy of SplitExpenseParticipantDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SplitExpenseParticipantDtoCopyWith<SplitExpenseParticipantDto> get copyWith => _$SplitExpenseParticipantDtoCopyWithImpl<SplitExpenseParticipantDto>(this as SplitExpenseParticipantDto, _$identity);
+
+  /// Serializes this SplitExpenseParticipantDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SplitExpenseParticipantDto&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.contactName, contactName) || other.contactName == contactName)&&(identical(other.transactionId, transactionId) || other.transactionId == transactionId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.hasSettlements, hasSettlements) || other.hasSettlements == hasSettlements));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,debtId,contactId,contactName,transactionId,amountMinor,remainingMinor,hasSettlements);
+
+@override
+String toString() {
+  return 'SplitExpenseParticipantDto(debtId: $debtId, contactId: $contactId, contactName: $contactName, transactionId: $transactionId, amountMinor: $amountMinor, remainingMinor: $remainingMinor, hasSettlements: $hasSettlements)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SplitExpenseParticipantDtoCopyWith<$Res>  {
+  factory $SplitExpenseParticipantDtoCopyWith(SplitExpenseParticipantDto value, $Res Function(SplitExpenseParticipantDto) _then) = _$SplitExpenseParticipantDtoCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'debt_id') String debtId,@JsonKey(name: 'contact_id') String contactId,@JsonKey(name: 'contact_name') String contactName,@JsonKey(name: 'transaction_id') String transactionId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'has_settlements') bool hasSettlements
+});
+
+
+
+
+}
+/// @nodoc
+class _$SplitExpenseParticipantDtoCopyWithImpl<$Res>
+    implements $SplitExpenseParticipantDtoCopyWith<$Res> {
+  _$SplitExpenseParticipantDtoCopyWithImpl(this._self, this._then);
+
+  final SplitExpenseParticipantDto _self;
+  final $Res Function(SplitExpenseParticipantDto) _then;
+
+/// Create a copy of SplitExpenseParticipantDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? debtId = null,Object? contactId = null,Object? contactName = null,Object? transactionId = null,Object? amountMinor = null,Object? remainingMinor = null,Object? hasSettlements = null,}) {
+  return _then(_self.copyWith(
+debtId: null == debtId ? _self.debtId : debtId // ignore: cast_nullable_to_non_nullable
+as String,contactId: null == contactId ? _self.contactId : contactId // ignore: cast_nullable_to_non_nullable
+as String,contactName: null == contactName ? _self.contactName : contactName // ignore: cast_nullable_to_non_nullable
+as String,transactionId: null == transactionId ? _self.transactionId : transactionId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,remainingMinor: null == remainingMinor ? _self.remainingMinor : remainingMinor // ignore: cast_nullable_to_non_nullable
+as int,hasSettlements: null == hasSettlements ? _self.hasSettlements : hasSettlements // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SplitExpenseParticipantDto].
+extension SplitExpenseParticipantDtoPatterns on SplitExpenseParticipantDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SplitExpenseParticipantDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SplitExpenseParticipantDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SplitExpenseParticipantDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'debt_id')  String debtId, @JsonKey(name: 'contact_id')  String contactId, @JsonKey(name: 'contact_name')  String contactName, @JsonKey(name: 'transaction_id')  String transactionId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'has_settlements')  bool hasSettlements)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto() when $default != null:
+return $default(_that.debtId,_that.contactId,_that.contactName,_that.transactionId,_that.amountMinor,_that.remainingMinor,_that.hasSettlements);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'debt_id')  String debtId, @JsonKey(name: 'contact_id')  String contactId, @JsonKey(name: 'contact_name')  String contactName, @JsonKey(name: 'transaction_id')  String transactionId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'has_settlements')  bool hasSettlements)  $default,) {final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto():
+return $default(_that.debtId,_that.contactId,_that.contactName,_that.transactionId,_that.amountMinor,_that.remainingMinor,_that.hasSettlements);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'debt_id')  String debtId, @JsonKey(name: 'contact_id')  String contactId, @JsonKey(name: 'contact_name')  String contactName, @JsonKey(name: 'transaction_id')  String transactionId, @JsonKey(name: 'amount_minor')  int amountMinor, @JsonKey(name: 'remaining_minor')  int remainingMinor, @JsonKey(name: 'has_settlements')  bool hasSettlements)?  $default,) {final _that = this;
+switch (_that) {
+case _SplitExpenseParticipantDto() when $default != null:
+return $default(_that.debtId,_that.contactId,_that.contactName,_that.transactionId,_that.amountMinor,_that.remainingMinor,_that.hasSettlements);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SplitExpenseParticipantDto implements SplitExpenseParticipantDto {
+  const _SplitExpenseParticipantDto({@JsonKey(name: 'debt_id') required this.debtId, @JsonKey(name: 'contact_id') required this.contactId, @JsonKey(name: 'contact_name') required this.contactName, @JsonKey(name: 'transaction_id') required this.transactionId, @JsonKey(name: 'amount_minor') required this.amountMinor, @JsonKey(name: 'remaining_minor') required this.remainingMinor, @JsonKey(name: 'has_settlements') required this.hasSettlements});
+  factory _SplitExpenseParticipantDto.fromJson(Map<String, dynamic> json) => _$SplitExpenseParticipantDtoFromJson(json);
+
+/// Linked receivable debt UUID.
+@override@JsonKey(name: 'debt_id') final  String debtId;
+/// Counterparty contact UUID.
+@override@JsonKey(name: 'contact_id') final  String contactId;
+/// Display name of the counterparty contact.
+@override@JsonKey(name: 'contact_name') final  String contactName;
+/// Linked `lend` transaction UUID.
+@override@JsonKey(name: 'transaction_id') final  String transactionId;
+/// Positive principal share amount in minor units.
+@override@JsonKey(name: 'amount_minor') final  int amountMinor;
+/// Remaining unpaid principal in minor units.
+@override@JsonKey(name: 'remaining_minor') final  int remainingMinor;
+/// Whether the linked receivable debt already has recorded settlements.
+@override@JsonKey(name: 'has_settlements') final  bool hasSettlements;
+
+/// Create a copy of SplitExpenseParticipantDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SplitExpenseParticipantDtoCopyWith<_SplitExpenseParticipantDto> get copyWith => __$SplitExpenseParticipantDtoCopyWithImpl<_SplitExpenseParticipantDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SplitExpenseParticipantDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SplitExpenseParticipantDto&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.contactName, contactName) || other.contactName == contactName)&&(identical(other.transactionId, transactionId) || other.transactionId == transactionId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.remainingMinor, remainingMinor) || other.remainingMinor == remainingMinor)&&(identical(other.hasSettlements, hasSettlements) || other.hasSettlements == hasSettlements));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,debtId,contactId,contactName,transactionId,amountMinor,remainingMinor,hasSettlements);
+
+@override
+String toString() {
+  return 'SplitExpenseParticipantDto(debtId: $debtId, contactId: $contactId, contactName: $contactName, transactionId: $transactionId, amountMinor: $amountMinor, remainingMinor: $remainingMinor, hasSettlements: $hasSettlements)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SplitExpenseParticipantDtoCopyWith<$Res> implements $SplitExpenseParticipantDtoCopyWith<$Res> {
+  factory _$SplitExpenseParticipantDtoCopyWith(_SplitExpenseParticipantDto value, $Res Function(_SplitExpenseParticipantDto) _then) = __$SplitExpenseParticipantDtoCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'debt_id') String debtId,@JsonKey(name: 'contact_id') String contactId,@JsonKey(name: 'contact_name') String contactName,@JsonKey(name: 'transaction_id') String transactionId,@JsonKey(name: 'amount_minor') int amountMinor,@JsonKey(name: 'remaining_minor') int remainingMinor,@JsonKey(name: 'has_settlements') bool hasSettlements
+});
+
+
+
+
+}
+/// @nodoc
+class __$SplitExpenseParticipantDtoCopyWithImpl<$Res>
+    implements _$SplitExpenseParticipantDtoCopyWith<$Res> {
+  __$SplitExpenseParticipantDtoCopyWithImpl(this._self, this._then);
+
+  final _SplitExpenseParticipantDto _self;
+  final $Res Function(_SplitExpenseParticipantDto) _then;
+
+/// Create a copy of SplitExpenseParticipantDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? debtId = null,Object? contactId = null,Object? contactName = null,Object? transactionId = null,Object? amountMinor = null,Object? remainingMinor = null,Object? hasSettlements = null,}) {
+  return _then(_SplitExpenseParticipantDto(
+debtId: null == debtId ? _self.debtId : debtId // ignore: cast_nullable_to_non_nullable
+as String,contactId: null == contactId ? _self.contactId : contactId // ignore: cast_nullable_to_non_nullable
+as String,contactName: null == contactName ? _self.contactName : contactName // ignore: cast_nullable_to_non_nullable
+as String,transactionId: null == transactionId ? _self.transactionId : transactionId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,remainingMinor: null == remainingMinor ? _self.remainingMinor : remainingMinor // ignore: cast_nullable_to_non_nullable
+as int,hasSettlements: null == hasSettlements ? _self.hasSettlements : hasSettlements // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
 // dart format on

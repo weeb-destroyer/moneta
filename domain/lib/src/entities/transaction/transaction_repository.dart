@@ -57,4 +57,46 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
 
   /// Permanently deletes the transaction identified by [id] and reverses its wallet balance impact.
   TaskEither<TransactionFailure, Unit> delete(String id);
+
+  /// Returns the split-bill participants linked to the anchor expense identified by [transactionId].
+  TaskEither<TransactionFailure, List<SplitExpenseParticipant>> getSplitParticipants(String transactionId);
+
+  /// Atomically creates a split-bill expense anchor and linked `lend` + receivable debt rows for [splits].
+  TaskEither<TransactionFailure, Transaction> createSplitExpense({
+    required String ledgerId,
+    required DateTime transactedAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required int baseMyAmountMinor,
+    required String title,
+    required List<SplitExpenseShareInput> splits,
+    DateTime? incurredAt,
+    double exchangeRate = 1.0,
+    String? description,
+    String? note,
+  });
+
+  /// Atomically updates an expense and its linked split-bill `lend` + receivable debt rows.
+  ///
+  /// Passing an empty [splits] list converts an existing split bill back into a regular single expense.
+  TaskEither<TransactionFailure, Transaction> updateSplitExpense({
+    required String id,
+    required DateTime transactedAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required int baseMyAmountMinor,
+    required List<SplitExpenseShareInput> splits,
+    DateTime? incurredAt,
+    double exchangeRate = 1.0,
+    String? title,
+    String? description,
+    String? note,
+  });
+
+  /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt rows.
+  TaskEither<TransactionFailure, Unit> deleteSplitExpense(String transactionId);
 }

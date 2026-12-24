@@ -25,6 +25,18 @@ class TransactionApiClient extends RemoteClient {
   /// Primary key column used as a deterministic tie-breaker when timestamps match.
   static const _idColumn = 'id';
 
+  /// RPC returning split-bill participants for an anchor expense transaction.
+  static const _getSplitParticipantsRpc = 'get_split_expense_participants';
+
+  /// RPC atomically creating a split-bill expense anchor and linked `lend` + debt rows.
+  static const _createSplitExpenseRpc = 'create_split_expense';
+
+  /// RPC atomically updating an expense and its linked split-bill `lend` + debt rows.
+  static const _updateSplitExpenseRpc = 'update_split_expense';
+
+  /// RPC atomically deleting a split-bill expense anchor and all linked `lend` + debt rows.
+  static const _deleteSplitExpenseRpc = 'delete_split_expense';
+
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
 
@@ -85,5 +97,97 @@ class TransactionApiClient extends RemoteClient {
   /// Permanently deletes the transaction row identified by [id].
   Future<void> delete(String id) => run(() async {
     await client.from(_transactionsTable).delete().eq(_idColumn, id);
+  });
+
+  /// Returns split-bill participant DTOs linked to the anchor expense identified by [transactionId].
+  Future<List<SplitExpenseParticipantDto>> getSplitParticipants(String transactionId) => run(() async {
+    final rows = await client.rpc<List<dynamic>>(
+      _getSplitParticipantsRpc,
+      params: <String, dynamic>{'p_transaction_id': transactionId},
+    );
+    return rows
+        .map((row) => SplitExpenseParticipantDto.fromJson(Map<String, dynamic>.from(row as Map)))
+        .toList(growable: false);
+  });
+
+  /// Calls `create_split_expense` and returns the created anchor expense [TransactionDto].
+  Future<TransactionDto> createSplitExpense({
+    required String ledgerId,
+    required String walletId,
+    required String categoryId,
+    required DateTime transactedAt,
+    required DateTime incurredAt,
+    required int myAmountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseMyAmountMinor,
+    required String title,
+    required List<Map<String, dynamic>> splits,
+    String? description,
+    String? note,
+  }) => run(() async {
+    final transactionId = await client.rpc<String>(
+      _createSplitExpenseRpc,
+      params: <String, dynamic>{
+        'p_ledger_id': ledgerId,
+        'p_wallet_id': walletId,
+        'p_category_id': categoryId,
+        'p_transacted_at': transactedAt.toUtc().toIso8601String(),
+        'p_incurred_at': incurredAt.toUtc().toIso8601String(),
+        'p_my_amount_minor': myAmountMinor,
+        'p_currency_code': currencyCode,
+        'p_exchange_rate': exchangeRate,
+        'p_base_my_amount_minor': baseMyAmountMinor,
+        'p_title': title,
+        'p_description': description,
+        'p_note': note,
+        'p_splits': splits,
+      },
+    );
+    final row = await client.from(_transactionsTable).select().eq(_idColumn, transactionId).single();
+    return TransactionDto.fromJson(row);
+  });
+
+  /// Calls `update_split_expense` and returns the updated anchor expense [TransactionDto].
+  Future<TransactionDto> updateSplitExpense({
+    required String id,
+    required String walletId,
+    required String categoryId,
+    required DateTime transactedAt,
+    required DateTime incurredAt,
+    required int myAmountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseMyAmountMinor,
+    required List<Map<String, dynamic>> splits,
+    String? title,
+    String? description,
+    String? note,
+  }) => run(() async {
+    final transactionId = await client.rpc<String>(
+      _updateSplitExpenseRpc,
+      params: <String, dynamic>{
+        'p_transaction_id': id,
+        'p_wallet_id': walletId,
+        'p_category_id': categoryId,
+        'p_transacted_at': transactedAt.toUtc().toIso8601String(),
+        'p_incurred_at': incurredAt.toUtc().toIso8601String(),
+        'p_my_amount_minor': myAmountMinor,
+        'p_currency_code': currencyCode,
+        'p_exchange_rate': exchangeRate,
+        'p_base_my_amount_minor': baseMyAmountMinor,
+        'p_title': title,
+        'p_description': description,
+        'p_note': note,
+        'p_splits': splits,
+      },
+    );
+    final row = await client.from(_transactionsTable).select().eq(_idColumn, transactionId).single();
+    return TransactionDto.fromJson(row);
+  });
+
+  /// Calls `delete_split_expense` to atomically remove a split-bill expense and all linked debt entries.
+  Future<void> deleteSplitExpense(String transactionId) => run(() async {
+    await client.rpc<void>(_deleteSplitExpenseRpc, params: <String, dynamic>{'p_transaction_id': transactionId});
   });
 }

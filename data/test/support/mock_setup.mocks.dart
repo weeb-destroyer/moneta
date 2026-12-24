@@ -283,6 +283,181 @@ class MockTransactionApiClient extends _i1.Mock
           as _i4.Future<void>);
 
   @override
+  _i4.Future<List<_i3.SplitExpenseParticipantDto>> getSplitParticipants(
+    String? transactionId,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#getSplitParticipants, [transactionId]),
+            returnValue: _i4.Future<List<_i3.SplitExpenseParticipantDto>>.value(
+              <_i3.SplitExpenseParticipantDto>[],
+            ),
+            returnValueForMissingStub:
+                _i4.Future<List<_i3.SplitExpenseParticipantDto>>.value(
+                  <_i3.SplitExpenseParticipantDto>[],
+                ),
+          )
+          as _i4.Future<List<_i3.SplitExpenseParticipantDto>>);
+
+  @override
+  _i4.Future<_i3.TransactionDto> createSplitExpense({
+    required String? ledgerId,
+    required String? walletId,
+    required String? categoryId,
+    required DateTime? transactedAt,
+    required DateTime? incurredAt,
+    required int? myAmountMinor,
+    required String? currencyCode,
+    required double? exchangeRate,
+    required int? baseMyAmountMinor,
+    required String? title,
+    required List<Map<String, dynamic>>? splits,
+    String? description,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#createSplitExpense, [], {
+              #ledgerId: ledgerId,
+              #walletId: walletId,
+              #categoryId: categoryId,
+              #transactedAt: transactedAt,
+              #incurredAt: incurredAt,
+              #myAmountMinor: myAmountMinor,
+              #currencyCode: currencyCode,
+              #exchangeRate: exchangeRate,
+              #baseMyAmountMinor: baseMyAmountMinor,
+              #title: title,
+              #splits: splits,
+              #description: description,
+              #note: note,
+            }),
+            returnValue: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#createSplitExpense, [], {
+                  #ledgerId: ledgerId,
+                  #walletId: walletId,
+                  #categoryId: categoryId,
+                  #transactedAt: transactedAt,
+                  #incurredAt: incurredAt,
+                  #myAmountMinor: myAmountMinor,
+                  #currencyCode: currencyCode,
+                  #exchangeRate: exchangeRate,
+                  #baseMyAmountMinor: baseMyAmountMinor,
+                  #title: title,
+                  #splits: splits,
+                  #description: description,
+                  #note: note,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#createSplitExpense, [], {
+                  #ledgerId: ledgerId,
+                  #walletId: walletId,
+                  #categoryId: categoryId,
+                  #transactedAt: transactedAt,
+                  #incurredAt: incurredAt,
+                  #myAmountMinor: myAmountMinor,
+                  #currencyCode: currencyCode,
+                  #exchangeRate: exchangeRate,
+                  #baseMyAmountMinor: baseMyAmountMinor,
+                  #title: title,
+                  #splits: splits,
+                  #description: description,
+                  #note: note,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i3.TransactionDto>);
+
+  @override
+  _i4.Future<_i3.TransactionDto> updateSplitExpense({
+    required String? id,
+    required String? walletId,
+    required String? categoryId,
+    required DateTime? transactedAt,
+    required DateTime? incurredAt,
+    required int? myAmountMinor,
+    required String? currencyCode,
+    required double? exchangeRate,
+    required int? baseMyAmountMinor,
+    required List<Map<String, dynamic>>? splits,
+    String? title,
+    String? description,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateSplitExpense, [], {
+              #id: id,
+              #walletId: walletId,
+              #categoryId: categoryId,
+              #transactedAt: transactedAt,
+              #incurredAt: incurredAt,
+              #myAmountMinor: myAmountMinor,
+              #currencyCode: currencyCode,
+              #exchangeRate: exchangeRate,
+              #baseMyAmountMinor: baseMyAmountMinor,
+              #splits: splits,
+              #title: title,
+              #description: description,
+              #note: note,
+            }),
+            returnValue: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#updateSplitExpense, [], {
+                  #id: id,
+                  #walletId: walletId,
+                  #categoryId: categoryId,
+                  #transactedAt: transactedAt,
+                  #incurredAt: incurredAt,
+                  #myAmountMinor: myAmountMinor,
+                  #currencyCode: currencyCode,
+                  #exchangeRate: exchangeRate,
+                  #baseMyAmountMinor: baseMyAmountMinor,
+                  #splits: splits,
+                  #title: title,
+                  #description: description,
+                  #note: note,
+                }),
+              ),
+            ),
+            returnValueForMissingStub: _i4.Future<_i3.TransactionDto>.value(
+              _FakeTransactionDto_1(
+                this,
+                Invocation.method(#updateSplitExpense, [], {
+                  #id: id,
+                  #walletId: walletId,
+                  #categoryId: categoryId,
+                  #transactedAt: transactedAt,
+                  #incurredAt: incurredAt,
+                  #myAmountMinor: myAmountMinor,
+                  #currencyCode: currencyCode,
+                  #exchangeRate: exchangeRate,
+                  #baseMyAmountMinor: baseMyAmountMinor,
+                  #splits: splits,
+                  #title: title,
+                  #description: description,
+                  #note: note,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i3.TransactionDto>);
+
+  @override
+  _i4.Future<void> deleteSplitExpense(String? transactionId) =>
+      (super.noSuchMethod(
+            Invocation.method(#deleteSplitExpense, [transactionId]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),

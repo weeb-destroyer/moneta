@@ -244,3 +244,50 @@ double _parseNumericDouble(Object? raw) {
   }
   throw FormatException('Invalid numeric exchange_rate value: $raw');
 }
+
+/// Serialized participant row returned by the `get_split_expense_participants` RPC.
+@freezed
+abstract class SplitExpenseParticipantDto with _$SplitExpenseParticipantDto {
+  /// Creates a split-expense participant DTO.
+  const factory SplitExpenseParticipantDto({
+    /// Linked receivable debt UUID.
+    @JsonKey(name: 'debt_id') required String debtId,
+
+    /// Counterparty contact UUID.
+    @JsonKey(name: 'contact_id') required String contactId,
+
+    /// Display name of the counterparty contact.
+    @JsonKey(name: 'contact_name') required String contactName,
+
+    /// Linked `lend` transaction UUID.
+    @JsonKey(name: 'transaction_id') required String transactionId,
+
+    /// Positive principal share amount in minor units.
+    @JsonKey(name: 'amount_minor') required int amountMinor,
+
+    /// Remaining unpaid principal in minor units.
+    @JsonKey(name: 'remaining_minor') required int remainingMinor,
+
+    /// Whether the linked receivable debt already has recorded settlements.
+    @JsonKey(name: 'has_settlements') required bool hasSettlements,
+  }) = _SplitExpenseParticipantDto;
+
+  /// Decodes a [SplitExpenseParticipantDto] from a JSON map.
+  factory SplitExpenseParticipantDto.fromJson(Map<String, dynamic> json) => _$SplitExpenseParticipantDtoFromJson(json);
+}
+
+/// Domain mapping helpers for [SplitExpenseParticipantDto].
+extension SplitExpenseParticipantDtoX on SplitExpenseParticipantDto {
+  /// Converts this RPC row to its domain [SplitExpenseParticipant] representation.
+  SplitExpenseParticipant toDomain() {
+    return SplitExpenseParticipant(
+      debtId: debtId,
+      contactId: contactId,
+      contactName: contactName,
+      transactionId: transactionId,
+      amountMinor: amountMinor,
+      remainingMinor: remainingMinor,
+      hasSettlements: hasSettlements,
+    );
+  }
+}

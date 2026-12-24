@@ -68,6 +68,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.CategoryRepository>(),
         gh<_i494.WalletRepository>(),
         gh<_i494.TransactionRepository>(),
+        gh<_i494.ContactRepository>(),
       ),
     );
     return this;

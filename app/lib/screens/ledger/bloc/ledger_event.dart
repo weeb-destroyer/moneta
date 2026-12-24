@@ -61,4 +61,47 @@ abstract class LedgerEvent with _$LedgerEvent {
 
   /// Permanently deletes the transaction identified by [id] and refreshes the active ledger state.
   const factory LedgerEvent.transactionDeleted(String id) = _LedgerTransactionDeleted;
+
+  /// Creates a new contact owned by the signed-in user for inline split-bill selection.
+  const factory LedgerEvent.contactCreated({required String name}) = _LedgerContactCreated;
+
+  /// Loads split-bill participants linked to the anchor expense identified by [transactionId].
+  const factory LedgerEvent.splitParticipantsRequested(String transactionId) = _LedgerSplitParticipantsRequested;
+
+  /// Atomically creates a split-bill expense anchor and linked `lend` + receivable debt entries.
+  const factory LedgerEvent.splitExpenseCreated({
+    required String ledgerId,
+    required DateTime transactedAt,
+    required DateTime incurredAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseMyAmountMinor,
+    required String title,
+    required List<SplitExpenseShareInput> splits,
+    String? description,
+    String? note,
+  }) = _LedgerSplitExpenseCreated;
+
+  /// Atomically updates an expense and its linked split-bill `lend` + receivable debt entries.
+  const factory LedgerEvent.splitExpenseUpdated({
+    required String id,
+    required DateTime transactedAt,
+    required DateTime incurredAt,
+    required String walletId,
+    required String categoryId,
+    required int myAmountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseMyAmountMinor,
+    required List<SplitExpenseShareInput> splits,
+    String? title,
+    String? description,
+    String? note,
+  }) = _LedgerSplitExpenseUpdated;
+
+  /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt entries.
+  const factory LedgerEvent.splitExpenseDeleted(String transactionId) = _LedgerSplitExpenseDeleted;
 }

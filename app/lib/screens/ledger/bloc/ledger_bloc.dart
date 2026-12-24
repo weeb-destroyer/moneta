@@ -24,9 +24,17 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   /// Repository for reading, creating, updating, and deleting transactions in the active ledger.
   final TransactionRepository _transactionRepository;
 
+  /// Repository for reading and quickly creating contacts for split-bill expenses.
+  final ContactRepository _contactRepository;
+
   /// Creates the ledger BLoC defaulting to the current calendar month.
-  LedgerBloc(this._ledgerRepository, this._categoryRepository, this._walletRepository, this._transactionRepository)
-    : super(LedgerState(selectedMonth: LedgerMonth.current())) {
+  LedgerBloc(
+    this._ledgerRepository,
+    this._categoryRepository,
+    this._walletRepository,
+    this._transactionRepository,
+    this._contactRepository,
+  ) : super(LedgerState(selectedMonth: LedgerMonth.current())) {
     on<_LedgerStarted>(_onStarted);
     on<_LedgerRetryRequested>(_onRetryRequested);
     on<_LedgerRefreshed>(_onRefreshed);
@@ -36,6 +44,11 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerTransactionCreated>(_onTransactionCreated);
     on<_LedgerTransactionUpdated>(_onTransactionUpdated);
     on<_LedgerTransactionDeleted>(_onTransactionDeleted);
+    on<_LedgerContactCreated>(_onContactCreated);
+    on<_LedgerSplitParticipantsRequested>(_onSplitParticipantsRequested);
+    on<_LedgerSplitExpenseCreated>(_onSplitExpenseCreated);
+    on<_LedgerSplitExpenseUpdated>(_onSplitExpenseUpdated);
+    on<_LedgerSplitExpenseDeleted>(_onSplitExpenseDeleted);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty) and the active month's data.
@@ -274,6 +287,156 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     );
   }
 
+  /// Creates a new counterparty contact inline and inserts it into [LedgerState.contacts] sorted by name.
+  Future<void> _onContactCreated(_LedgerContactCreated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.createContact, error: null));
+
+    final result = await _contactRepository.create(name: event.name).run();
+    result.fold((failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())), (created) {
+      final updatedContacts = [...state.contacts, created]
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      emit(state.copyWith(status: AppStatus.success, error: null, contacts: updatedContacts));
+    });
+  }
+
+  /// Loads split-bill participants for `event.transactionId` without disturbing the main ledger list view.
+  Future<void> _onSplitParticipantsRequested(_LedgerSplitParticipantsRequested event, Emitter<LedgerState> emit) async {
+    emit(
+      state.copyWith(
+        activeSplitTransactionId: event.transactionId,
+        activeSplitParticipants: const <SplitExpenseParticipant>[],
+        isLoadingSplitParticipants: true,
+        error: null,
+      ),
+    );
+
+    final result = await _transactionRepository.getSplitParticipants(event.transactionId).run();
+    if (state.activeSplitTransactionId != event.transactionId) return;
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: AppStatus.failure,
+          activeOperation: LedgerOperation.loadSplitParticipants,
+          error: failure.toAppError(),
+          isLoadingSplitParticipants: false,
+        ),
+      ),
+      (participants) =>
+          emit(state.copyWith(error: null, activeSplitParticipants: participants, isLoadingSplitParticipants: false)),
+    );
+  }
+
+  /// Atomically creates a split-bill expense and reloads affected wallets and current-month transactions.
+  Future<void> _onSplitExpenseCreated(_LedgerSplitExpenseCreated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.createSplitExpense, error: null));
+
+    final result = await _transactionRepository
+        .createSplitExpense(
+          ledgerId: event.ledgerId,
+          transactedAt: event.transactedAt,
+          incurredAt: event.incurredAt,
+          walletId: event.walletId,
+          categoryId: event.categoryId,
+          myAmountMinor: event.myAmountMinor,
+          currencyCode: event.currencyCode,
+          exchangeRate: event.exchangeRate,
+          baseMyAmountMinor: event.baseMyAmountMinor,
+          title: event.title,
+          splits: event.splits,
+          description: event.description,
+          note: event.note,
+        )
+        .run();
+
+    final failure = result.fold((value) => value, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final created = result.fold((_) => null, (value) => value)!;
+    final createdTimestamp = _activeTimestamp(created);
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: created.ledgerId,
+      fallbackTransactions: state.selectedMonth.contains(createdTimestamp)
+          ? [created, ...state.transactions]
+          : state.transactions,
+    );
+  }
+
+  /// Atomically updates a split-bill expense (or converts to/from a regular expense) and reloads state.
+  Future<void> _onSplitExpenseUpdated(_LedgerSplitExpenseUpdated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.updateSplitExpense, error: null));
+
+    final result = await _transactionRepository
+        .updateSplitExpense(
+          id: event.id,
+          transactedAt: event.transactedAt,
+          incurredAt: event.incurredAt,
+          walletId: event.walletId,
+          categoryId: event.categoryId,
+          myAmountMinor: event.myAmountMinor,
+          currencyCode: event.currencyCode,
+          exchangeRate: event.exchangeRate,
+          baseMyAmountMinor: event.baseMyAmountMinor,
+          title: event.title,
+          splits: event.splits,
+          description: event.description,
+          note: event.note,
+        )
+        .run();
+
+    final failure = result.fold((value) => value, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final updated = result.fold((_) => null, (value) => value)!;
+    final inCurrentMonth = state.selectedMonth.contains(_activeTimestamp(updated));
+    final fallbackTransactions = inCurrentMonth
+        ? [
+            for (final tx in state.transactions)
+              if (tx.id == updated.id) updated else tx,
+          ]
+        : state.transactions.where((tx) => tx.id != updated.id).toList(growable: false);
+
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: updated.ledgerId,
+      fallbackTransactions: fallbackTransactions,
+    );
+  }
+
+  /// Atomically deletes a split-bill expense and all linked debt entries, then reloads state.
+  Future<void> _onSplitExpenseDeleted(_LedgerSplitExpenseDeleted event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.deleteSplitExpense, error: null));
+
+    final result = await _transactionRepository.deleteSplitExpense(event.transactionId).run();
+    final failure = result.fold((value) => value, (_) => null);
+    if (failure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError()));
+      return;
+    }
+
+    final fallbackTransactions = state.transactions.where((tx) => tx.id != event.transactionId).toList(growable: false);
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: state.selectedLedgerId,
+      fallbackTransactions: fallbackTransactions,
+    );
+  }
+
   /// Resolves the timestamp on [tx] matching the currently selected [LedgerState.dateBasis].
   DateTime _activeTimestamp(Transaction tx) => switch (state.dateBasis) {
     TransactionDateBasis.transactedAt => tx.transactedAt,
@@ -402,7 +565,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     await _loadLedgerDetails(emit: emit, ledgerId: activeLedgerId, month: targetMonth, ledgers: ledgers);
   }
 
-  /// Loads categories, wallets, and monthly transactions across all user ledgers in parallel.
+  /// Loads categories, wallets, contacts, and monthly transactions across all user ledgers in parallel.
   Future<void> _loadAllLedgersDetails({
     required Emitter<LedgerState> emit,
     required LedgerMonth month,
@@ -410,12 +573,14 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   }) async {
     final categoriesFuture = _categoryRepository.getAll().run();
     final walletsFuture = _walletRepository.getAll().run();
+    final contactsFuture = _contactRepository.getAll().run();
     final transactionsFuture = _transactionRepository
         .getAll(startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
         .run();
 
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;
+    final contactsResult = await contactsFuture;
     final transactionsResult = await transactionsFuture;
 
     final categoriesFailure = categoriesResult.fold((failure) => failure, (_) => null);
@@ -454,6 +619,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           showAllLedgers: true,
           categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
           wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+          contacts: contactsResult.fold((_) => state.contacts, (value) => value),
         ),
       );
       return;
@@ -467,12 +633,13 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
         showAllLedgers: true,
         categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
         wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        contacts: contactsResult.fold((_) => state.contacts, (value) => value),
         transactions: transactionsResult.fold((_) => const <Transaction>[], (value) => value),
       ),
     );
   }
 
-  /// Loads categories, wallets, and monthly transactions for [ledgerId] in parallel.
+  /// Loads categories, wallets, contacts, and monthly transactions for [ledgerId] in parallel.
   Future<void> _loadLedgerDetails({
     required Emitter<LedgerState> emit,
     required String ledgerId,
@@ -481,12 +648,14 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   }) async {
     final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
     final walletsFuture = _walletRepository.getAll().run();
+    final contactsFuture = _contactRepository.getAll().run();
     final transactionsFuture = _transactionRepository
         .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
         .run();
 
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;
+    final contactsResult = await contactsFuture;
     final transactionsResult = await transactionsFuture;
 
     final categoriesFailure = categoriesResult.fold((failure) => failure, (_) => null);
@@ -525,6 +694,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           selectedLedgerId: ledgerId,
           categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
           wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+          contacts: contactsResult.fold((_) => state.contacts, (value) => value),
         ),
       );
       return;
@@ -538,6 +708,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
         selectedLedgerId: ledgerId,
         categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
         wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
+        contacts: contactsResult.fold((_) => state.contacts, (value) => value),
         transactions: transactionsResult.fold((_) => const <Transaction>[], (value) => value),
       ),
     );

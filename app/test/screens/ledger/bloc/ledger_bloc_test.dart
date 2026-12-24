@@ -17,6 +17,7 @@ void main() {
   late MockCategoryRepository categoryRepo;
   late MockWalletRepository walletRepo;
   late MockTransactionRepository transactionRepo;
+  late MockContactRepository contactRepo;
 
   final timestamp = DateTime.utc(2026, 12, 20, 9);
   const dec2026 = LedgerMonth(year: 2026, month: 12);
@@ -93,9 +94,11 @@ void main() {
     categoryRepo = MockCategoryRepository();
     walletRepo = MockWalletRepository();
     transactionRepo = MockTransactionRepository();
+    contactRepo = MockContactRepository();
+    when(contactRepo.getAll()).thenReturn(TaskEither.right(const <Contact>[]));
   });
 
-  LedgerBloc buildBloc() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo);
+  LedgerBloc buildBloc() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo);
 
   test('defaults selectedMonth to the current local calendar month and dateBasis to incurredAt', () {
     final bloc = buildBloc();
@@ -659,6 +662,206 @@ void main() {
       isA<LedgerState>()
           .having((s) => s.status, 'status', AppStatus.failure)
           .having((s) => s.error?.type, 'errorType', FailureType.network),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.error, 'error', isNull)
+          .having((s) => s.transactions, 'transactions', isEmpty),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'contactCreated adds created contact sorted by name',
+    build: () {
+      final bob = Contact(
+        id: 'c-2',
+        ownerId: 'uid-1',
+        name: 'Bình',
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      when(contactRepo.create(name: 'Bình')).thenReturn(TaskEither.right(bob));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      contacts: [
+        Contact(
+          id: 'c-1',
+          ownerId: 'uid-1',
+          name: 'Cường',
+          isArchived: false,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        ),
+      ],
+    ),
+    act: (bloc) => bloc.add(const LedgerEvent.contactCreated(name: 'Bình')),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.createContact)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.success).having(
+        (s) => s.contacts.map((c) => c.name).toList(),
+        'contactNames',
+        ['Bình', 'Cường'],
+      ),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'splitParticipantsRequested loads linked participants cleanly',
+    build: () {
+      const participants = [
+        SplitExpenseParticipant(
+          debtId: 'd-1',
+          contactId: 'c-1',
+          contactName: 'An',
+          transactionId: 'tx-lend-1',
+          amountMinor: 100000,
+          remainingMinor: 100000,
+          hasSettlements: false,
+        ),
+      ];
+      when(transactionRepo.getSplitParticipants(expenseTx.id)).thenReturn(TaskEither.right(participants));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+    ),
+    act: (bloc) => bloc.add(LedgerEvent.splitParticipantsRequested(expenseTx.id)),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.isLoadingSplitParticipants, 'loading', isTrue)
+          .having((s) => s.activeSplitTransactionId, 'txId', expenseTx.id)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.isLoadingSplitParticipants, 'loading', isFalse)
+          .having((s) => s.activeSplitParticipants.length, 'count', 1)
+          .having((s) => s.activeSplitParticipants.first.contactName, 'name', 'An'),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'splitExpenseCreated creates split bill and reloads wallets and transactions',
+    build: () {
+      final splitAnchor = expenseTx.copyWith(amountMinor: 100000, baseAmountMinor: 100000, groupId: 'grp-1');
+      when(
+        transactionRepo.createSplitExpense(
+          ledgerId: ledger1.id,
+          transactedAt: expenseTx.transactedAt,
+          incurredAt: expenseTx.incurredAt,
+          walletId: walletCash.id,
+          categoryId: categoryFood.id,
+          myAmountMinor: 100000,
+          currencyCode: 'VND',
+          exchangeRate: 1.0,
+          baseMyAmountMinor: 100000,
+          title: 'Lẩu nhóm',
+          splits: const [SplitExpenseShareInput(contactId: 'c-1', amountMinor: 100000, baseAmountMinor: 100000)],
+          description: 'Lẩu nhóm',
+          note: null,
+        ),
+      ).thenReturn(TaskEither.right(splitAnchor));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right([splitAnchor]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+    ),
+    act: (bloc) => bloc.add(
+      LedgerEvent.splitExpenseCreated(
+        ledgerId: ledger1.id,
+        transactedAt: expenseTx.transactedAt,
+        incurredAt: expenseTx.incurredAt,
+        walletId: walletCash.id,
+        categoryId: categoryFood.id,
+        myAmountMinor: 100000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseMyAmountMinor: 100000,
+        title: 'Lẩu nhóm',
+        splits: const [SplitExpenseShareInput(contactId: 'c-1', amountMinor: 100000, baseAmountMinor: 100000)],
+        description: 'Lẩu nhóm',
+      ),
+    ),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.createSplitExpense)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.transactions.length, 'count', 1)
+          .having((s) => s.transactions.first.groupId, 'groupId', 'grp-1'),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'splitExpenseDeleted maps TransactionSplitSettledFailure and clears stale error on retry',
+    build: () {
+      var attempts = 0;
+      when(transactionRepo.deleteSplitExpense(expenseTx.id)).thenAnswer((_) {
+        attempts++;
+        if (attempts == 1) {
+          return TaskEither.left(const TransactionSplitSettledFailure());
+        }
+        return TaskEither.right(unit);
+      });
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right(const <Transaction>[]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      categories: [categoryFood],
+      wallets: [walletCash],
+      transactions: [expenseTx],
+    ),
+    act: (bloc) async {
+      bloc.add(LedgerEvent.splitExpenseDeleted(expenseTx.id));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(LedgerEvent.splitExpenseDeleted(expenseTx.id));
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.deleteSplitExpense)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.failure)
+          .having((s) => s.error?.code, 'errorCode', TransactionSplitSettledFailure.failureCode),
       isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
       isA<LedgerState>()
           .having((s) => s.status, 'status', AppStatus.success)
