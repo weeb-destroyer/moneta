@@ -118,7 +118,7 @@ class _BucketGroupHeader extends StatelessWidget {
     return ColoredBox(
       color: colors.surfaceContainerLow,
       child: Padding(
-        padding: AppInsets.listRow,
+        padding: AppInsets.compactControl,
         child: Row(
           children: [
             Icon(icon, size: AppSize.smallIconSize, color: accentColor),
@@ -308,7 +308,7 @@ class _ReminderListRow extends StatelessWidget {
 
     return Padding(
       key: Key(AppKeys.reminders.reminderRow(reminder.id)),
-      padding: AppInsets.listRow,
+      padding: AppInsets.card,
       child: AppAdaptiveLayout.builder(
         builder: (context, windowSize) {
           if (windowSize.isCompact) {
