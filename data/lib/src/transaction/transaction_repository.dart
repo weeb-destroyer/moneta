@@ -102,6 +102,8 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   }) {
     return safeCall(() async {
       final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
@@ -133,7 +135,20 @@ class TransactionRepositoryImpl extends TransactionRepository {
       if (normalizedContacts.isNotEmpty) {
         await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
       }
-      return dto.toDomain().copyWith(contactIds: normalizedContacts);
+      final effectiveReminder = _normalizeReminder(type: type, reminderAt: reminderAt, reminderTitle: reminderTitle);
+      if (effectiveReminder != null) {
+        await _client.setTransactionReminder(
+          transactionId: dto.id,
+          remindAt: effectiveReminder.remindAt,
+          title: effectiveReminder.title,
+        );
+      }
+      return dto.toDomain().copyWith(
+        contactIds: normalizedContacts,
+        reminderAt: effectiveReminder?.remindAt,
+        reminderTitle: effectiveReminder?.title,
+        reminderStatus: effectiveReminder != null ? ReminderStatus.pending : null,
+      );
     });
   }
 
@@ -155,6 +170,8 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   }) {
     return safeCall(() async {
       final effectiveIncurredAt = (type == TransactionType.transfer || type.isDebtCashFlow)
@@ -185,7 +202,23 @@ class TransactionRepositoryImpl extends TransactionRepository {
       if (normalizedContacts.isNotEmpty || dto.contactIds.isNotEmpty) {
         await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
       }
-      return dto.toDomain().copyWith(contactIds: normalizedContacts);
+      final effectiveReminder = _normalizeReminder(type: type, reminderAt: reminderAt, reminderTitle: reminderTitle);
+      if (effectiveReminder != null || dto.reminder != null) {
+        await _client.setTransactionReminder(
+          transactionId: dto.id,
+          remindAt: effectiveReminder?.remindAt,
+          title: effectiveReminder?.title,
+        );
+      }
+      final nextReminderStatus = effectiveReminder == null
+          ? null
+          : (dto.reminder?.remindAt == effectiveReminder.remindAt ? dto.reminder!.status : ReminderStatus.pending);
+      return dto.toDomain().copyWith(
+        contactIds: normalizedContacts,
+        reminderAt: effectiveReminder?.remindAt,
+        reminderTitle: effectiveReminder?.title,
+        reminderStatus: nextReminderStatus,
+      );
     });
   }
 
@@ -221,6 +254,8 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   }) {
     return safeCall(() async {
       final trimmedDescription = description?.trim();
@@ -251,7 +286,24 @@ class TransactionRepositoryImpl extends TransactionRepository {
       if (normalizedContacts.isNotEmpty) {
         await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
       }
-      return dto.toDomain().copyWith(contactIds: normalizedContacts);
+      final effectiveReminder = _normalizeReminder(
+        type: TransactionType.expense,
+        reminderAt: reminderAt,
+        reminderTitle: reminderTitle,
+      );
+      if (effectiveReminder != null) {
+        await _client.setTransactionReminder(
+          transactionId: dto.id,
+          remindAt: effectiveReminder.remindAt,
+          title: effectiveReminder.title,
+        );
+      }
+      return dto.toDomain().copyWith(
+        contactIds: normalizedContacts,
+        reminderAt: effectiveReminder?.remindAt,
+        reminderTitle: effectiveReminder?.title,
+        reminderStatus: effectiveReminder != null ? ReminderStatus.pending : null,
+      );
     });
   }
 
@@ -271,6 +323,8 @@ class TransactionRepositoryImpl extends TransactionRepository {
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   }) {
     return safeCall(() async {
       final trimmedTitle = title?.trim();
@@ -302,8 +356,40 @@ class TransactionRepositoryImpl extends TransactionRepository {
       if (normalizedContacts.isNotEmpty || dto.contactIds.isNotEmpty) {
         await _client.setTransactionContacts(transactionId: dto.id, contactIds: normalizedContacts);
       }
-      return dto.toDomain().copyWith(contactIds: normalizedContacts);
+      final effectiveReminder = _normalizeReminder(
+        type: TransactionType.expense,
+        reminderAt: reminderAt,
+        reminderTitle: reminderTitle,
+      );
+      if (effectiveReminder != null || dto.reminder != null) {
+        await _client.setTransactionReminder(
+          transactionId: dto.id,
+          remindAt: effectiveReminder?.remindAt,
+          title: effectiveReminder?.title,
+        );
+      }
+      final nextReminderStatus = effectiveReminder == null
+          ? null
+          : (dto.reminder?.remindAt == effectiveReminder.remindAt ? dto.reminder!.status : ReminderStatus.pending);
+      return dto.toDomain().copyWith(
+        contactIds: normalizedContacts,
+        reminderAt: effectiveReminder?.remindAt,
+        reminderTitle: effectiveReminder?.title,
+        reminderStatus: nextReminderStatus,
+      );
     });
+  }
+
+  /// Normalizes an optional reminder payload, returning `null` for non-expense transactions or unset dates.
+  ({DateTime remindAt, String title})? _normalizeReminder({
+    required TransactionType type,
+    required DateTime? reminderAt,
+    required String? reminderTitle,
+  }) {
+    if (type != TransactionType.expense || reminderAt == null) return null;
+    final trimmedTitle = reminderTitle?.trim();
+    if (trimmedTitle == null || trimmedTitle.isEmpty) return null;
+    return (remindAt: reminderAt, title: trimmedTitle);
   }
 
   /// Normalizes and deduplicates tagged contact IDs, returning empty for non-taggable transaction types.

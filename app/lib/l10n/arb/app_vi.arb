@@ -631,5 +631,91 @@
         "type": "String"
       }
     }
-  }
+  },
+  "home_nav_reminders": "Sự kiện",
+  "ledger_reminderChip": "Nhắc: {date}",
+  "@ledger_reminderChip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_form_reminder_label": "Nhắc lại sự kiện",
+  "ledger_form_reminder_hint": "Theo dõi ngày gia hạn hoặc hết hạn (ví dụ gói subscription)",
+  "ledger_form_reminder_dateLabel": "Ngày nhắc lại",
+  "ledger_form_reminder_presetMonths": "+{months} tháng",
+  "@ledger_form_reminder_presetMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_form_reminder_presetOneYear": "+1 năm",
+  "ledger_form_reminder_titleLabel": "Tên sự kiện (tùy chọn)",
+  "ledger_form_reminder_titleHint": "VD: Hết hạn gói Netflix",
+  "ledger_form_reminder_titleHelper": "Để trống sẽ tự dùng nội dung giao dịch hoặc tên danh mục",
+  "ledger_form_reminder_titleTooLong": "Tên sự kiện tối đa 200 ký tự.",
+  "reminders_title": "Sự kiện & Lịch nhắc",
+  "reminders_subtitle": "Theo dõi ngày hết hạn gói dịch vụ, gia hạn subscription và các mốc tài chính quan trọng.",
+  "reminders_createAction": "Thêm sự kiện",
+  "reminders_createTitle": "Tạo sự kiện nhắc nhở",
+  "reminders_createSubmit": "Tạo sự kiện",
+  "reminders_editTitle": "Chỉnh sửa sự kiện",
+  "reminders_editSubmit": "Lưu thay đổi",
+  "reminders_deleteTitle": "Xóa sự kiện?",
+  "reminders_deleteConfirmation": "Bạn có chắc chắn muốn xóa \"{title}\"? Giao dịch liên kết (nếu có) sẽ không bị xóa.",
+  "@reminders_deleteConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_deleteConfirm": "Xóa",
+  "reminders_form_titleLabel": "Tên sự kiện",
+  "reminders_form_titleHint": "VD: Gia hạn iCloud+",
+  "reminders_form_titleRequired": "Vui lòng nhập tên sự kiện.",
+  "reminders_form_titleTooLong": "Tên sự kiện tối đa 200 ký tự.",
+  "reminders_form_dateLabel": "Ngày sự kiện",
+  "reminders_form_noteLabel": "Ghi chú (tùy chọn)",
+  "reminders_form_noteHint": "Thêm thông tin cần nhớ nếu có",
+  "reminders_summary_overdue": "Quá hạn",
+  "reminders_summary_upcomingSoon": "7 ngày tới",
+  "reminders_summary_pending": "Đang theo dõi",
+  "reminders_filter_pending": "Sắp tới",
+  "reminders_filter_completed": "Đã xong",
+  "reminders_filter_all": "Tất cả",
+  "reminders_group_overdue": "Quá hạn",
+  "reminders_group_today": "Hôm nay",
+  "reminders_group_upcomingSoon": "7 ngày tới",
+  "reminders_group_later": "Xa hơn",
+  "reminders_group_completed": "Đã hoàn thành",
+  "reminders_action_markCompleted": "Đánh dấu đã xong",
+  "reminders_action_markPending": "Chuyển lại chưa xong",
+  "reminders_status_completed": "Đã xong",
+  "reminders_badge_overdueDays": "Quá hạn {days} ngày",
+  "@reminders_badge_overdueDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders_badge_today": "Hôm nay",
+  "reminders_badge_inDays": "Còn {days} ngày",
+  "@reminders_badge_inDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders_emptyPending": "Chưa có sự kiện nào sắp tới. Bật nhắc sự kiện khi tạo giao dịch chi tiêu hoặc thêm mới trực tiếp.",
+  "reminders_emptyCompleted": "Chưa có sự kiện nào đã hoàn thành.",
+  "reminders_loadError": "Không thể tải danh sách sự kiện. Vui lòng thử lại.",
+  "reminders_saveError": "Không thể lưu sự kiện. Vui lòng thử lại.",
+  "reminders_deleteError": "Không thể xóa sự kiện. Vui lòng thử lại.",
+  "reminders_error_invalidTransaction": "Chỉ giao dịch chi tiêu mới có thể gắn lịch nhắc sự kiện."
 }

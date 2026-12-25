@@ -129,4 +129,95 @@ void main() {
       expect(result.requiresSplitRpc, isTrue);
     });
   });
+
+  group('TransactionFormDraft event reminders', () {
+    test('resolves custom reminder title and date for expense transactions', () {
+      final remindAt = DateTime(2027, 1, 25);
+      final draft = TransactionFormDraft(
+        ledgerId: 'ledger-1',
+        ledgerBaseCurrencyCode: 'VND',
+        type: TransactionType.expense,
+        amountInput: '260000',
+        transactedAt: now,
+        incurredAt: now,
+        walletId: 'wallet-1',
+        walletCurrencyCode: 'VND',
+        categoryId: 'cat-1',
+        description: 'Netflix',
+        hasReminder: true,
+        reminderAt: remindAt,
+        reminderTitle: '  Gia hạn Netflix  ',
+      );
+
+      final result = draft.toResult();
+      expect(result, isNotNull);
+      expect(result!.reminderAt, remindAt);
+      expect(result.reminderTitle, 'Gia hạn Netflix');
+    });
+
+    test('falls back to description then category name when reminder title is blank', () {
+      final remindAt = DateTime(2027, 1, 25);
+      final withDescription = TransactionFormDraft(
+        ledgerId: 'ledger-1',
+        ledgerBaseCurrencyCode: 'VND',
+        type: TransactionType.expense,
+        amountInput: '260000',
+        transactedAt: now,
+        incurredAt: now,
+        walletId: 'wallet-1',
+        walletCurrencyCode: 'VND',
+        categoryId: 'cat-1',
+        description: 'iCloud+ 200GB',
+        fallbackSplitTitle: 'Dịch vụ',
+        hasReminder: true,
+        reminderAt: remindAt,
+      );
+      expect(withDescription.toResult()?.reminderTitle, 'iCloud+ 200GB');
+
+      final withCategoryOnly = TransactionFormDraft(
+        ledgerId: 'ledger-1',
+        ledgerBaseCurrencyCode: 'VND',
+        type: TransactionType.expense,
+        amountInput: '260000',
+        transactedAt: now,
+        incurredAt: now,
+        walletId: 'wallet-1',
+        walletCurrencyCode: 'VND',
+        categoryId: 'cat-1',
+        fallbackSplitTitle: 'Dịch vụ',
+        hasReminder: true,
+        reminderAt: remindAt,
+      );
+      expect(withCategoryOnly.toResult()?.reminderTitle, 'Dịch vụ');
+    });
+
+    test('ignores reminder fields for non-expense transactions', () {
+      final draft = TransactionFormDraft(
+        ledgerId: 'ledger-1',
+        ledgerBaseCurrencyCode: 'VND',
+        type: TransactionType.income,
+        amountInput: '1000000',
+        transactedAt: now,
+        incurredAt: now,
+        walletId: 'wallet-1',
+        walletCurrencyCode: 'VND',
+        categoryId: 'cat-income',
+        hasReminder: true,
+        reminderAt: DateTime(2027, 1, 25),
+        reminderTitle: 'Should be ignored',
+      );
+
+      expect(draft.isReminderActive, isFalse);
+      final result = draft.toResult();
+      expect(result, isNotNull);
+      expect(result!.reminderAt, isNull);
+      expect(result.reminderTitle, isNull);
+    });
+
+    test('addCalendarMonths clamps month-end dates accurately', () {
+      final jan31 = DateTime(2027, 1, 31, 10, 30);
+      final plusOneMonth = TransactionFormDraft.addCalendarMonths(jan31, 1);
+      expect(plusOneMonth, DateTime(2027, 2, 28, 10, 30));
+    });
+  });
 }

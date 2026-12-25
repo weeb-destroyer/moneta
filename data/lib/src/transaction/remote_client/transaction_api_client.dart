@@ -13,8 +13,8 @@ class TransactionApiClient extends RemoteClient {
   /// Supabase table storing ledger transactions.
   static const _transactionsTable = 'transactions';
 
-  /// PostgREST select projection embedding tagged contact IDs from `transaction_contacts`.
-  static const _transactionSelect = '*, transaction_contacts(contact_id)';
+  /// PostgREST select projection embedding tagged contact IDs and optional linked reminder summary.
+  static const _transactionSelect = '*, transaction_contacts(contact_id), reminders(title, remind_at, status)';
 
   /// Column filtering transactions by owning ledger.
   static const _ledgerIdColumn = 'ledger_id';
@@ -42,6 +42,9 @@ class TransactionApiClient extends RemoteClient {
 
   /// RPC atomically replacing the tagged contact list for a transaction.
   static const _setTransactionContactsRpc = 'set_transaction_contacts';
+
+  /// RPC atomically upserting or clearing the linked event reminder for an expense transaction.
+  static const _setTransactionReminderRpc = 'set_transaction_reminder';
 
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
@@ -210,4 +213,22 @@ class TransactionApiClient extends RemoteClient {
           params: <String, dynamic>{'p_transaction_id': transactionId, 'p_contact_ids': contactIds},
         );
       });
+
+  /// Calls `set_transaction_reminder` to upsert or clear the event reminder linked to [transactionId].
+  Future<void> setTransactionReminder({
+    required String transactionId,
+    DateTime? remindAt,
+    String? title,
+    String? note,
+  }) => run(() async {
+    await client.rpc<void>(
+      _setTransactionReminderRpc,
+      params: <String, dynamic>{
+        'p_transaction_id': transactionId,
+        'p_title': title?.trim(),
+        'p_remind_at': remindAt?.toUtc().toIso8601String(),
+        'p_note': note?.trim(),
+      },
+    );
+  });
 }

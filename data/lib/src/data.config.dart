@@ -20,6 +20,9 @@ import 'package:data/src/debt/debt_repository.dart' as _i208;
 import 'package:data/src/debt/remote_client/debt_api_client.dart' as _i635;
 import 'package:data/src/ledger/ledger_repository.dart' as _i410;
 import 'package:data/src/ledger/remote_client/ledger_api_client.dart' as _i188;
+import 'package:data/src/reminder/reminder_repository.dart' as _i314;
+import 'package:data/src/reminder/remote_client/reminder_api_client.dart'
+    as _i418;
 import 'package:data/src/session/session_repository.dart' as _i665;
 import 'package:data/src/settings/settings_repository.dart' as _i235;
 import 'package:data/src/transaction/remote_client/transaction_api_client.dart'
@@ -64,6 +67,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i188.LedgerApiClient>(
       () => _i188.LedgerApiClient(gh<_i454.SupabaseClient>()),
     );
+    gh.factory<_i418.ReminderApiClient>(
+      () => _i418.ReminderApiClient(gh<_i454.SupabaseClient>()),
+    );
     gh.factory<_i179.TransactionApiClient>(
       () => _i179.TransactionApiClient(gh<_i454.SupabaseClient>()),
     );
@@ -99,6 +105,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i494.DebtRepository>(
       () => _i208.DebtRepositoryImpl(gh<_i635.DebtApiClient>()),
+    );
+    gh.factory<_i494.ReminderRepository>(
+      () => _i314.ReminderRepositoryImpl(gh<_i418.ReminderApiClient>()),
     );
     gh.factory<_i494.CategoryRepository>(
       () => _i781.CategoryRepositoryImpl(gh<_i889.CategoryApiClient>()),

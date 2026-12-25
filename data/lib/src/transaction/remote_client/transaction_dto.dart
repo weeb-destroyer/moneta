@@ -176,6 +176,10 @@ abstract class TransactionDto with _$TransactionDto {
 
     /// Identifiers of contacts tagged on this transaction via `public.transaction_contacts`.
     @JsonKey(name: 'transaction_contacts', fromJson: _parseContactIds) @Default(<String>[]) List<String> contactIds,
+
+    /// Optional embedded event reminder attached to this `expense` transaction via `public.reminders`.
+    @JsonKey(name: 'reminders', fromJson: _parseEmbeddedReminder, includeToJson: false)
+    TransactionReminderDto? reminder,
   }) = _TransactionDto;
 
   /// Decodes a [TransactionDto] from a JSON map.
@@ -205,6 +209,9 @@ extension TransactionDtoX on TransactionDto {
       note: note,
       groupId: groupId,
       contactIds: contactIds,
+      reminderAt: reminder?.remindAt,
+      reminderTitle: reminder?.title,
+      reminderStatus: reminder?.status,
       createdBy: createdBy,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -264,6 +271,40 @@ List<String> _parseContactIds(Object? raw) {
     }
   }
   return ids;
+}
+
+/// Embedded reminder snapshot parsed from `public.reminders(title, remind_at, status)` on a transaction row.
+class TransactionReminderDto {
+  /// Creates an embedded transaction reminder snapshot.
+  const TransactionReminderDto({required this.title, required this.remindAt, required this.status});
+
+  /// Event reminder title.
+  final String title;
+
+  /// Scheduled event reminder timestamp.
+  final DateTime remindAt;
+
+  /// Lifecycle status of the reminder.
+  final ReminderStatus status;
+}
+
+/// Parses an embedded PostgREST `reminders(title, remind_at, status)` object or single-element list.
+TransactionReminderDto? _parseEmbeddedReminder(Object? raw) {
+  Map<dynamic, dynamic>? map;
+  if (raw is Map) {
+    map = raw;
+  } else if (raw is List && raw.isNotEmpty && raw.first is Map) {
+    map = raw.first as Map;
+  }
+  if (map == null) return null;
+  final title = map['title'];
+  final remindAtRaw = map['remind_at'];
+  final statusRaw = map['status'];
+  if (title is! String || remindAtRaw is! String) return null;
+  final remindAt = DateTime.tryParse(remindAtRaw);
+  if (remindAt == null) return null;
+  final status = statusRaw == 'completed' ? ReminderStatus.completed : ReminderStatus.pending;
+  return TransactionReminderDto(title: title, remindAt: remindAt, status: status);
 }
 
 /// Serialized participant row returned by the `get_split_expense_participants` RPC.

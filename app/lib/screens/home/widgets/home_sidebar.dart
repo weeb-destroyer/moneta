@@ -69,6 +69,7 @@ String homeSectionLabel(BuildContext context, HomeSection section) {
     HomeSection.ledger => l10n.home_nav_ledger,
     HomeSection.budgets => l10n.home_nav_budgets,
     HomeSection.loans => l10n.home_nav_loans,
+    HomeSection.reminders => l10n.home_nav_reminders,
     HomeSection.settings => l10n.home_nav_settings,
   };
 }
@@ -170,6 +171,7 @@ class _SidebarNavItem extends StatelessWidget {
     HomeSection.ledger => LucideIcons.bookOpen,
     HomeSection.budgets => LucideIcons.pieChart,
     HomeSection.loans => LucideIcons.landmark,
+    HomeSection.reminders => LucideIcons.bellRing,
     HomeSection.settings => LucideIcons.settings,
   };
 }

@@ -76,5 +76,14 @@ abstract class Transaction with _$Transaction {
 
     /// Optional identifiers of contacts tagged on this `expense` or `income` transaction.
     @Default(<String>[]) List<String> contactIds,
+
+    /// Optional scheduled reminder date attached to this `expense` transaction.
+    DateTime? reminderAt,
+
+    /// Optional title of the scheduled reminder attached to this `expense` transaction.
+    String? reminderTitle,
+
+    /// Optional status of the scheduled reminder attached to this `expense` transaction.
+    ReminderStatus? reminderStatus,
   }) = _Transaction;
 }

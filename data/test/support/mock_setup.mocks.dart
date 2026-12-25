@@ -473,6 +473,25 @@ class MockTransactionApiClient extends _i1.Mock
           as _i4.Future<void>);
 
   @override
+  _i4.Future<void> setTransactionReminder({
+    required String? transactionId,
+    DateTime? remindAt,
+    String? title,
+    String? note,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#setTransactionReminder, [], {
+              #transactionId: transactionId,
+              #remindAt: remindAt,
+              #title: title,
+              #note: note,
+            }),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),

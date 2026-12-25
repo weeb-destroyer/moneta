@@ -57,10 +57,16 @@ class TransactionFormDraft {
     this.splitRows = const <TransactionSplitRowDraft>[],
     this.fallbackSplitTitle,
     this.contactIds = const <String>[],
+    this.hasReminder = false,
+    this.reminderAt,
+    this.reminderTitle = '',
   });
 
   /// Maximum allowed character count for [description] after trimming.
   static const int maxDescriptionLength = 200;
+
+  /// Maximum allowed character count for [reminderTitle] after trimming.
+  static const int maxReminderTitleLength = 200;
 
   /// Maximum allowed character count for a split bill's debt title.
   static const int maxSplitTitleLength = 150;
@@ -124,6 +130,25 @@ class TransactionFormDraft {
 
   /// Optional contact IDs tagged on this `expense` or `income` transaction.
   final List<String> contactIds;
+
+  /// Whether an event reminder is enabled for this `expense` transaction.
+  final bool hasReminder;
+
+  /// Scheduled event reminder date when [hasReminder] is enabled.
+  final DateTime? reminderAt;
+
+  /// Optional custom reminder title entered by the user (falls back to [description] or [fallbackSplitTitle]).
+  final String reminderTitle;
+
+  /// Adds [months] calendar months to [base], clamping the day of month to the target month's last day.
+  static DateTime addCalendarMonths(DateTime base, int months) {
+    final totalMonths = (base.year * 12 + (base.month - 1)) + months;
+    final targetYear = totalMonths ~/ 12;
+    final targetMonth = (totalMonths % 12) + 1;
+    final lastDayOfTargetMonth = DateTime(targetYear, targetMonth + 1, 0).day;
+    final clampedDay = base.day <= lastDayOfTargetMonth ? base.day : lastDayOfTargetMonth;
+    return DateTime(targetYear, targetMonth, clampedDay, base.hour, base.minute, base.second);
+  }
 
   /// Computes the equal per-person minor-unit share for [participantCount] others plus the user.
   ///
@@ -263,6 +288,32 @@ class TransactionFormDraft {
   /// Whether [normalizedDescription] exceeds [maxDescriptionLength].
   bool get isDescriptionTooLong => (normalizedDescription?.length ?? 0) > maxDescriptionLength;
 
+  /// Whether an event reminder actively applies to this draft (`expense` only).
+  bool get isReminderActive => hasReminder && type == TransactionType.expense;
+
+  /// Trimmed custom reminder title, or `null` when empty.
+  String? get normalizedReminderTitle {
+    final trimmed = reminderTitle.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Whether [normalizedReminderTitle] exceeds [maxReminderTitleLength].
+  bool get isReminderTitleTooLong => (normalizedReminderTitle?.length ?? 0) > maxReminderTitleLength;
+
+  /// Resolved reminder title using [normalizedReminderTitle], falling back to [normalizedDescription] or category name.
+  String? get resolvedReminderTitle {
+    final raw = normalizedReminderTitle ?? normalizedDescription ?? fallbackSplitTitle?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw.length <= maxReminderTitleLength ? raw : raw.substring(0, maxReminderTitleLength);
+  }
+
+  /// Whether [isReminderActive] satisfies date and title validation rules.
+  bool get isReminderValid {
+    if (!isReminderActive) return true;
+    if (isReminderTitleTooLong) return false;
+    return reminderAt != null && resolvedReminderTitle != null;
+  }
+
   /// Trimmed note string, or `null` when empty.
   String? get normalizedNote {
     final trimmed = note.trim();
@@ -271,7 +322,7 @@ class TransactionFormDraft {
 
   /// Builds a validated [TransactionFormResult], or returns `null` when any rule is violated.
   TransactionFormResult? toResult() {
-    if (isDescriptionTooLong) return null;
+    if (isDescriptionTooLong || !isReminderValid) return null;
     final resolvedWalletId = walletId;
     final resolvedWalletCurrency = walletCurrencyCode?.toUpperCase();
     final amountMinor = parsedAmountMinor;
@@ -369,6 +420,8 @@ class TransactionFormDraft {
         splitShares: shares,
         splitTitle: resolvedSplitTitle,
         contactIds: _normalizedContactIds,
+        reminderAt: isReminderActive ? reminderAt : null,
+        reminderTitle: isReminderActive ? resolvedReminderTitle : null,
       );
     }
 
@@ -394,6 +447,8 @@ class TransactionFormDraft {
       note: normalizedNote,
       initiallyWasSplit: initiallyWasSplit,
       contactIds: _normalizedContactIds,
+      reminderAt: isReminderActive ? reminderAt : null,
+      reminderTitle: isReminderActive ? resolvedReminderTitle : null,
     );
   }
 
@@ -429,6 +484,8 @@ class TransactionFormResult {
     this.splitShares = const <TransactionSplitShareResult>[],
     this.splitTitle,
     this.contactIds = const <String>[],
+    this.reminderAt,
+    this.reminderTitle,
   });
 
   /// Owning ledger identifier.
@@ -487,6 +544,12 @@ class TransactionFormResult {
 
   /// Optional contact IDs tagged on this `expense` or `income` transaction.
   final List<String> contactIds;
+
+  /// Optional scheduled event reminder date attached to this `expense` transaction.
+  final DateTime? reminderAt;
+
+  /// Optional resolved event reminder title attached to this `expense` transaction.
+  final String? reminderTitle;
 
   /// Whether this submission targets the atomic split-expense RPCs.
   bool get requiresSplitRpc => splitShares.isNotEmpty || initiallyWasSplit;

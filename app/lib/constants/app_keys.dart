@@ -14,6 +14,9 @@ abstract final class AppKeys {
 
   /// Widget identities for the loans and debts screen and dialogs.
   static const loans = _LoansKeys();
+
+  /// Widget identities for the reminders screen and form dialog.
+  static const reminders = _RemindersKeys();
 }
 
 /// Stable identities for the login flow.
@@ -358,6 +361,21 @@ class _LedgerKeys {
   /// Identifies the rendered contact tag chip for [contactId] on transaction row [transactionId].
   String transactionTagChip(String transactionId, String contactId) =>
       'ledgerTransactionTagChip_${transactionId}_$contactId';
+
+  /// Identifies the event reminder toggle switch in the transaction form dialog.
+  String get formReminderToggle => 'ledgerTransactionFormReminderToggle';
+
+  /// Identifies the reminder date picker trigger in the transaction form dialog.
+  String get formReminderDateField => 'ledgerTransactionFormReminderDateField';
+
+  /// Identifies the optional reminder title text field in the transaction form dialog.
+  String get formReminderTitleField => 'ledgerTransactionFormReminderTitleField';
+
+  /// Identifies a quick preset chip adding [months] months to the transaction date for the reminder.
+  String formReminderPresetChip(int months) => 'ledgerTransactionFormReminderPreset_$months';
+
+  /// Identifies the rendered reminder chip on transaction row [transactionId].
+  String transactionReminderChip(String transactionId) => 'ledgerTransactionReminderChip_$transactionId';
 }
 
 /// Stable identities for the loans and debts screen and dialogs.
@@ -499,4 +517,58 @@ class _LoansKeys {
 
   /// Identifies the confirm button in delete confirmation dialogs.
   String get deleteConfirmButton => 'loansDeleteConfirmButton';
+}
+
+/// Stable identities for the event reminders screen and dialogs.
+class _RemindersKeys {
+  /// Creates reminder widget identities.
+  const _RemindersKeys();
+
+  /// Identifies the primary button that opens the create-reminder dialog.
+  String get createButton => 'remindersCreateButton';
+
+  /// Identifies the empty-state button that opens the create-reminder dialog.
+  String get emptyCreateButton => 'remindersEmptyCreateButton';
+
+  /// Identifies the filter tab showing pending/upcoming and overdue reminders.
+  String get filterPending => 'remindersFilterPending';
+
+  /// Identifies the filter tab showing completed reminders.
+  String get filterCompleted => 'remindersFilterCompleted';
+
+  /// Identifies the filter tab showing all reminders.
+  String get filterAll => 'remindersFilterAll';
+
+  /// Identifies the rendered card/row for reminder [id].
+  String reminderRow(String id) => 'remindersRow_$id';
+
+  /// Identifies the toggle-complete button for reminder [id].
+  String toggleCompleteButton(String id) => 'remindersToggleComplete_$id';
+
+  /// Identifies the edit button for reminder [id].
+  String editButton(String id) => 'remindersEdit_$id';
+
+  /// Identifies the delete button for reminder [id].
+  String deleteButton(String id) => 'remindersDelete_$id';
+
+  /// Identifies the title input field in the reminder form dialog.
+  String get formTitleField => 'remindersFormTitleField';
+
+  /// Identifies the date picker trigger in the reminder form dialog.
+  String get formDateField => 'remindersFormDateField';
+
+  /// Identifies the note input field in the reminder form dialog.
+  String get formNoteField => 'remindersFormNoteField';
+
+  /// Identifies the cancel button in the reminder form dialog.
+  String get formCancelButton => 'remindersFormCancelButton';
+
+  /// Identifies the submit button in the reminder form dialog.
+  String get formSubmitButton => 'remindersFormSubmitButton';
+
+  /// Identifies the cancel button in the delete-reminder confirmation dialog.
+  String get deleteCancelButton => 'remindersDeleteCancelButton';
+
+  /// Identifies the confirm button in the delete-reminder confirmation dialog.
+  String get deleteConfirmButton => 'remindersDeleteConfirmButton';
 }

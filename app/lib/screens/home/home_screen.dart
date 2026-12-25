@@ -13,6 +13,7 @@ import '../../widgets/widgets.dart';
 import '../ledger/bloc/ledger_bloc.dart';
 import '../ledger/ledger_view.dart';
 import '../loans/loans_view.dart';
+import '../reminders/reminders_view.dart';
 import '../workspace_settings/workspace_settings_view.dart';
 import 'bloc/home_bloc.dart';
 import 'widgets/home_overview_view.dart';
@@ -214,6 +215,7 @@ class _HomeSectionBody extends StatelessWidget {
           HomeSection.overview => const HomeOverviewView(),
           HomeSection.ledger => const LedgerView(),
           HomeSection.loans => const LoansView(),
+          HomeSection.reminders => const RemindersView(),
           HomeSection.settings => const WorkspaceSettingsView(),
           HomeSection.budgets => const SizedBox.shrink(),
         };

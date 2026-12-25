@@ -988,4 +988,97 @@ void main() {
       ),
     ).called(1);
   });
+
+  testWidgets('renders reminder chip on expense row and submits reminder when switch is enabled', (tester) async {
+    final reminderDate = DateTime(now.year + 1, now.month, now.day);
+    final txWithReminder = currentMonthTx.copyWith(
+      id: 'tx-reminder',
+      description: 'Netflix',
+      reminderAt: reminderDate,
+      reminderTitle: 'Netflix renewal',
+      reminderStatus: ReminderStatus.pending,
+    );
+
+    when(
+      transactionRepo.getByLedgerId(
+        ledgerId: ledger.id,
+        startAt: anyNamed('startAt'),
+        endAt: anyNamed('endAt'),
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    ).thenReturn(TaskEither.right([txWithReminder]));
+    when(
+      transactionRepo.create(
+        ledgerId: ledger.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 260000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 260000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: 'Netflix',
+        note: null,
+        contactIds: const <String>[],
+        reminderAt: anyNamed('reminderAt'),
+        reminderTitle: 'Gia hạn Netflix',
+      ),
+    ).thenReturn(TaskEither.right(txWithReminder));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionReminderChip(txWithReminder.id))), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '260000');
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formDescriptionField)), 'Netflix');
+
+    final reminderSwitch = find.byKey(Key(AppKeys.ledger.formReminderToggle));
+    await tester.ensureVisible(reminderSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(reminderSwitch);
+    await tester.pumpAndSettle();
+
+    final titleField = find.byKey(Key(AppKeys.ledger.formReminderTitleField));
+    await tester.ensureVisible(titleField);
+    await tester.pumpAndSettle();
+    await tester.enterText(titleField, 'Gia hạn Netflix');
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.formSubmitButton)));
+    await tester.pumpAndSettle();
+
+    verify(
+      transactionRepo.create(
+        ledgerId: ledger.id,
+        type: TransactionType.expense,
+        transactedAt: anyNamed('transactedAt'),
+        incurredAt: anyNamed('incurredAt'),
+        walletId: walletCash.id,
+        amountMinor: 260000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 260000,
+        categoryId: categoryFood.id,
+        destinationWalletId: null,
+        destinationAmountMinor: null,
+        destinationCurrencyCode: null,
+        description: 'Netflix',
+        note: null,
+        contactIds: const <String>[],
+        reminderAt: anyNamed('reminderAt'),
+        reminderTitle: 'Gia hạn Netflix',
+      ),
+    ).called(1);
+  });
 }

@@ -35,6 +35,8 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   });
 
   /// Updates an existing transaction identified by [id] and returns the updated [Transaction].
@@ -55,6 +57,8 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   });
 
   /// Permanently deletes the transaction identified by [id] and reverses its wallet balance impact.
@@ -79,6 +83,8 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   });
 
   /// Atomically updates an expense and its linked split-bill `lend` + receivable debt rows.
@@ -99,6 +105,8 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
     String? description,
     String? note,
     List<String> contactIds = const <String>[],
+    DateTime? reminderAt,
+    String? reminderTitle,
   });
 
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt rows.

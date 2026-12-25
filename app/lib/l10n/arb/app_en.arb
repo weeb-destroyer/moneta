@@ -631,5 +631,91 @@
         "type": "String"
       }
     }
-  }
+  },
+  "home_nav_reminders": "Events",
+  "ledger_reminderChip": "Reminder: {date}",
+  "@ledger_reminderChip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ledger_form_reminder_label": "Remind event",
+  "ledger_form_reminder_hint": "Track renewal or expiration dates (for example subscriptions)",
+  "ledger_form_reminder_dateLabel": "Reminder date",
+  "ledger_form_reminder_presetMonths": "+{months} mo",
+  "@ledger_form_reminder_presetMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ledger_form_reminder_presetOneYear": "+1 yr",
+  "ledger_form_reminder_titleLabel": "Event title (optional)",
+  "ledger_form_reminder_titleHint": "e.g., Netflix subscription renewal",
+  "ledger_form_reminder_titleHelper": "Leave blank to use the transaction description or category",
+  "ledger_form_reminder_titleTooLong": "Event title must be 200 characters or fewer.",
+  "reminders_title": "Events & Reminders",
+  "reminders_subtitle": "Track upcoming subscription renewals, expiration dates, and important financial milestones.",
+  "reminders_createAction": "Add event",
+  "reminders_createTitle": "New event reminder",
+  "reminders_createSubmit": "Create event",
+  "reminders_editTitle": "Edit event reminder",
+  "reminders_editSubmit": "Save changes",
+  "reminders_deleteTitle": "Delete event?",
+  "reminders_deleteConfirmation": "Are you sure you want to delete \"{title}\"? This will not delete any linked transaction.",
+  "@reminders_deleteConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_deleteConfirm": "Delete",
+  "reminders_form_titleLabel": "Event title",
+  "reminders_form_titleHint": "e.g., iCloud+ renewal",
+  "reminders_form_titleRequired": "Please enter an event title.",
+  "reminders_form_titleTooLong": "Event title must be 200 characters or fewer.",
+  "reminders_form_dateLabel": "Event date",
+  "reminders_form_noteLabel": "Note (optional)",
+  "reminders_form_noteHint": "Add extra details if needed",
+  "reminders_summary_overdue": "Overdue",
+  "reminders_summary_upcomingSoon": "Next 7 days",
+  "reminders_summary_pending": "Active events",
+  "reminders_filter_pending": "Upcoming",
+  "reminders_filter_completed": "Completed",
+  "reminders_filter_all": "All",
+  "reminders_group_overdue": "Overdue",
+  "reminders_group_today": "Today",
+  "reminders_group_upcomingSoon": "Next 7 days",
+  "reminders_group_later": "Later",
+  "reminders_group_completed": "Completed",
+  "reminders_action_markCompleted": "Mark as completed",
+  "reminders_action_markPending": "Mark as pending",
+  "reminders_status_completed": "Completed",
+  "reminders_badge_overdueDays": "Overdue {days}d",
+  "@reminders_badge_overdueDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders_badge_today": "Today",
+  "reminders_badge_inDays": "In {days}d",
+  "@reminders_badge_inDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders_emptyPending": "No upcoming events yet. Toggle reminders on an expense transaction or add an event directly.",
+  "reminders_emptyCompleted": "No completed events yet.",
+  "reminders_loadError": "Could not load event reminders. Please try again.",
+  "reminders_saveError": "Could not save the event reminder. Please try again.",
+  "reminders_deleteError": "Could not delete the event reminder. Please try again.",
+  "reminders_error_invalidTransaction": "Only expense transactions can be linked to an event reminder."
 }

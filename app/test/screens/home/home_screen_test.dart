@@ -128,6 +128,7 @@ void main() {
       expect(find.text(l10n.home_nav_ledger), findsOneWidget);
       expect(find.text(l10n.home_nav_budgets), findsOneWidget);
       expect(find.text(l10n.home_nav_loans), findsOneWidget);
+      expect(find.text(l10n.home_nav_reminders), findsOneWidget);
       expect(find.text(l10n.home_nav_settings), findsOneWidget);
       expect(find.text('Alice Nguyen'), findsOneWidget);
       expect(find.text('alice@moneta.app'), findsOneWidget);

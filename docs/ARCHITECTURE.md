@@ -27,6 +27,7 @@ DTO conversion is invoked by repositories, including pagination/filter mapping a
 | Authentication | `screens/login/` (`LoginScreen`, `LoginBloc`, showcase/sign-in/top-bar widgets) |
 | Home | `screens/home/` (`HomeScreen`, `HomeBloc`, sidebar navigation, top bar with quick create-transaction action, and sign-out) |
 | Ledger | `screens/ledger/` (`LedgerView`, `LedgerBloc`, monthly transaction list defaulting to the current month, and `showTransactionFormDialog`) |
+| Reminders | `screens/reminders/` (`RemindersView`, `RemindersBloc`, timeline-grouped event reminders linked optionally to expenses, and `showReminderFormDialog`) |
 | Workspace settings | `screens/workspace_settings/` (`WorkspaceSettingsView`, `WorkspaceSettingsBloc`, ledgers, categories, and wallets management) |
 | Shared UI | `widgets/` (`AppAdaptiveLayout`, `AppButton`, `AppProgressIndicator`, `GlobalLoadingOverlay`) |
 | Layout tokens | `layout/` (`AppBreakpoint`, `AppWindowSize`, `AppInsets`, `AppGaps`, `AppGapSize`, `AppCorner`, `AppSize`, `AppContentWidth`, `FinancialColors`, `MonetaColors`, `AppFontFamily`, `theme.dart`) |
@@ -42,6 +43,7 @@ DTO conversion is invoked by repositories, including pagination/filter mapping a
 | `wallet` | Active wallets and balances per ledger |
 | `category` | Two-level expense/income categories per ledger |
 | `transaction` | Monthly transaction listing and expense/income/transfer creation |
+| `reminder` | User-owned event reminders optionally linked 1-to-1 to expense transactions |
 
 ## Startup and session lifecycle
 

@@ -3,6 +3,7 @@ export 'category/category.dart';
 export 'contact/contact.dart';
 export 'debt/debt.dart';
 export 'ledger/ledger.dart';
+export 'reminder/reminder.dart';
 export 'session/session.dart';
 export 'settings/settings.dart';
 export 'transaction/transaction.dart';

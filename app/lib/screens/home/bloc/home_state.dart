@@ -14,6 +14,9 @@ enum HomeSection {
   /// Loans and repayments view.
   loans,
 
+  /// Scheduled event reminders view.
+  reminders,
+
   /// Workspace settings (ledgers, categories, and wallets).
   settings,
 }

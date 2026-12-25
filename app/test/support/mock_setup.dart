@@ -19,6 +19,7 @@ export 'mock_setup.mocks.dart';
   MockSpec<TransactionRepository>(),
   MockSpec<ContactRepository>(),
   MockSpec<DebtRepository>(),
+  MockSpec<ReminderRepository>(),
 ])
 void setUpTestMocks() {
   _registerTask<SessionFailure, Unit>(const SessionDefaultFailure());
@@ -45,6 +46,9 @@ void setUpTestMocks() {
   _registerTask<DebtFailure, Unit>(const DebtDefaultFailure());
   _registerTask<DebtFailure, Debt>(const DebtDefaultFailure());
   _registerTask<DebtFailure, List<Debt>>(const DebtDefaultFailure());
+  _registerTask<ReminderFailure, Unit>(const ReminderDefaultFailure());
+  _registerTask<ReminderFailure, Reminder>(const ReminderDefaultFailure());
+  _registerTask<ReminderFailure, List<Reminder>>(const ReminderDefaultFailure());
   provideDummyBuilder<Stream<Either<SessionFailure, SessionStatus>>>((_, _) => const Stream.empty());
 }
 

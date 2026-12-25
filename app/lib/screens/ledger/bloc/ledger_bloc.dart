@@ -200,6 +200,8 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           description: event.description,
           note: event.note,
           contactIds: event.contactIds,
+          reminderAt: event.reminderAt,
+          reminderTitle: event.reminderTitle,
         )
         .run();
 
@@ -251,6 +253,8 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           description: event.description,
           note: event.note,
           contactIds: event.contactIds,
+          reminderAt: event.reminderAt,
+          reminderTitle: event.reminderTitle,
         )
         .run();
 
@@ -361,6 +365,8 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           description: event.description,
           note: event.note,
           contactIds: event.contactIds,
+          reminderAt: event.reminderAt,
+          reminderTitle: event.reminderTitle,
         )
         .run();
 
@@ -410,6 +416,8 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
           description: event.description,
           note: event.note,
           contactIds: event.contactIds,
+          reminderAt: event.reminderAt,
+          reminderTitle: event.reminderTitle,
         )
         .run();
 

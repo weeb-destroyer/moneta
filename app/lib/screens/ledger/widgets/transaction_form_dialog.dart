@@ -113,6 +113,18 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   /// Controller owning the optional transaction note input.
   late final TextEditingController _noteController;
 
+  /// Controller owning the optional event reminder title input.
+  late final TextEditingController _reminderTitleController;
+
+  /// Whether an event reminder is currently toggled on for this `expense` transaction.
+  bool _hasReminder = false;
+
+  /// Scheduled event reminder date when [_hasReminder] is enabled.
+  late DateTime _reminderAt;
+
+  /// Inline validation error for the optional reminder title field.
+  String? _reminderTitleError;
+
   /// Controller owning the inline quick-add contact name input.
   final TextEditingController _newContactController = TextEditingController();
 
@@ -218,6 +230,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       _exchangeRateController = TextEditingController(text: _formatExchangeRateInput(existing.exchangeRate));
       _descriptionController = TextEditingController(text: existing.description ?? '');
       _noteController = TextEditingController(text: existing.note ?? '');
+      _hasReminder = existing.type == TransactionType.expense && existing.reminderAt != null;
+      _reminderAt = existing.reminderAt?.toLocal() ?? TransactionFormDraft.addCalendarMonths(_transactedAt, 1);
+      _reminderTitleController = TextEditingController(text: existing.reminderTitle ?? '');
       _selectedTagContactIds.addAll(existing.contactIds);
       if (existing.type == TransactionType.expense && existing.groupId != null) {
         _waitingForSplitHydration = true;
@@ -239,6 +254,8 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       _exchangeRateController = TextEditingController(text: _defaultExchangeRateText);
       _descriptionController = TextEditingController();
       _noteController = TextEditingController();
+      _reminderAt = TransactionFormDraft.addCalendarMonths(_transactedAt, 1);
+      _reminderTitleController = TextEditingController();
     }
   }
 
@@ -257,6 +274,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     _exchangeRateController.dispose();
     _descriptionController.dispose();
     _noteController.dispose();
+    _reminderTitleController.dispose();
     _newContactController.dispose();
     _newTagContactController.dispose();
     for (final row in _splitRows) {
@@ -488,6 +506,29 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     });
   }
 
+  /// Opens the Material date picker and updates [_reminderAt] while preserving its local time-of-day.
+  Future<void> _pickReminderDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _reminderAt,
+      firstDate: DateTime(_minPickerYear),
+      lastDate: DateTime(now.year + _maxPickerYearOffset, DateTime.december, 31),
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _reminderAt = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _reminderAt.hour,
+        _reminderAt.minute,
+        _reminderAt.second,
+      );
+    });
+  }
+
   /// Validates the current draft and pops a [TransactionFormResult] when valid.
   void _submit({
     required Ledger? ledger,
@@ -523,6 +564,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       ],
       fallbackSplitTitle: categoryName,
       contactIds: _selectedTagContactIds.toList(growable: false),
+      hasReminder: _hasReminder,
+      reminderAt: _hasReminder ? _reminderAt : null,
+      reminderTitle: _reminderTitleController.text,
     );
 
     String? amountError;
@@ -530,6 +574,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     String? exchangeRateError;
     String? destinationWalletError;
     String? descriptionError;
+    String? reminderTitleError;
     String? splitError;
 
     if (draft.parsedAmountMinor == null) {
@@ -537,6 +582,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     }
     if (draft.isDescriptionTooLong) {
       descriptionError = l10n.ledger_form_descriptionTooLong;
+    }
+    if (draft.isReminderActive && draft.isReminderTitleTooLong) {
+      reminderTitleError = l10n.ledger_form_reminder_titleTooLong;
     }
     if (draft.requiresExchangeRate && draft.parsedExchangeRate == null) {
       exchangeRateError = l10n.ledger_form_error_invalidExchangeRate;
@@ -568,6 +616,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         exchangeRateError != null ||
         destinationWalletError != null ||
         descriptionError != null ||
+        reminderTitleError != null ||
         splitError != null) {
       setState(() {
         _amountError = amountError;
@@ -575,6 +624,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         _exchangeRateError = exchangeRateError;
         _destinationWalletError = destinationWalletError;
         _descriptionError = descriptionError;
+        _reminderTitleError = reminderTitleError;
         _splitError = splitError;
       });
       return;
@@ -1140,6 +1190,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                               ],
                               if (_selectedType == TransactionType.expense) ...[
                                 AppGaps.contentBlock,
+                                _buildReminderCard(
+                                  context: context,
+                                  dateFormat: dateFormat,
+                                  isBusy: view.isBusy,
+                                ),
+                                AppGaps.contentBlock,
                                 _buildSplitBillCard(
                                   context: context,
                                   contacts: view.contacts,
@@ -1179,6 +1235,119 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               );
             },
           ),
+    );
+  }
+
+  /// Renders the optional event reminder toggle and configuration card for `expense` transactions.
+  Widget _buildReminderCard({
+    required BuildContext context,
+    required DateFormat dateFormat,
+    required bool isBusy,
+  }) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+    final presetMonths = const <int>[1, 3, 6, 12];
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppCorner.compactControl,
+        border: Border.all(color: colors.outlineVariant, width: _splitCardBorderWidth),
+      ),
+      child: Padding(
+        padding: AppInsets.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.bellRing, size: AppSize.smallIconSize, color: colors.primary),
+                AppGaps.inlineItems,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.ledger_form_reminder_label,
+                        style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                      ),
+                      Text(
+                        l10n.ledger_form_reminder_hint,
+                        style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                AppGaps.inlineItems,
+                Switch(
+                  key: Key(AppKeys.ledger.formReminderToggle),
+                  value: _hasReminder,
+                  onChanged: isBusy
+                      ? null
+                      : (enabled) {
+                          setState(() {
+                            _hasReminder = enabled;
+                            _reminderTitleError = null;
+                          });
+                        },
+                ),
+              ],
+            ),
+            if (_hasReminder) ...[
+              AppGaps.items,
+              _DateFieldButton(
+                key: Key(AppKeys.ledger.formReminderDateField),
+                label: l10n.ledger_form_reminder_dateLabel,
+                formattedDate: dateFormat.format(_reminderAt),
+                onPressed: isBusy ? null : _pickReminderDate,
+              ),
+              AppGaps.items,
+              Wrap(
+                spacing: AppGapSize.inlineItems,
+                runSpacing: AppGapSize.inlineItems,
+                children: [
+                  for (final months in presetMonths)
+                    ActionChip(
+                      key: Key(AppKeys.ledger.formReminderPresetChip(months)),
+                      label: Text(
+                        months == 12
+                            ? l10n.ledger_form_reminder_presetOneYear
+                            : l10n.ledger_form_reminder_presetMonths(months),
+                      ),
+                      onPressed: isBusy
+                          ? null
+                          : () {
+                              setState(() {
+                                _reminderAt = TransactionFormDraft.addCalendarMonths(_transactedAt, months);
+                              });
+                            },
+                    ),
+                ],
+              ),
+              AppGaps.items,
+              TextField(
+                key: Key(AppKeys.ledger.formReminderTitleField),
+                controller: _reminderTitleController,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_reminderTitleError != null) {
+                    setState(() => _reminderTitleError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.ledger_form_reminder_titleLabel,
+                  hintText: l10n.ledger_form_reminder_titleHint,
+                  helperText: l10n.ledger_form_reminder_titleHelper,
+                  errorText: _reminderTitleError,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 

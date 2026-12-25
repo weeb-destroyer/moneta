@@ -73,6 +73,8 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
         description: result.description,
         note: result.note,
         contactIds: result.contactIds,
+        reminderAt: result.reminderAt,
+        reminderTitle: result.reminderTitle,
       ),
     );
     return;
@@ -96,6 +98,8 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
       description: result.description,
       note: result.note,
       contactIds: result.contactIds,
+      reminderAt: result.reminderAt,
+      reminderTitle: result.reminderTitle,
     ),
   );
 }
@@ -130,6 +134,8 @@ Future<void> openEditTransactionDialog(BuildContext context, Transaction transac
         description: result.description,
         note: result.note,
         contactIds: result.contactIds,
+        reminderAt: result.reminderAt,
+        reminderTitle: result.reminderTitle,
       ),
     );
     return;
@@ -153,6 +159,8 @@ Future<void> openEditTransactionDialog(BuildContext context, Transaction transac
       description: result.description,
       note: result.note,
       contactIds: result.contactIds,
+      reminderAt: result.reminderAt,
+      reminderTitle: result.reminderTitle,
     ),
   );
 }
@@ -969,6 +977,46 @@ class _TransactionListRow extends StatelessWidget {
             maxLines: _notePreviewMaxLines,
             overflow: TextOverflow.ellipsis,
             style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+        if (transaction.reminderAt != null) ...[
+          AppGaps.textPair,
+          DecoratedBox(
+            key: Key(AppKeys.ledger.transactionReminderChip(transaction.id)),
+            decoration: BoxDecoration(
+              color: transaction.reminderStatus == ReminderStatus.completed
+                  ? colors.surfaceContainerHighest
+                  : financial.warningContainer,
+              borderRadius: AppCorner.badge,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppGapSize.inlineItems, vertical: AppGapSize.textPair),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    transaction.reminderStatus == ReminderStatus.completed
+                        ? LucideIcons.circleCheck
+                        : LucideIcons.bellRing,
+                    size: AppSize.colorDotSize,
+                    color: transaction.reminderStatus == ReminderStatus.completed
+                        ? colors.onSurfaceVariant
+                        : financial.onWarningContainer,
+                  ),
+                  AppGaps.tightInlineItems,
+                  Text(
+                    l10n.ledger_reminderChip(
+                      DateFormat(l10n.settings_shortDate).format(transaction.reminderAt!.toLocal()),
+                    ),
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: transaction.reminderStatus == ReminderStatus.completed
+                          ? colors.onSurfaceVariant
+                          : financial.onWarningContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
         if (transaction.contactIds.isNotEmpty) ...[

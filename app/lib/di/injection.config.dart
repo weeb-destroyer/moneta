@@ -17,6 +17,7 @@ import 'package:app/screens/home/bloc/home_bloc.dart' as _i94;
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart' as _i978;
 import 'package:app/screens/loans/bloc/loans_bloc.dart' as _i860;
 import 'package:app/screens/login/bloc/login_bloc.dart' as _i563;
+import 'package:app/screens/reminders/bloc/reminders_bloc.dart' as _i160;
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart'
     as _i797;
 import 'package:domain/domain.dart' as _i494;
@@ -42,6 +43,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i563.LoginBloc>(
       () => _i563.LoginBloc(gh<_i494.SessionRepository>()),
+    );
+    gh.factory<_i160.RemindersBloc>(
+      () => _i160.RemindersBloc(gh<_i494.ReminderRepository>()),
     );
     gh.factory<_i398.SettingsBloc>(
       () => _i398.SettingsBloc(gh<_i494.SettingsRepository>()),
