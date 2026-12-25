@@ -1081,4 +1081,46 @@ void main() {
       ),
     ).called(1);
   });
+
+  testWidgets('transfer form keeps stable dialog width when amount suggestion chips disappear', (tester) async {
+    final walletBank = Wallet(
+      id: 'wallet-2',
+      ownerId: 'uid-1',
+      name: 'Bank',
+      type: WalletType.bank,
+      currencyCode: 'VND',
+      openingBalanceMinor: 5000000,
+      currentBalanceMinor: 5000000,
+      sortOrder: 2,
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash, walletBank]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(Key(AppKeys.ledger.formTypeField)),
+        matching: find.text(l10n.transaction_type_transfer),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActionChip), findsWidgets);
+    final dialogFinder = find.byType(AlertDialog);
+    final widthWithChips = tester.getSize(dialogFinder).width;
+
+    await tester.enterText(find.byKey(Key(AppKeys.ledger.formAmountField)), '1500000');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActionChip), findsNothing);
+    final widthWithoutChips = tester.getSize(dialogFinder).width;
+    expect(widthWithoutChips, widthWithChips);
+  });
 }

@@ -800,8 +800,8 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
 
               return AlertDialog(
                 title: Text(_isEditing ? l10n.ledger_editTitle : l10n.ledger_createTitle),
-                content: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppContentWidth.narrow),
+                content: SizedBox(
+                  width: AppContentWidth.narrow,
                   child: view.isBusy && view.ledgers.isEmpty
                       ? const Center(child: CircularProgressIndicator())
                       : SingleChildScrollView(
