@@ -106,17 +106,17 @@ void main() {
 
     expect(bloc.state.selectedMonth, LedgerMonth.current());
     expect(bloc.state.dateBasis, TransactionDateBasis.incurredAt);
+    expect(bloc.state.showAllLedgers, isTrue);
   });
 
   blocTest<LedgerBloc, LedgerState>(
-    'started loads ledgers, categories, wallets, and current-month transactions',
+    'started loads ledgers, categories, wallets, and current-month transactions in all-ledgers mode by default',
     build: () {
       when(ledgerRepo.getAll()).thenReturn(TaskEither.right([ledger1]));
-      when(categoryRepo.getByLedgerId(ledger1.id)).thenReturn(TaskEither.right([categoryFood]));
+      when(categoryRepo.getAll()).thenReturn(TaskEither.right([categoryFood]));
       when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
       when(
-        transactionRepo.getByLedgerId(
-          ledgerId: ledger1.id,
+        transactionRepo.getAll(
           startAt: dec2026.startAt,
           endAt: dec2026.endAt,
           dateBasis: TransactionDateBasis.incurredAt,
@@ -132,7 +132,7 @@ void main() {
           .having((s) => s.error, 'error', isNull),
       isA<LedgerState>()
           .having((s) => s.status, 'status', AppStatus.success)
-          .having((s) => s.selectedLedgerId, 'selectedLedgerId', ledger1.id)
+          .having((s) => s.showAllLedgers, 'showAllLedgers', isTrue)
           .having((s) => s.selectedMonth, 'selectedMonth', dec2026)
           .having((s) => s.transactions, 'transactions', [expenseTx, incomeTx])
           .having((s) => s.totalIncomeBaseMinor, 'income', 5000000)
@@ -160,6 +160,7 @@ void main() {
       selectedMonth: dec2026,
       ledgers: [ledger1],
       selectedLedgerId: ledger1.id,
+      showAllLedgers: false,
       categories: [categoryFood],
       wallets: [walletCash],
       transactions: [expenseTx],
@@ -206,6 +207,7 @@ void main() {
       selectedMonth: dec2026,
       ledgers: [ledger1],
       selectedLedgerId: ledger1.id,
+      showAllLedgers: false,
       categories: [categoryFood],
       wallets: [walletCash],
       transactions: [expenseTx],
@@ -251,6 +253,7 @@ void main() {
       selectedMonth: dec2026,
       ledgers: [ledger1],
       selectedLedgerId: ledger1.id,
+      showAllLedgers: false,
       categories: [categoryFood],
       wallets: [walletCash],
       transactions: [expenseTx],

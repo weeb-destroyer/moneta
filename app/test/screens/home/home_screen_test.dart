@@ -82,9 +82,17 @@ void main() {
     final transactionRepo = MockTransactionRepository();
     final contactRepo = MockContactRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
+    when(categoryRepo.getAll()).thenReturn(TaskEither.right(const <Category>[]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right(wallets ?? [includedWallet, excludedWallet]));
     when(contactRepo.getAll()).thenReturn(TaskEither.right(const <Contact>[]));
+    when(
+      transactionRepo.getAll(
+        startAt: anyNamed('startAt'),
+        endAt: anyNamed('endAt'),
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
     when(
       transactionRepo.getByLedgerId(
         ledgerId: anyNamed('ledgerId'),

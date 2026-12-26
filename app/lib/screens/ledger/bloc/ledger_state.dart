@@ -71,7 +71,7 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
     String? selectedLedgerId,
 
     /// Whether transactions are aggregated across all user ledgers instead of a single ledger.
-    @Default(false) bool showAllLedgers,
+    @Default(true) bool showAllLedgers,
 
     /// Active categories belonging to [selectedLedgerId].
     @Default(<Category>[]) List<Category> categories,
