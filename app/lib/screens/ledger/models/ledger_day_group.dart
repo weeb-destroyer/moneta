@@ -18,6 +18,51 @@ class LedgerDayGroup {
     TransactionDateBasis.incurredAt => tx.incurredAt,
   };
 
+  /// Resolves the timestamp when creating a transaction on [pickedDate].
+  ///
+  /// Uses [now]'s time-of-day when [pickedDate] is today. For other dates, advances 1 minute past the
+  /// latest existing transaction on that day in [existingTransactions] (clamped to `23:59:59`), or defaults
+  /// to `12:00:00` when no transactions exist on that day yet.
+  static DateTime resolveTimestampForDate({
+    required DateTime pickedDate,
+    required List<Transaction> existingTransactions,
+    required TransactionDateBasis dateBasis,
+    DateTime? now,
+  }) {
+    final referenceNow = (now ?? DateTime.now()).toLocal();
+    final targetDay = DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+    final today = DateTime(referenceNow.year, referenceNow.month, referenceNow.day);
+
+    if (targetDay == today) {
+      return DateTime(
+        targetDay.year,
+        targetDay.month,
+        targetDay.day,
+        referenceNow.hour,
+        referenceNow.minute,
+        referenceNow.second,
+      );
+    }
+
+    DateTime? latestInDay;
+    for (final tx in existingTransactions) {
+      final local = _timestampFor(tx, dateBasis).toLocal();
+      if (local.year == targetDay.year && local.month == targetDay.month && local.day == targetDay.day) {
+        if (latestInDay == null || local.isAfter(latestInDay)) {
+          latestInDay = local;
+        }
+      }
+    }
+
+    if (latestInDay == null) {
+      return DateTime(targetDay.year, targetDay.month, targetDay.day, 12);
+    }
+
+    final endOfDay = DateTime(targetDay.year, targetDay.month, targetDay.day, 23, 59, 59);
+    final next = latestInDay.add(const Duration(minutes: 1));
+    return next.isAfter(endOfDay) ? endOfDay : next;
+  }
+
   /// Groups [transactions] by local calendar day of [dateBasis], sorted newest day first.
   static List<LedgerDayGroup> groupTransactions(
     List<Transaction> transactions, {

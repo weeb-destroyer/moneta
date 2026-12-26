@@ -243,11 +243,17 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
         });
       }
     } else {
+      final ledgerState = context.read<LedgerBloc>().state;
       final now = DateTime.now();
-      final cachedDate = context.read<LedgerBloc>().state.lastTransactedAt?.toLocal();
+      final cachedDate = ledgerState.lastTransactedAt?.toLocal();
       final initialDate = cachedDate == null
           ? now
-          : DateTime(cachedDate.year, cachedDate.month, cachedDate.day, now.hour, now.minute, now.second);
+          : LedgerDayGroup.resolveTimestampForDate(
+              pickedDate: cachedDate,
+              existingTransactions: ledgerState.transactions,
+              dateBasis: ledgerState.dateBasis,
+              now: now,
+            );
       _transactedAt = initialDate;
       _incurredAt = initialDate;
       _amountController = TextEditingController();
@@ -473,10 +479,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   }
 
   /// Resolves the effective category ID from [options], preferring [_selectedCategoryId] then [fallbackCategoryId].
-  String? _resolveCategoryId(
-    List<({Category category, String displayName})> options, {
-    String? fallbackCategoryId,
-  }) {
+  String? _resolveCategoryId(List<({Category category, String displayName})> options, {String? fallbackCategoryId}) {
     if (options.isEmpty) return null;
     final preferredId = _selectedCategoryId ?? fallbackCategoryId;
     for (final option in options) {
@@ -497,15 +500,36 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     );
     if (picked == null || !mounted) return;
 
-    final updated = DateTime(picked.year, picked.month, picked.day, initial.hour, initial.minute, initial.second);
+    final ledgerState = context.read<LedgerBloc>().state;
     setState(() {
       if (isTransacted) {
-        _transactedAt = updated;
+        _transactedAt = _isEditing
+            ? DateTime(picked.year, picked.month, picked.day, initial.hour, initial.minute, initial.second)
+            : LedgerDayGroup.resolveTimestampForDate(
+                pickedDate: picked,
+                existingTransactions: ledgerState.transactions,
+                dateBasis: TransactionDateBasis.transactedAt,
+                now: now,
+              );
         if (!_incurredCustomized) {
-          _incurredAt = updated;
+          _incurredAt = _isEditing
+              ? _transactedAt
+              : LedgerDayGroup.resolveTimestampForDate(
+                  pickedDate: picked,
+                  existingTransactions: ledgerState.transactions,
+                  dateBasis: TransactionDateBasis.incurredAt,
+                  now: now,
+                );
         }
       } else {
-        _incurredAt = updated;
+        _incurredAt = _isEditing
+            ? DateTime(picked.year, picked.month, picked.day, initial.hour, initial.minute, initial.second)
+            : LedgerDayGroup.resolveTimestampForDate(
+                pickedDate: picked,
+                existingTransactions: ledgerState.transactions,
+                dateBasis: TransactionDateBasis.incurredAt,
+                now: now,
+              );
         _incurredCustomized = true;
       }
     });
@@ -1192,11 +1216,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                               ],
                               if (_selectedType == TransactionType.expense) ...[
                                 AppGaps.contentBlock,
-                                _buildReminderCard(
-                                  context: context,
-                                  dateFormat: dateFormat,
-                                  isBusy: view.isBusy,
-                                ),
+                                _buildReminderCard(context: context, dateFormat: dateFormat, isBusy: view.isBusy),
                                 AppGaps.contentBlock,
                                 _buildSplitBillCard(
                                   context: context,
@@ -1241,11 +1261,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
   }
 
   /// Renders the optional event reminder toggle and configuration card for `expense` transactions.
-  Widget _buildReminderCard({
-    required BuildContext context,
-    required DateFormat dateFormat,
-    required bool isBusy,
-  }) {
+  Widget _buildReminderCard({required BuildContext context, required DateFormat dateFormat, required bool isBusy}) {
     final l10n = context.l10n;
     final colors = context.colorScheme;
     final presetMonths = const <int>[1, 3, 6, 12];
