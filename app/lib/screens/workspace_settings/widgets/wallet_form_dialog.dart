@@ -302,10 +302,11 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
                       },
               ),
               AppGaps.contentBlock,
-              TextField(
+              AppAmountField(
                 key: Key(AppKeys.workspaceSettings.walletOpeningBalanceField),
                 controller: _openingBalanceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                currencyCode: _selectedCurrencyCode,
+                allowNegative: true,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
                 onChanged: (_) {
@@ -313,15 +314,12 @@ class _WalletFormDialogState extends State<_WalletFormDialog> {
                     setState(() => _openingBalanceError = null);
                   }
                 },
-                decoration: InputDecoration(
-                  labelText: l10n.settings_wallets_openingBalanceLabel,
-                  hintText: l10n.settings_wallets_openingBalanceHint,
-                  helperText: widget.mode == WalletFormMode.edit ? l10n.settings_wallets_openingBalanceEditHint : null,
-                  helperMaxLines: _helperMaxLines,
-                  errorText: _openingBalanceError,
-                  suffixText: _selectedCurrencyCode,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.settings_wallets_openingBalanceLabel,
+                hintText: l10n.settings_wallets_openingBalanceHint,
+                helperText: widget.mode == WalletFormMode.edit ? l10n.settings_wallets_openingBalanceEditHint : null,
+                helperMaxLines: _helperMaxLines,
+                errorText: _openingBalanceError,
+                suffixText: _selectedCurrencyCode,
               ),
               AppGaps.contentBlock,
               SwitchListTile(

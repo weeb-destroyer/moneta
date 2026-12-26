@@ -407,20 +407,17 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
                   ),
                   if (!_isEditing) ...[
                     AppGaps.contentBlock,
-                    TextField(
+                    AppAmountField(
                       key: Key(AppKeys.loans.formAmountField),
                       controller: _amountController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      currencyCode: activeCurrency,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
                         if (_amountError != null) setState(() => _amountError = null);
                       },
-                      decoration: InputDecoration(
-                        labelText: l10n.loans_form_amountLabel,
-                        suffixText: activeCurrency,
-                        errorText: _amountError,
-                        border: const OutlineInputBorder(),
-                      ),
+                      labelText: l10n.loans_form_amountLabel,
+                      suffixText: activeCurrency,
+                      errorText: _amountError,
                     ),
                     AppGaps.contentBlock,
                     SwitchListTile(

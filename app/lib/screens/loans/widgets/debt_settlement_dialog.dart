@@ -239,33 +239,27 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
                     style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   AppGaps.contentBlock,
-                  TextField(
+                  AppAmountField(
                     key: Key(AppKeys.loans.settlementPrincipalField),
                     controller: _principalController,
+                    currencyCode: currency,
                     autofocus: true,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) {
                       if (_principalError != null) setState(() => _principalError = null);
                     },
-                    decoration: InputDecoration(
-                      labelText: l10n.loans_settlement_principalLabel,
-                      suffixText: currency,
-                      errorText: _principalError,
-                      border: const OutlineInputBorder(),
-                    ),
+                    labelText: l10n.loans_settlement_principalLabel,
+                    suffixText: currency,
+                    errorText: _principalError,
                   ),
                   AppGaps.contentBlock,
-                  TextField(
+                  AppAmountField(
                     key: Key(AppKeys.loans.settlementInterestField),
                     controller: _interestController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    currencyCode: currency,
                     onChanged: (_) => setState(() => _interestError = null),
-                    decoration: InputDecoration(
-                      labelText: l10n.loans_settlement_interestLabel,
-                      suffixText: currency,
-                      errorText: _interestError,
-                      border: const OutlineInputBorder(),
-                    ),
+                    labelText: l10n.loans_settlement_interestLabel,
+                    suffixText: currency,
+                    errorText: _interestError,
                   ),
                   AppGaps.contentBlock,
                   SwitchListTile(

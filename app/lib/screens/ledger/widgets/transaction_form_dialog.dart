@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../constants/constants.dart';
+import '../../../extensions/extensions.dart';
 import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
 import '../../../models/models.dart';
@@ -296,7 +297,10 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     if (participants.isNotEmpty) {
       final othersTotal = participants.fold<int>(0, (sum, p) => sum + p.amountMinor);
       final totalMinor = existing.amountMinor + othersTotal;
-      _amountController.text = formatMinorAmountForInput(totalMinor, existing.currencyCode);
+      final formattedTotal = AmountInputFormatter(
+        currencyCode: existing.currencyCode,
+      ).formatText(formatMinorAmountForInput(totalMinor, existing.currencyCode));
+      _amountController.setTextIfChanged(formattedTotal);
       for (final participant in participants) {
         _splitRows.add(
           _SplitParticipantRowState(
@@ -372,10 +376,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       return;
     }
 
-    final formatted = formatMinorAmountForInput(equalShareMinor, currency);
+    final rawFormatted = formatMinorAmountForInput(equalShareMinor, currency);
+    final formatted = AmountInputFormatter(currencyCode: currency).formatText(rawFormatted);
     setState(() {
       for (final row in _splitRows) {
-        row.amountController.text = formatted;
+        row.amountController.setTextIfChanged(formatted);
       }
       _splitError = null;
     });
@@ -877,11 +882,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                       },
                               ),
                               AppGaps.contentBlock,
-                              TextField(
+                              AppAmountField(
                                 key: Key(AppKeys.ledger.formAmountField),
                                 controller: _amountController,
+                                currencyCode: sourceWallet?.currencyCode,
                                 autofocus: true,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textInputAction: TextInputAction.next,
                                 onChanged: (_) {
                                   setState(() {
@@ -891,15 +896,12 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                     }
                                   });
                                 },
-                                decoration: InputDecoration(
-                                  labelText: isSplitActive
-                                      ? l10n.ledger_form_split_totalAmountLabel
-                                      : l10n.ledger_form_amountLabel,
-                                  hintText: l10n.ledger_form_amountHint,
-                                  suffixText: sourceWallet?.currencyCode,
-                                  errorText: _amountError,
-                                  border: const OutlineInputBorder(),
-                                ),
+                                labelText: isSplitActive
+                                    ? l10n.ledger_form_split_totalAmountLabel
+                                    : l10n.ledger_form_amountLabel,
+                                hintText: l10n.ledger_form_amountHint,
+                                suffixText: sourceWallet?.currencyCode,
+                                errorText: _amountError,
                               ),
                               if (sourceWallet != null) ...[
                                 Builder(
@@ -922,10 +924,13 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                               onPressed: view.isBusy
                                                   ? null
                                                   : () {
-                                                      final formatted = formatMinorAmountForInput(
+                                                      final rawFormatted = formatMinorAmountForInput(
                                                         minor,
                                                         sourceWallet.currencyCode,
                                                       );
+                                                      final formatted = AmountInputFormatter(
+                                                        currencyCode: sourceWallet.currencyCode,
+                                                      ).formatText(rawFormatted);
                                                       _amountController.value = TextEditingValue(
                                                         text: formatted,
                                                         selection: TextSelection.collapsed(offset: formatted.length),
@@ -1049,23 +1054,20 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                   ),
                                 if (needsDestinationAmount) ...[
                                   AppGaps.contentBlock,
-                                  TextField(
+                                  AppAmountField(
                                     key: Key(AppKeys.ledger.formDestinationAmountField),
                                     controller: _destinationAmountController,
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    currencyCode: destinationWallet.currencyCode,
                                     textInputAction: TextInputAction.next,
                                     onChanged: (_) {
                                       if (_destinationAmountError != null) {
                                         setState(() => _destinationAmountError = null);
                                       }
                                     },
-                                    decoration: InputDecoration(
-                                      labelText: l10n.ledger_form_destinationAmountLabel,
-                                      hintText: l10n.ledger_form_amountHint,
-                                      suffixText: destinationWallet.currencyCode,
-                                      errorText: _destinationAmountError,
-                                      border: const OutlineInputBorder(),
-                                    ),
+                                    labelText: l10n.ledger_form_destinationAmountLabel,
+                                    hintText: l10n.ledger_form_amountHint,
+                                    suffixText: destinationWallet.currencyCode,
+                                    errorText: _destinationAmountError,
                                   ),
                                 ],
                               ] else ...[
@@ -1711,19 +1713,16 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                     AppGaps.inlineItems,
                     SizedBox(
                       width: _splitAmountFieldWidth,
-                      child: TextField(
+                      child: AppAmountField(
                         key: Key(AppKeys.ledger.formSplitParticipantAmountField(i)),
                         controller: _splitRows[i].amountController,
+                        currencyCode: currency.isEmpty ? null : currency,
                         enabled: !isBusy && !_isSplitSettledLocked,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         textInputAction: TextInputAction.next,
                         onChanged: (_) => setState(() => _splitError = null),
-                        decoration: InputDecoration(
-                          labelText: l10n.ledger_form_split_shareLabel,
-                          hintText: l10n.ledger_form_amountHint,
-                          suffixText: currency.isEmpty ? null : currency,
-                          border: const OutlineInputBorder(),
-                        ),
+                        labelText: l10n.ledger_form_split_shareLabel,
+                        hintText: l10n.ledger_form_amountHint,
+                        suffixText: currency.isEmpty ? null : currency,
                       ),
                     ),
                     IconButton(

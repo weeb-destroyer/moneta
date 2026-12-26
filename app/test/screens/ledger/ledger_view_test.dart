@@ -7,6 +7,7 @@ import 'package:app/screens/home/home_screen.dart';
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
 import 'package:app/screens/ledger/models/models.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
+import 'package:app/widgets/widgets.dart';
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter/material.dart';
@@ -837,12 +838,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<TextField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(0)))).controller?.text,
-      '100000',
+      tester.widget<AppAmountField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(0)))).controller.text,
+      '100.000',
     );
     expect(
-      tester.widget<TextField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(1)))).controller?.text,
-      '100000',
+      tester.widget<AppAmountField>(find.byKey(Key(AppKeys.ledger.formSplitParticipantAmountField(1)))).controller.text,
+      '100.000',
     );
 
     // Submit the split bill.
