@@ -225,9 +225,13 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
       shape: const RoundedRectangleBorder(borderRadius: AppCorner.bottomSheet),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: colorScheme.surfaceContainerLow,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(borderRadius: AppCorner.dialog),
       titleTextStyle: textTheme.titleLarge,
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: colorScheme.surfaceContainerLowest,
+      shape: const RoundedRectangleBorder(borderRadius: AppCorner.dialog),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow)),

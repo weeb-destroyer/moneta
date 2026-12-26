@@ -63,4 +63,14 @@ void main() {
     );
     expect(lightFinancial.copyWith(positive: MonetaColors.primary600).positive, MonetaColors.primary600);
   });
+
+  test('dialogTheme background matches card surfaceContainerLowest in light and dark themes', () {
+    final lightTheme = light();
+    final darkTheme = dark();
+
+    expect(lightTheme.dialogTheme.backgroundColor, lightTheme.colorScheme.surfaceContainerLowest);
+    expect(darkTheme.dialogTheme.backgroundColor, darkTheme.colorScheme.surfaceContainerLowest);
+    expect(lightTheme.datePickerTheme.backgroundColor, lightTheme.colorScheme.surfaceContainerLowest);
+    expect(darkTheme.datePickerTheme.backgroundColor, darkTheme.colorScheme.surfaceContainerLowest);
+  });
 }
