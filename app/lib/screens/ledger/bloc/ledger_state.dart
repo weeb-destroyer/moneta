@@ -108,6 +108,12 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Whether [recentTransactions] is currently being loaded.
     @Default(false) bool isLoadingRecentTransactions,
+
+    /// Active categories across all user ledgers used by Overview reports.
+    @Default(<Category>[]) List<Category> allCategories,
+
+    /// Independent ledger filter for Overview income/expense reports (`null` means all ledgers).
+    String? overviewLedgerId,
   }) = _LedgerState;
 
   /// Builds the lookup key for [lastCategoryIds] scoped to [ledgerId] and [type].
@@ -148,6 +154,38 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
     final currencies = ledgers.map((ledger) => ledger.baseCurrencyCode.toUpperCase()).toSet();
     if (currencies.length == 1) return currencies.first;
     return null;
+  }
+
+  /// Base currency code across all user ledgers, or `null` when ledgers use different currencies.
+  String? get allLedgersSummaryCurrencyCode {
+    final currencies = ledgers.map((ledger) => ledger.baseCurrencyCode.toUpperCase()).toSet();
+    if (currencies.length == 1) return currencies.first;
+    return null;
+  }
+
+  /// Base currency code for Overview expense donut chart, or `null` when all-ledgers mode mixes currencies.
+  String? get overviewSummaryCurrencyCode {
+    final targetId = overviewLedgerId;
+    if (targetId != null) {
+      final ledger = ledgerById[targetId];
+      if (ledger != null) return ledger.baseCurrencyCode;
+    }
+    return allLedgersSummaryCurrencyCode;
+  }
+
+  /// Recent 6-month transactions filtered by [overviewLedgerId] (`null` includes all ledgers).
+  List<Transaction> get overviewRecentTransactions {
+    final targetId = overviewLedgerId;
+    if (targetId == null) return recentTransactions;
+    return recentTransactions.where((tx) => tx.ledgerId == targetId).toList(growable: false);
+  }
+
+  /// Categories available to Overview reports, filtered by [overviewLedgerId] when set.
+  List<Category> get overviewCategories {
+    final source = allCategories.isNotEmpty ? allCategories : categories;
+    final targetId = overviewLedgerId;
+    if (targetId == null) return source;
+    return source.where((category) => category.ledgerId == targetId).toList(growable: false);
   }
 
   /// Sum of income transactions in [transactions] expressed in base-currency minor units.

@@ -119,4 +119,7 @@ abstract class LedgerEvent with _$LedgerEvent {
 
   /// Loads transactions across the last 6 calendar months for the overview cash-flow bar chart.
   const factory LedgerEvent.recentTransactionsRequested() = _LedgerRecentTransactionsRequested;
+
+  /// Selects the ledger scope (`null` for all ledgers) for the Overview income/expense reports.
+  const factory LedgerEvent.overviewLedgerSelected(String? ledgerId) = _LedgerOverviewLedgerSelected;
 }

@@ -125,7 +125,7 @@ class _MonthlyCashFlowBarCardState extends State<MonthlyCashFlowBarCard> {
       selector: (state) => (
         recentTransactions: state.recentTransactions,
         dateBasis: state.dateBasis,
-        summaryCurrencyCode: state.summaryCurrencyCode,
+        summaryCurrencyCode: state.allLedgersSummaryCurrencyCode,
         isLoading: state.isLoadingRecentTransactions,
       ),
       builder: (context, view) {

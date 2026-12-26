@@ -4,6 +4,7 @@ import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/layout/layout.dart';
 import 'package:app/screens/home/bloc/home_bloc.dart';
 import 'package:app/screens/home/home_screen.dart';
+import 'package:app/screens/home/widgets/home_sidebar.dart';
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
 import 'package:app/screens/ledger/models/models.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
@@ -204,7 +205,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
@@ -234,7 +235,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     // Open month picker dialog.
@@ -278,7 +279,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     clearInteractions(transactionRepo);
@@ -327,7 +328,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(workTx.id))), findsOneWidget);
@@ -415,7 +416,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
@@ -456,7 +457,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
@@ -513,7 +514,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.editTransactionButton(currentMonthTx.id))));
@@ -549,7 +550,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
@@ -572,7 +573,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
@@ -603,7 +604,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     expect(find.text('Cho vay tiền nhà'), findsOneWidget);
@@ -693,7 +694,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     final day1HeaderFinder = find.byKey(Key(AppKeys.ledger.dayGroupHeader(day1)));
@@ -759,7 +760,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     // Default view groups by incurredAt.
@@ -811,7 +812,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.home.createTransactionButton)));
@@ -898,7 +899,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(settledSplitTx.id))));
@@ -942,7 +943,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     expect(find.byKey(Key(AppKeys.ledger.transactionTagChip(taggedTx.id, contactAn.id))), findsOneWidget);
@@ -1039,7 +1040,7 @@ void main() {
     await pumpHome(tester);
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-    await tester.tap(find.text(l10n.home_nav_ledger));
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
     expect(find.byKey(Key(AppKeys.ledger.transactionReminderChip(txWithReminder.id))), findsOneWidget);

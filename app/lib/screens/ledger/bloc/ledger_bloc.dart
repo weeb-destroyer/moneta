@@ -50,6 +50,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerSplitExpenseUpdated>(_onSplitExpenseUpdated);
     on<_LedgerSplitExpenseDeleted>(_onSplitExpenseDeleted);
     on<_LedgerRecentTransactionsRequested>(_onRecentTransactionsRequested);
+    on<_LedgerOverviewLedgerSelected>(_onOverviewLedgerSelected);
   }
 
   /// Loads ledgers (bootstrapping a default personal ledger when empty) and the active month's data.
@@ -464,13 +465,18 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     );
   }
 
-  /// Loads transactions for the last 6 calendar months without disturbing the active month's list state.
+  /// Updates the independent ledger filter used by Overview income/expense reports.
+  void _onOverviewLedgerSelected(_LedgerOverviewLedgerSelected event, Emitter<LedgerState> emit) {
+    if (state.overviewLedgerId == event.ledgerId) return;
+    emit(state.copyWith(overviewLedgerId: event.ledgerId));
+  }
+
+  /// Loads transactions for the last 6 calendar months across all ledgers for Overview reports.
   Future<void> _onRecentTransactionsRequested(
     _LedgerRecentTransactionsRequested event,
     Emitter<LedgerState> emit,
   ) async {
-    final activeLedgerId = state.selectedLedgerId;
-    if (!state.showAllLedgers && activeLedgerId == null) return;
+    if (state.ledgers.isEmpty) return;
 
     final endMonth = LedgerMonth.current();
     var startMonth = endMonth;
@@ -480,22 +486,29 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
 
     emit(state.copyWith(isLoadingRecentTransactions: true));
 
-    final result = state.showAllLedgers
-        ? await _transactionRepository
-              .getAll(startAt: startMonth.startAt, endAt: endMonth.endAt, dateBasis: state.dateBasis)
-              .run()
-        : await _transactionRepository
-              .getByLedgerId(
-                ledgerId: activeLedgerId!,
-                startAt: startMonth.startAt,
-                endAt: endMonth.endAt,
-                dateBasis: state.dateBasis,
-              )
-              .run();
+    final transactionsFuture = _transactionRepository
+        .getAll(startAt: startMonth.startAt, endAt: endMonth.endAt, dateBasis: state.dateBasis)
+        .run();
+    final categoriesFuture = state.allCategories.isEmpty ? _categoryRepository.getAll().run() : null;
+
+    final result = await transactionsFuture;
+    final categoriesResult = categoriesFuture == null ? null : await categoriesFuture;
+    final nextAllCategories = categoriesResult?.fold((_) => state.allCategories, (value) => value);
 
     result.fold(
-      (_) => emit(state.copyWith(isLoadingRecentTransactions: false)),
-      (transactions) => emit(state.copyWith(recentTransactions: transactions, isLoadingRecentTransactions: false)),
+      (_) => emit(
+        state.copyWith(
+          isLoadingRecentTransactions: false,
+          allCategories: nextAllCategories ?? state.allCategories,
+        ),
+      ),
+      (transactions) => emit(
+        state.copyWith(
+          recentTransactions: transactions,
+          isLoadingRecentTransactions: false,
+          allCategories: nextAllCategories ?? state.allCategories,
+        ),
+      ),
     );
   }
 
@@ -718,13 +731,15 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       return;
     }
 
+    final loadedCategories = categoriesResult.fold((_) => const <Category>[], (value) => value);
     emit(
       state.copyWith(
         status: AppStatus.success,
         error: null,
         ledgers: ledgers,
         showAllLedgers: true,
-        categories: categoriesResult.fold((_) => const <Category>[], (value) => value),
+        categories: loadedCategories,
+        allCategories: loadedCategories,
         wallets: walletsResult.fold((_) => const <Wallet>[], (value) => value),
         contacts: contactsResult.fold((_) => state.contacts, (value) => value),
         transactions: transactionsResult.fold((_) => const <Transaction>[], (value) => value),

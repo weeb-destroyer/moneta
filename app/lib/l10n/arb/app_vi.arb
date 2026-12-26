@@ -717,5 +717,6 @@
   "reminders_loadError": "Không thể tải danh sách sự kiện. Vui lòng thử lại.",
   "reminders_saveError": "Không thể lưu sự kiện. Vui lòng thử lại.",
   "reminders_deleteError": "Không thể xóa sự kiện. Vui lòng thử lại.",
-  "reminders_error_invalidTransaction": "Chỉ giao dịch chi tiêu mới có thể gắn lịch nhắc sự kiện."
+  "reminders_error_invalidTransaction": "Chỉ giao dịch chi tiêu mới có thể gắn lịch nhắc sự kiện.",
+  "home_overview_reportsTitle": "Báo cáo thu chi"
 }

@@ -15,6 +15,7 @@ import '../../../widgets/widgets.dart';
 import '../../ledger/bloc/ledger_bloc.dart';
 import '../../ledger/models/models.dart';
 import '../models/models.dart';
+import 'overview_ledger_dropdown.dart';
 
 /// Hairline thickness for card borders and legend dividers.
 const _hairlineWidth = 1.0;
@@ -114,10 +115,10 @@ class _ExpenseCategoryDonutCardState extends State<ExpenseCategoryDonutCard> {
       })
     >(
       selector: (state) => (
-        recentTransactions: state.recentTransactions,
+        recentTransactions: state.overviewRecentTransactions,
         dateBasis: state.dateBasis,
-        categories: state.categories,
-        summaryCurrencyCode: state.summaryCurrencyCode,
+        categories: state.overviewCategories,
+        summaryCurrencyCode: state.overviewSummaryCurrencyCode,
         isLoading: state.isLoading || state.isLoadingRecentTransactions,
       ),
       builder: (context, view) {
@@ -199,7 +200,11 @@ class _ExpenseCategoryDonutCardState extends State<ExpenseCategoryDonutCard> {
                         ],
                       ),
                     ),
-                    if (view.isLoading) const AppProgressIndicator(),
+                    if (view.isLoading) ...[
+                      const AppProgressIndicator(),
+                      AppGaps.inlineControl,
+                    ],
+                    OverviewLedgerDropdown(selectorKey: Key(AppKeys.home.overviewExpenseLedgerSelector)),
                   ],
                 ),
                 AppGaps.sections,

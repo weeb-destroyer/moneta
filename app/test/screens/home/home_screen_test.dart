@@ -7,6 +7,7 @@ import 'package:app/layout/layout.dart';
 import 'package:app/screens/home/bloc/home_bloc.dart';
 import 'package:app/screens/home/home_screen.dart';
 import 'package:app/screens/home/widgets/home_overview_view.dart';
+import 'package:app/screens/home/widgets/home_sidebar.dart';
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
 import 'package:app/screens/workspace_settings/workspace_settings_view.dart';
@@ -133,7 +134,7 @@ void main() {
 
       final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
       expect(find.text(l10n.home_nav_overview), findsNWidgets(2));
-      expect(find.text(l10n.home_nav_ledger), findsOneWidget);
+      expect(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)), findsOneWidget);
       expect(find.text(l10n.home_nav_budgets), findsOneWidget);
       expect(find.text(l10n.home_nav_loans), findsOneWidget);
       expect(find.text(l10n.home_nav_reminders), findsOneWidget);
@@ -291,6 +292,146 @@ void main() {
       });
     }
   }
+
+  testWidgets('overview reports default to all ledgers and filter independently when selecting a ledger', (
+    tester,
+  ) async {
+    await _setViewport(tester, const Size(1440, 900));
+    final now = DateTime.now();
+    final ledger2 = Ledger(
+      id: 'ledger-2',
+      ownerId: 'uid-123',
+      name: 'Công việc',
+      baseCurrencyCode: 'VND',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final catPersonal = Category(
+      id: 'cat-personal',
+      ledgerId: sampleLedger.id,
+      name: 'Ăn uống',
+      type: CategoryType.expense,
+      sortOrder: 1,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final catWork = Category(
+      id: 'cat-work',
+      ledgerId: ledger2.id,
+      name: 'Đi lại',
+      type: CategoryType.expense,
+      sortOrder: 1,
+      isSystem: false,
+      isArchived: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final txPersonal = Transaction(
+      id: 'tx-personal',
+      ledgerId: sampleLedger.id,
+      type: TransactionType.expense,
+      transactedAt: now,
+      incurredAt: now,
+      walletId: includedWallet.id,
+      amountMinor: 100000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 100000,
+      categoryId: catPersonal.id,
+      createdBy: 'uid-123',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+    final txWork = Transaction(
+      id: 'tx-work',
+      ledgerId: ledger2.id,
+      type: TransactionType.expense,
+      transactedAt: now,
+      incurredAt: now,
+      walletId: includedWallet.id,
+      amountMinor: 250000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 250000,
+      categoryId: catWork.id,
+      createdBy: 'uid-123',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    );
+
+    final sessionRepo = MockSessionRepository();
+    when(sessionRepo.getCurrent()).thenReturn(TaskEither.right(activeSession));
+    when(sessionRepo.revoke()).thenReturn(TaskEither.right(unit));
+
+    await _registerTestBlocs(
+      homeFactory: () => HomeBloc(sessionRepo),
+      settingsFactory: createSettingsBloc,
+      ledgerFactory: () {
+        final ledgerRepo = MockLedgerRepository();
+        final categoryRepo = MockCategoryRepository();
+        final walletRepo = MockWalletRepository();
+        final transactionRepo = MockTransactionRepository();
+        final contactRepo = MockContactRepository();
+        when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger, ledger2]));
+        when(categoryRepo.getAll()).thenReturn(TaskEither.right([catPersonal, catWork]));
+        when(walletRepo.getAll()).thenReturn(TaskEither.right([includedWallet]));
+        when(contactRepo.getAll()).thenReturn(TaskEither.right(const <Contact>[]));
+        when(
+          transactionRepo.getAll(
+            startAt: anyNamed('startAt'),
+            endAt: anyNamed('endAt'),
+            dateBasis: anyNamed('dateBasis'),
+          ),
+        ).thenReturn(TaskEither.right([txPersonal, txWork]));
+        return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo);
+      },
+    );
+
+    await pumpWithLanguage(
+      tester,
+      MaterialApp(
+        locale: const Locale('vi'),
+        theme: light(),
+        darkTheme: dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final expenseCard = find.byKey(Key(AppKeys.home.overviewExpenseChartCard));
+
+    expect(find.byKey(Key(AppKeys.home.overviewExpenseLedgerSelector)), findsOneWidget);
+    expect(find.descendant(of: expenseCard, matching: find.text('Ăn uống')), findsOneWidget);
+    expect(find.descendant(of: expenseCard, matching: find.text('Đi lại')), findsOneWidget);
+
+    final expenseDropdown = tester.widget<DropdownMenu<String?>>(
+      find.descendant(
+        of: find.byKey(Key(AppKeys.home.overviewExpenseLedgerSelector)),
+        matching: find.byType(DropdownMenu<String?>),
+      ),
+    );
+    expenseDropdown.onSelected?.call(ledger2.id);
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: expenseCard, matching: find.text('Ăn uống')), findsNothing);
+    expect(find.descendant(of: expenseCard, matching: find.text('Đi lại')), findsOneWidget);
+
+    final updatedExpenseDropdown = tester.widget<DropdownMenu<String?>>(
+      find.descendant(
+        of: find.byKey(Key(AppKeys.home.overviewExpenseLedgerSelector)),
+        matching: find.byType(DropdownMenu<String?>),
+      ),
+    );
+    updatedExpenseDropdown.onSelected?.call(null);
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: expenseCard, matching: find.text('Ăn uống')), findsOneWidget);
+    expect(find.descendant(of: expenseCard, matching: find.text('Đi lại')), findsOneWidget);
+  });
 }
 
 /// Configures the test viewport size and restores it after each test.

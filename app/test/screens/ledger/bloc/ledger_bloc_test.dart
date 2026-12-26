@@ -947,4 +947,67 @@ void main() {
           .having((s) => s.transactions, 'transactions', isEmpty),
     ],
   );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'overviewLedgerSelected filters overview reports independently without changing ledger tab scope',
+    build: buildBloc,
+    seed: () {
+      final ledger2 = Ledger(
+        id: 'ledger-2',
+        ownerId: 'uid-1',
+        name: 'Work',
+        baseCurrencyCode: 'USD',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      final categoryWork = Category(
+        id: 'cat-work',
+        ledgerId: 'ledger-2',
+        name: 'Travel',
+        type: CategoryType.expense,
+        sortOrder: 1,
+        isSystem: false,
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      final workExpenseTx = expenseTx.copyWith(
+        id: 'tx-work',
+        ledgerId: 'ledger-2',
+        categoryId: 'cat-work',
+        currencyCode: 'USD',
+        amountMinor: 5000,
+        baseAmountMinor: 5000,
+      );
+      return LedgerState(
+        status: AppStatus.success,
+        selectedMonth: dec2026,
+        ledgers: [ledger1, ledger2],
+        selectedLedgerId: ledger1.id,
+        showAllLedgers: false,
+        allCategories: [categoryFood, categoryWork],
+        recentTransactions: [expenseTx, workExpenseTx],
+      );
+    },
+    act: (bloc) {
+      bloc.add(const LedgerEvent.overviewLedgerSelected('ledger-2'));
+      bloc.add(const LedgerEvent.overviewLedgerSelected(null));
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.overviewLedgerId, 'overviewLedgerId', 'ledger-2')
+          .having((s) => s.showAllLedgers, 'showAllLedgers', isFalse)
+          .having((s) => s.selectedLedgerId, 'selectedLedgerId', ledger1.id)
+          .having((s) => s.overviewSummaryCurrencyCode, 'overviewSummaryCurrencyCode', 'USD')
+          .having((s) => s.overviewRecentTransactions.map((t) => t.id).toList(), 'txIds', ['tx-work'])
+          .having((s) => s.overviewCategories.map((c) => c.id).toList(), 'catIds', ['cat-work']),
+      isA<LedgerState>()
+          .having((s) => s.overviewLedgerId, 'overviewLedgerId', isNull)
+          .having((s) => s.showAllLedgers, 'showAllLedgers', isFalse)
+          .having((s) => s.selectedLedgerId, 'selectedLedgerId', ledger1.id)
+          .having((s) => s.overviewSummaryCurrencyCode, 'overviewSummaryCurrencyCode', isNull)
+          .having((s) => s.overviewRecentTransactions.length, 'allTxCount', 2)
+          .having((s) => s.overviewCategories.length, 'allCatCount', 2),
+    ],
+  );
 }

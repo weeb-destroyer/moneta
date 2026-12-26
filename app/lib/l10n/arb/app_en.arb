@@ -717,5 +717,6 @@
   "reminders_loadError": "Could not load event reminders. Please try again.",
   "reminders_saveError": "Could not save the event reminder. Please try again.",
   "reminders_deleteError": "Could not delete the event reminder. Please try again.",
-  "reminders_error_invalidTransaction": "Only expense transactions can be linked to an event reminder."
+  "reminders_error_invalidTransaction": "Only expense transactions can be linked to an event reminder.",
+  "home_overview_reportsTitle": "Income & expense reports"
 }

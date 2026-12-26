@@ -71,6 +71,9 @@ class _HomeKeys {
 
   /// Identifies the button navigating from Home overview to wallet settings.
   String get overviewManageWalletsButton => 'homeOverviewManageWalletsButton';
+
+  /// Identifies the ledger selector dropdown inside the expense donut chart card.
+  String get overviewExpenseLedgerSelector => 'homeOverviewExpenseLedgerSelector';
 }
 
 /// Stable identities for the workspace settings screen.
