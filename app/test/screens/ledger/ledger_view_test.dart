@@ -132,11 +132,7 @@ void main() {
       ),
     ).thenReturn(TaskEither.right([currentMonthTx]));
     when(
-      transactionRepo.getAll(
-        startAt: prevMonth.startAt,
-        endAt: prevMonth.endAt,
-        dateBasis: anyNamed('dateBasis'),
-      ),
+      transactionRepo.getAll(startAt: prevMonth.startAt, endAt: prevMonth.endAt, dateBasis: anyNamed('dateBasis')),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
     when(
       transactionRepo.getByLedgerId(
@@ -291,11 +287,7 @@ void main() {
     final currentMonthLabel = DateFormat(l10n.settings_monthYear).format(currentMonth.startAt);
     expect(find.text(currentMonthLabel), findsOneWidget);
     verifyNever(
-      transactionRepo.getAll(
-        startAt: anyNamed('startAt'),
-        endAt: anyNamed('endAt'),
-        dateBasis: anyNamed('dateBasis'),
-      ),
+      transactionRepo.getAll(startAt: anyNamed('startAt'), endAt: anyNamed('endAt'), dateBasis: anyNamed('dateBasis')),
     );
   });
 
@@ -1008,11 +1000,7 @@ void main() {
     );
 
     when(
-      transactionRepo.getAll(
-        startAt: anyNamed('startAt'),
-        endAt: anyNamed('endAt'),
-        dateBasis: anyNamed('dateBasis'),
-      ),
+      transactionRepo.getAll(startAt: anyNamed('startAt'), endAt: anyNamed('endAt'), dateBasis: anyNamed('dateBasis')),
     ).thenReturn(TaskEither.right([txWithReminder]));
     when(
       transactionRepo.create(
@@ -1129,5 +1117,61 @@ void main() {
     expect(find.byType(ActionChip), findsNothing);
     final widthWithoutChips = tester.getSize(dialogFinder).width;
     expect(widthWithoutChips, widthWithChips);
+  });
+
+  testWidgets('searches monthly transactions by description or note and clears search filter', (tester) async {
+    final matchingTx = currentMonthTx.copyWith(id: 'tx-coffee', description: 'Cà phê sáng', note: 'Highland');
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenReturn(TaskEither.right([currentMonthTx, matchingTx]));
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+        searchQuery: 'ca phe',
+      ),
+    ).thenReturn(TaskEither.right([matchingTx]));
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+        searchQuery: 'khong ton tai',
+      ),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
+    await tester.pumpAndSettle();
+
+    final searchField = find.byKey(Key(AppKeys.ledger.searchField));
+    expect(searchField, findsOneWidget);
+
+    await tester.enterText(searchField, 'ca phe');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(matchingTx.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsNothing);
+
+    await tester.enterText(searchField, 'khong ton tai');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_search_emptyTitle), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.searchEmptyClearButton)), findsOneWidget);
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.searchEmptyClearButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(matchingTx.id))), findsOneWidget);
   });
 }

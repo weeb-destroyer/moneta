@@ -1010,4 +1010,111 @@ void main() {
           .having((s) => s.overviewCategories.length, 'allCatCount', 2),
     ],
   );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'searchQueryChanged filters monthly transactions and clears stale errors on retry',
+    build: () {
+      var attempts = 0;
+      when(
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+          searchQuery: 'phở',
+        ),
+      ).thenAnswer((_) {
+        attempts++;
+        if (attempts == 1) {
+          return TaskEither.left(const TransactionDefaultFailure(type: FailureType.network));
+        }
+        return TaskEither.right([expenseTx]);
+      });
+      when(
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      showAllLedgers: true,
+    ),
+    act: (bloc) async {
+      bloc.add(const LedgerEvent.searchQueryChanged('  phở  '));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const LedgerEvent.searchQueryChanged(''));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const LedgerEvent.searchQueryChanged('phở'));
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.searchTransactions)
+          .having((s) => s.searchQuery, 'searchQuery', 'phở')
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.failure)
+          .having((s) => s.error?.type, 'errorType', FailureType.network),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.searchQuery, 'searchQuery', isEmpty)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.searchQuery, 'searchQuery', isEmpty)
+          .having((s) => s.transactions, 'transactions', [expenseTx]),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.searchQuery, 'searchQuery', 'phở')
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.searchQuery, 'searchQuery', 'phở')
+          .having((s) => s.error, 'error', isNull)
+          .having((s) => s.transactions, 'transactions', [expenseTx]),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'monthChanged preserves active searchQuery for single-ledger view',
+    build: () {
+      final nov2026 = dec2026.previous;
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: nov2026.startAt,
+          endAt: nov2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+          searchQuery: 'cà phê',
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      return buildBloc();
+    },
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      showAllLedgers: false,
+      searchQuery: 'cà phê',
+    ),
+    act: (bloc) => bloc.add(LedgerEvent.monthChanged(dec2026.previous)),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.changeMonth)
+          .having((s) => s.selectedMonth, 'month', dec2026.previous)
+          .having((s) => s.searchQuery, 'searchQuery', 'cà phê'),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.searchQuery, 'searchQuery', 'cà phê')
+          .having((s) => s.transactions, 'transactions', [expenseTx]),
+    ],
+  );
 }

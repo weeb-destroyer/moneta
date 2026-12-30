@@ -232,6 +232,10 @@
   "ledger_summary_expense": "Total expense",
   "ledger_summary_income": "Total income",
   "ledger_summary_net": "Net",
+  "ledger_search_clear": "Clear search",
+  "ledger_search_emptySubtitle": "Try a different keyword or clear the search filter to view all transactions in this month.",
+  "ledger_search_emptyTitle": "No matching transactions",
+  "ledger_search_hint": "Search description or note...",
   "ledger_title": "Ledger",
   "ledger_transfer_route": "{from} → {to}",
   "@ledger_transfer_route": {

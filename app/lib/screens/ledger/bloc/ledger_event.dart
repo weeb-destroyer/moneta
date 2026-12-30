@@ -21,6 +21,9 @@ abstract class LedgerEvent with _$LedgerEvent {
   /// Changes the active timestamp basis (`transactedAt` vs `incurredAt`) and reloads transactions.
   const factory LedgerEvent.dateBasisChanged(TransactionDateBasis dateBasis) = _LedgerDateBasisChanged;
 
+  /// Updates the transaction content search query (`description` + `note`) and reloads monthly transactions.
+  const factory LedgerEvent.searchQueryChanged(String query) = _LedgerSearchQueryChanged;
+
   /// Persists a newly created transaction and refreshes the active ledger state.
   const factory LedgerEvent.transactionCreated({
     required String ledgerId,

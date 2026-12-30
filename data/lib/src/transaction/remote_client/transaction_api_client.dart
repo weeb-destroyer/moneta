@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:shared/shared.dart';
 
 import '../../base/base.dart';
 
@@ -24,6 +25,9 @@ class TransactionApiClient extends RemoteClient {
 
   /// Accrual-basis timestamp column used for chronological ordering and range filtering.
   static const _incurredAtColumn = 'incurred_at';
+
+  /// Generated normalized search column combining `description` and `note`.
+  static const _searchTextColumn = 'search_text';
 
   /// Primary key column used as a deterministic tie-breaker when timestamps match.
   static const _idColumn = 'id';
@@ -55,39 +59,60 @@ class TransactionApiClient extends RemoteClient {
     TransactionDateBasis.incurredAt => _incurredAtColumn,
   };
 
+  /// Normalizes [searchQuery] and wraps it in an escaped PostgreSQL `LIKE` contains pattern, or `null` when empty.
+  String? _buildSearchLikePattern(String? searchQuery) {
+    if (searchQuery == null) return null;
+    final normalized = searchQuery.normalizeForSearch();
+    if (normalized.isEmpty) return null;
+    final escaped = normalized.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+    return '%$escaped%';
+  }
+
   /// Returns transactions across all accessible ledgers whose [dateBasis] timestamp lies in `[startAt, endAt)`.
+  ///
+  /// When [searchQuery] is non-empty, filters rows against the normalized `search_text` column (`description` + `note`).
   Future<List<TransactionDto>> getAll({
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) => run(() async {
     final dateColumn = _columnForDateBasis(dateBasis);
-    final rows = await client
+    var query = client
         .from(_transactionsTable)
         .select(_transactionSelect)
         .gte(dateColumn, startAt.toUtc().toIso8601String())
-        .lt(dateColumn, endAt.toUtc().toIso8601String())
-        .order(dateColumn, ascending: false)
-        .order(_idColumn, ascending: false);
+        .lt(dateColumn, endAt.toUtc().toIso8601String());
+    final likePattern = _buildSearchLikePattern(searchQuery);
+    if (likePattern != null) {
+      query = query.like(_searchTextColumn, likePattern);
+    }
+    final rows = await query.order(dateColumn, ascending: false).order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
   });
 
   /// Returns transactions for [ledgerId] whose [dateBasis] timestamp lies in `[startAt, endAt)`.
+  ///
+  /// When [searchQuery] is non-empty, filters rows against the normalized `search_text` column (`description` + `note`).
   Future<List<TransactionDto>> getByLedgerId({
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) => run(() async {
     final dateColumn = _columnForDateBasis(dateBasis);
-    final rows = await client
+    var query = client
         .from(_transactionsTable)
         .select(_transactionSelect)
         .eq(_ledgerIdColumn, ledgerId)
         .gte(dateColumn, startAt.toUtc().toIso8601String())
-        .lt(dateColumn, endAt.toUtc().toIso8601String())
-        .order(dateColumn, ascending: false)
-        .order(_idColumn, ascending: false);
+        .lt(dateColumn, endAt.toUtc().toIso8601String());
+    final likePattern = _buildSearchLikePattern(searchQuery);
+    if (likePattern != null) {
+      query = query.like(_searchTextColumn, likePattern);
+    }
+    final rows = await query.order(dateColumn, ascending: false).order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
   });
 

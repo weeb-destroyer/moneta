@@ -170,6 +170,7 @@ Vì vậy:
 | `destination_currency_code` | `text` (nullable) | Tiền tệ ví đích — bắt buộc với `transfer` (phải khớp `wallets.currency_code` của ví đích). |
 | `description` | `text` (nullable) | Nội dung giao dịch ngắn gọn (tùy chọn, tối đa 200 ký tự sau `trim`). |
 | `note` | `text` | Ghi chú tự do. |
+| `search_text` | `text` (generated) | Cột sinh tự động (`GENERATED ALWAYS AS ... STORED`) gộp `description` và `note`, đã chuẩn hóa chữ thường, bỏ dấu tiếng Việt (kể cả `đ` → `d`) và rút gọn khoảng trắng bằng `public.normalize_search_text`; đánh chỉ mục `GIN (ledger_id, search_text gin_trgm_ops)` (migration `20261226000001_transaction_search.sql`). |
 | `created_by` | `text NOT NULL` | Firebase Auth UID người tạo (mặc định `auth.jwt() ->> 'sub'`). |
 | `created_at` | `timestamptz NOT NULL` | Thời điểm ghi bản ghi vào hệ thống. |
 | `updated_at` | `timestamptz NOT NULL` | Thời điểm chỉnh sửa gần nhất. |
@@ -191,6 +192,7 @@ Vì vậy:
    - Giao dịch được hiển thị tại màn hình **Sổ cái** (`Sổ cái` / `Ledger`), **mặc định lọc và hiển thị các giao dịch trong tháng dương lịch hiện tại** theo khoảng nửa mở `[startAt, endAt)` của mốc thời gian đang chọn (**Ngày phát sinh** `incurred_at` làm mặc định, cho phép chuyển đổi trực tiếp sang **Ngày thực hiện** `transacted_at` để lọc, tổng hợp KPI và nhóm theo ngày thực hiện), kèm bộ chọn tháng/năm trực tiếp dạng **month picker** (chuyển năm, chọn nhanh 1 trong 12 tháng, hoặc quay nhanh về tháng hiện tại), nút chuyển tháng trước/sau, và tùy chọn **Tất cả sổ cái** để xem gộp giao dịch của mọi sổ (hiển thị kèm tên sổ trên từng dòng và ẩn dải tổng hợp KPI khi các sổ dùng khác đơn vị tiền tệ gốc).
    - Danh sách giao dịch được **nhóm theo ngày** (theo `transacted_at` hoặc `incurred_at` tùy chế độ hiển thị đang chọn, theo giờ địa phương, sắp xếp ngày mới nhất lên đầu kèm số lượng giao dịch trong ngày), và **tách thông tin ví** (tên ví hoặc tuyến chuyển tiền `ví nguồn → ví đích`) thành một cột riêng tách biệt khỏi cột nội dung/danh mục.
    - Khi giao dịch có **Nội dung giao dịch** (`description`), nội dung này hiển thị làm tiêu đề chính của dòng giao dịch và danh mục/loại giao dịch hiển thị ở dòng phụ bên dưới.
+   - Màn hình **Sổ cái** hỗ trợ **tìm kiếm nội dung giao dịch** trong tháng đang chọn (lọc trên cả `description` và `note`, hỗ trợ gõ tiếng Việt không dấu/có dấu và chuỗi con) thông qua cột `search_text` kết hợp `pg_trgm` + `unaccent` trên Supabase, có debounce 300ms ở giao diện và giữ nguyên từ khóa khi chuyển tháng, đổi sổ hoặc đổi mốc thời gian.
    - Mỗi dòng giao dịch trên màn hình **Sổ cái** có nút **Chỉnh sửa** và **Xóa**:
      - **Chỉnh sửa**: mở hộp thoại biểu mẫu với toàn bộ thông tin giao dịch hiện tại được điền sẵn và khóa trường **Sổ cái** (do ràng buộc không cho chuyển giao dịch sang sổ khác). Khi lưu thành công, trigger cơ sở dữ liệu tự động hoàn tác ảnh hưởng số dư cũ và áp dụng ảnh hưởng mới, đồng thời giao diện tải lại số dư ví và danh sách giao dịch trong tháng.
      - **Xóa**: mở hộp thoại xác nhận trước khi xóa vĩnh viễn giao dịch; khi xác nhận, trigger cơ sở dữ liệu tự động hoàn tác biến động số dư ví và giao diện tải lại danh sách giao dịch cùng số dư ví.

@@ -64,7 +64,11 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
     LedgerOperation.createSplitExpense ||
     LedgerOperation.updateSplitExpense ||
     LedgerOperation.deleteSplitExpense => true,
-    null || LedgerOperation.changeMonth || LedgerOperation.createContact || LedgerOperation.loadSplitParticipants => false,
+    null ||
+    LedgerOperation.changeMonth ||
+    LedgerOperation.searchTransactions ||
+    LedgerOperation.createContact ||
+    LedgerOperation.loadSplitParticipants => false,
   };
 
   @override
@@ -78,59 +82,59 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
               previous.isLoading && current.isSuccess && _shouldRefreshRecentTransactions(current.activeOperation),
           listener: (context, _) => context.read<LedgerBloc>().add(const LedgerEvent.recentTransactionsRequested()),
           child: BlocBuilder<LedgerBloc, LedgerState>(
-          buildWhen: (previous, current) =>
-              previous.status != current.status || previous.wallets.isEmpty != current.wallets.isEmpty,
-          builder: (context, state) {
-            if ((state.isInitial || state.isLoading) && state.wallets.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
+            buildWhen: (previous, current) =>
+                previous.status != current.status || previous.wallets.isEmpty != current.wallets.isEmpty,
+            builder: (context, state) {
+              if ((state.isInitial || state.isLoading) && state.wallets.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-            if (state.isFailure && state.wallets.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: padding,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.l10n.home_overview_loadError,
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.onSurfaceVariant),
-                      ),
-                      AppGaps.contentBlock,
-                      AppButton(
-                        label: context.l10n.common_retry,
-                        onPressed: () => context.read<LedgerBloc>().add(const LedgerEvent.retryRequested()),
-                      ),
-                    ],
+              if (state.isFailure && state.wallets.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: padding,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.l10n.home_overview_loadError,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.onSurfaceVariant),
+                        ),
+                        AppGaps.contentBlock,
+                        AppButton(
+                          label: context.l10n.common_retry,
+                          onPressed: () => context.read<LedgerBloc>().add(const LedgerEvent.retryRequested()),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return SingleChildScrollView(
+                padding: padding,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppContentWidth.reading),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _TotalBalanceCard(),
+                        AppGaps.sections,
+                        ExpenseCategoryDonutCard(),
+                        AppGaps.sections,
+                        MonthlyCashFlowBarCard(),
+                        AppGaps.sections,
+                        _OverviewWalletsCard(),
+                      ],
+                    ),
                   ),
                 ),
               );
-            }
-
-            return SingleChildScrollView(
-              padding: padding,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppContentWidth.reading),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _TotalBalanceCard(),
-                      AppGaps.sections,
-                      ExpenseCategoryDonutCard(),
-                      AppGaps.sections,
-                      MonthlyCashFlowBarCard(),
-                      AppGaps.sections,
-                      _OverviewWalletsCard(),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
+            },
+          ),
         );
       },
     );

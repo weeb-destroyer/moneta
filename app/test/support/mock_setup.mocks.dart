@@ -990,12 +990,14 @@ class MockTransactionRepository extends _i1.Mock
     required DateTime? endAt,
     _i14.TransactionDateBasis? dateBasis =
         _i14.TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getAll, [], {
               #startAt: startAt,
               #endAt: endAt,
               #dateBasis: dateBasis,
+              #searchQuery: searchQuery,
             }),
             returnValue: _i12
                 .dummyValue<
@@ -1006,6 +1008,7 @@ class MockTransactionRepository extends _i1.Mock
                     #startAt: startAt,
                     #endAt: endAt,
                     #dateBasis: dateBasis,
+                    #searchQuery: searchQuery,
                   }),
                 ),
             returnValueForMissingStub: _i12
@@ -1017,6 +1020,7 @@ class MockTransactionRepository extends _i1.Mock
                     #startAt: startAt,
                     #endAt: endAt,
                     #dateBasis: dateBasis,
+                    #searchQuery: searchQuery,
                   }),
                 ),
           )
@@ -1029,6 +1033,7 @@ class MockTransactionRepository extends _i1.Mock
     required DateTime? endAt,
     _i14.TransactionDateBasis? dateBasis =
         _i14.TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [], {
@@ -1036,6 +1041,7 @@ class MockTransactionRepository extends _i1.Mock
               #startAt: startAt,
               #endAt: endAt,
               #dateBasis: dateBasis,
+              #searchQuery: searchQuery,
             }),
             returnValue: _i12
                 .dummyValue<
@@ -1047,6 +1053,7 @@ class MockTransactionRepository extends _i1.Mock
                     #startAt: startAt,
                     #endAt: endAt,
                     #dateBasis: dateBasis,
+                    #searchQuery: searchQuery,
                   }),
                 ),
             returnValueForMissingStub: _i12
@@ -1059,6 +1066,7 @@ class MockTransactionRepository extends _i1.Mock
                     #startAt: startAt,
                     #endAt: endAt,
                     #dateBasis: dateBasis,
+                    #searchQuery: searchQuery,
                   }),
                 ),
           )

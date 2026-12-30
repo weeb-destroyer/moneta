@@ -41,4 +41,22 @@ void main() {
       expect('bakery shop'.normalize(), 'bakery shop');
     });
   });
+
+  group('normalizeForSearch', () {
+    test('strips Vietnamese diacritics and folds đ to d', () {
+      expect('Cà phê sữa đá Đắk Lắk'.normalizeForSearch(), 'ca phe sua da dak lak');
+    });
+
+    test('collapses whitespace and lowercases text', () {
+      expect('  Ăn   trưa\tVăn   Phòng  '.normalizeForSearch(), 'an trua van phong');
+    });
+
+    test('strips NFD combining diacritical marks', () {
+      expect('Ca\u0300 phe\u0302'.normalizeForSearch(), 'ca phe');
+    });
+
+    test('returns empty string for blank input', () {
+      expect('   \n\t  '.normalizeForSearch(), isEmpty);
+    });
+  });
 }

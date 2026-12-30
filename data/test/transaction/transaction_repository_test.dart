@@ -125,6 +125,19 @@ void main() {
       verify(client.getAll(startAt: startAt, endAt: endAt, dateBasis: TransactionDateBasis.incurredAt)).called(1);
     });
 
+    test('getAll forwards trimmed searchQuery and omits blank searchQuery', () async {
+      when(client.getAll(startAt: startAt, endAt: endAt, searchQuery: 'phở bò')).thenAnswer((_) async => [expenseDto]);
+      when(client.getAll(startAt: startAt, endAt: endAt)).thenAnswer((_) async => [expenseDto]);
+
+      final withQuery = await repository.getAll(startAt: startAt, endAt: endAt, searchQuery: '  phở bò  ').run();
+      final withBlank = await repository.getAll(startAt: startAt, endAt: endAt, searchQuery: '   ').run();
+
+      expect(withQuery.isRight(), isTrue);
+      expect(withBlank.isRight(), isTrue);
+      verify(client.getAll(startAt: startAt, endAt: endAt, searchQuery: 'phở bò')).called(1);
+      verify(client.getAll(startAt: startAt, endAt: endAt)).called(1);
+    });
+
     test('getByLedgerId delegates range and maps DTOs to domain entities', () async {
       when(
         client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt),

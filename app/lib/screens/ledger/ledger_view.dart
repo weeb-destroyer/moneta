@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../constants/constants.dart';
+import '../../extensions/extensions.dart';
 import '../../l10n/l10n.dart';
 import '../../layout/layout.dart';
 import '../../models/models.dart';
@@ -42,6 +45,9 @@ const _walletColumnWidth = 176.0;
 
 /// Fixed width for the right-aligned amount column on medium and expanded viewports.
 const _amountColumnWidth = 148.0;
+
+/// Debounce delay before dispatching a transaction content search query.
+const _searchDebounceDuration = Duration(milliseconds: 300);
 
 /// Opens the create-transaction modal dialog and dispatches creation on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
@@ -650,6 +656,8 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 );
               },
             ),
+            AppGaps.formField,
+            const _TransactionSearchField(),
             AppGaps.contentBlock,
             Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
             BlocSelector<
@@ -663,6 +671,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 Map<String, Contact> contactById,
                 TransactionDateBasis dateBasis,
                 bool showAllLedgers,
+                bool hasSearchQuery,
                 bool isLoading,
               })
             >(
@@ -674,10 +683,46 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 contactById: state.contactById,
                 dateBasis: state.dateBasis,
                 showAllLedgers: state.showAllLedgers,
+                hasSearchQuery: state.hasSearchQuery,
                 isLoading: state.isLoading,
               ),
               builder: (context, data) {
                 if (data.transactions.isEmpty) {
+                  if (data.hasSearchQuery) {
+                    return Padding(
+                      padding: AppInsets.desktopPage,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.searchX, size: AppSize.smallThumbnailSize, color: colors.outline),
+                          AppGaps.contentBlock,
+                          Text(
+                            l10n.ledger_search_emptyTitle,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
+                          ),
+                          AppGaps.textPair,
+                          Text(
+                            l10n.ledger_search_emptySubtitle,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                          AppGaps.contentBlock,
+                          AppButton(
+                            key: Key(AppKeys.ledger.searchEmptyClearButton),
+                            variant: AppButtonVariant.secondary,
+                            size: AppButtonSize.small,
+                            icon: const Icon(LucideIcons.x, size: AppSize.smallIconSize),
+                            label: l10n.ledger_search_clear,
+                            onPressed: data.isLoading
+                                ? null
+                                : () => context.read<LedgerBloc>().add(const LedgerEvent.searchQueryChanged('')),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
                   return Padding(
                     padding: AppInsets.desktopPage,
                     child: Column(
@@ -742,6 +787,111 @@ class _LedgerTransactionsCard extends StatelessWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Debounced search input filtering monthly transactions by description and note content.
+class _TransactionSearchField extends StatefulWidget {
+  /// Creates the transaction search field.
+  const _TransactionSearchField();
+
+  @override
+  State<_TransactionSearchField> createState() => _TransactionSearchFieldState();
+}
+
+/// Manages text input, debounce timer, and synchronization with [LedgerState.searchQuery].
+class _TransactionSearchFieldState extends State<_TransactionSearchField> {
+  /// Controller owning the search input text.
+  late final TextEditingController _controller;
+
+  /// Active debounce timer delaying search dispatches while the user types.
+  Timer? _debounceTimer;
+
+  /// Tracks whether the input currently contains non-empty text for toggling the clear button.
+  bool _hasText = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialQuery = context.read<LedgerBloc>().state.searchQuery;
+    _controller = TextEditingController(text: initialQuery);
+    _hasText = initialQuery.isNotEmpty;
+  }
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Schedules a debounced [LedgerEvent.searchQueryChanged] dispatch when the user edits the input.
+  void _onChanged(String value) {
+    final nextHasText = value.isNotEmpty;
+    if (nextHasText != _hasText) {
+      setState(() => _hasText = nextHasText);
+    }
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_searchDebounceDuration, () {
+      if (!mounted) return;
+      context.read<LedgerBloc>().add(LedgerEvent.searchQueryChanged(value));
+    });
+  }
+
+  /// Immediately dispatches [LedgerEvent.searchQueryChanged] when the user submits via keyboard.
+  void _onSubmitted(String value) {
+    _debounceTimer?.cancel();
+    context.read<LedgerBloc>().add(LedgerEvent.searchQueryChanged(value));
+  }
+
+  /// Clears the search input and immediately dispatches an empty search query.
+  void _onCleared() {
+    _debounceTimer?.cancel();
+    _controller.clear();
+    if (_hasText) {
+      setState(() => _hasText = false);
+    }
+    context.read<LedgerBloc>().add(const LedgerEvent.searchQueryChanged(''));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+
+    return BlocListener<LedgerBloc, LedgerState>(
+      listenWhen: (previous, current) => previous.searchQuery != current.searchQuery,
+      listener: (context, state) {
+        if (state.searchQuery.isEmpty && _controller.text.isNotEmpty) {
+          _debounceTimer?.cancel();
+          _controller.setTextIfChanged('');
+          if (_hasText) {
+            setState(() => _hasText = false);
+          }
+        }
+      },
+      child: TextField(
+        key: Key(AppKeys.ledger.searchField),
+        controller: _controller,
+        textInputAction: TextInputAction.search,
+        onChanged: _onChanged,
+        onSubmitted: _onSubmitted,
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: l10n.ledger_search_hint,
+          prefixIcon: Icon(LucideIcons.search, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+          suffixIcon: _hasText
+              ? IconButton(
+                  key: Key(AppKeys.ledger.searchClearButton),
+                  tooltip: l10n.ledger_search_clear,
+                  onPressed: _onCleared,
+                  icon: Icon(LucideIcons.x, size: AppSize.smallIconSize, color: colors.onSurfaceVariant),
+                )
+              : null,
+          border: const OutlineInputBorder(),
         ),
       ),
     );

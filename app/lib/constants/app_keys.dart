@@ -219,6 +219,15 @@ class _LedgerKeys {
   /// Identifies the segmented toggle switching between transaction date and incurred date.
   String get dateBasisToggle => 'ledgerDateBasisToggle';
 
+  /// Identifies the transaction content search input field.
+  String get searchField => 'ledgerSearchField';
+
+  /// Identifies the clear button inside the transaction content search input field.
+  String get searchClearButton => 'ledgerSearchClearButton';
+
+  /// Identifies the clear-search button shown in the search empty state.
+  String get searchEmptyClearButton => 'ledgerSearchEmptyClearButton';
+
   /// Identifies the previous-month navigation icon button.
   String get previousMonthButton => 'ledgerPreviousMonthButton';
 

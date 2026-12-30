@@ -41,6 +41,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerSelected>(_onLedgerSelected);
     on<_LedgerMonthChanged>(_onMonthChanged);
     on<_LedgerDateBasisChanged>(_onDateBasisChanged);
+    on<_LedgerSearchQueryChanged>(_onSearchQueryChanged);
     on<_LedgerTransactionCreated>(_onTransactionCreated);
     on<_LedgerTransactionUpdated>(_onTransactionUpdated);
     on<_LedgerTransactionDeleted>(_onTransactionDeleted);
@@ -116,9 +117,15 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       ),
     );
 
+    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final transactionsResult = state.showAllLedgers
         ? await _transactionRepository
-              .getAll(startAt: event.month.startAt, endAt: event.month.endAt, dateBasis: state.dateBasis)
+              .getAll(
+                startAt: event.month.startAt,
+                endAt: event.month.endAt,
+                dateBasis: state.dateBasis,
+                searchQuery: activeQuery,
+              )
               .run()
         : await _transactionRepository
               .getByLedgerId(
@@ -126,6 +133,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
                 startAt: event.month.startAt,
                 endAt: event.month.endAt,
                 dateBasis: state.dateBasis,
+                searchQuery: activeQuery,
               )
               .run();
 
@@ -154,12 +162,14 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       ),
     );
 
+    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final transactionsResult = state.showAllLedgers
         ? await _transactionRepository
               .getAll(
                 startAt: state.selectedMonth.startAt,
                 endAt: state.selectedMonth.endAt,
                 dateBasis: event.dateBasis,
+                searchQuery: activeQuery,
               )
               .run()
         : await _transactionRepository
@@ -168,6 +178,53 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
                 startAt: state.selectedMonth.startAt,
                 endAt: state.selectedMonth.endAt,
                 dateBasis: event.dateBasis,
+                searchQuery: activeQuery,
+              )
+              .run();
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Updates the transaction content search filter and reloads transactions for the active ledger and month.
+  Future<void> _onSearchQueryChanged(_LedgerSearchQueryChanged event, Emitter<LedgerState> emit) async {
+    final normalizedQuery = event.query.trim();
+    if (normalizedQuery == state.searchQuery) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(searchQuery: normalizedQuery));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.searchTransactions,
+        searchQuery: normalizedQuery,
+        error: null,
+      ),
+    );
+
+    final effectiveQuery = normalizedQuery.isEmpty ? null : normalizedQuery;
+    final transactionsResult = state.showAllLedgers
+        ? await _transactionRepository
+              .getAll(
+                startAt: state.selectedMonth.startAt,
+                endAt: state.selectedMonth.endAt,
+                dateBasis: state.dateBasis,
+                searchQuery: effectiveQuery,
+              )
+              .run()
+        : await _transactionRepository
+              .getByLedgerId(
+                ledgerId: activeLedgerId!,
+                startAt: state.selectedMonth.startAt,
+                endAt: state.selectedMonth.endAt,
+                dateBasis: state.dateBasis,
+                searchQuery: effectiveQuery,
               )
               .run();
 
@@ -497,10 +554,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
 
     result.fold(
       (_) => emit(
-        state.copyWith(
-          isLoadingRecentTransactions: false,
-          allCategories: nextAllCategories ?? state.allCategories,
-        ),
+        state.copyWith(isLoadingRecentTransactions: false, allCategories: nextAllCategories ?? state.allCategories),
       ),
       (transactions) => emit(
         state.copyWith(
@@ -527,10 +581,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     if (categoryId == null || categoryId.isEmpty || type == TransactionType.transfer) {
       return state.lastCategoryIds;
     }
-    return {
-      ...state.lastCategoryIds,
-      LedgerState.lastCategoryKey(ledgerId: ledgerId, type: type): categoryId,
-    };
+    return {...state.lastCategoryIds, LedgerState.lastCategoryKey(ledgerId: ledgerId, type: type): categoryId};
   }
 
   /// Reloads wallets and (when relevant to the active view) current-month transactions after a mutation.
@@ -547,9 +598,15 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     final nextLastWalletId = lastWalletId ?? state.lastWalletId;
 
     if (state.showAllLedgers) {
+      final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
-          .getAll(startAt: state.selectedMonth.startAt, endAt: state.selectedMonth.endAt, dateBasis: state.dateBasis)
+          .getAll(
+            startAt: state.selectedMonth.startAt,
+            endAt: state.selectedMonth.endAt,
+            dateBasis: state.dateBasis,
+            searchQuery: activeQuery,
+          )
           .run();
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
@@ -570,6 +627,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
 
     final activeLedgerId = state.selectedLedgerId;
     if (activeLedgerId != null && (affectedLedgerId == null || affectedLedgerId == activeLedgerId)) {
+      final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
       final walletsFuture = _walletRepository.getAll().run();
       final transactionsFuture = _transactionRepository
           .getByLedgerId(
@@ -577,6 +635,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
             startAt: state.selectedMonth.startAt,
             endAt: state.selectedMonth.endAt,
             dateBasis: state.dateBasis,
+            searchQuery: activeQuery,
           )
           .run();
       final walletsResult = await walletsFuture;
@@ -677,11 +736,12 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     required LedgerMonth month,
     required List<Ledger> ledgers,
   }) async {
+    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final categoriesFuture = _categoryRepository.getAll().run();
     final walletsFuture = _walletRepository.getAll().run();
     final contactsFuture = _contactRepository.getAll().run();
     final transactionsFuture = _transactionRepository
-        .getAll(startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
+        .getAll(startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis, searchQuery: activeQuery)
         .run();
 
     final categoriesResult = await categoriesFuture;
@@ -754,11 +814,18 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     required LedgerMonth month,
     required List<Ledger> ledgers,
   }) async {
+    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
     final walletsFuture = _walletRepository.getAll().run();
     final contactsFuture = _contactRepository.getAll().run();
     final transactionsFuture = _transactionRepository
-        .getByLedgerId(ledgerId: ledgerId, startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis)
+        .getByLedgerId(
+          ledgerId: ledgerId,
+          startAt: month.startAt,
+          endAt: month.endAt,
+          dateBasis: state.dateBasis,
+          searchQuery: activeQuery,
+        )
         .run();
 
     final categoriesResult = await categoriesFuture;

@@ -232,6 +232,10 @@
   "ledger_summary_expense": "Tổng chi",
   "ledger_summary_income": "Tổng thu",
   "ledger_summary_net": "Chênh lệch",
+  "ledger_search_clear": "Xóa tìm kiếm",
+  "ledger_search_emptySubtitle": "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm để xem toàn bộ giao dịch trong tháng.",
+  "ledger_search_emptyTitle": "Không tìm thấy giao dịch phù hợp",
+  "ledger_search_hint": "Tìm nội dung hoặc ghi chú giao dịch...",
   "ledger_title": "Sổ cái",
   "ledger_transfer_route": "{from} → {to}",
   "@ledger_transfer_route": {

@@ -59,9 +59,17 @@ class TransactionRepositoryImpl extends TransactionRepository {
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) {
     return safeCall(() async {
-      final dtos = await _client.getAll(startAt: startAt, endAt: endAt, dateBasis: dateBasis);
+      final trimmedQuery = searchQuery?.trim();
+      final effectiveQuery = (trimmedQuery == null || trimmedQuery.isEmpty) ? null : trimmedQuery;
+      final dtos = await _client.getAll(
+        startAt: startAt,
+        endAt: endAt,
+        dateBasis: dateBasis,
+        searchQuery: effectiveQuery,
+      );
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });
   }
@@ -72,13 +80,17 @@ class TransactionRepositoryImpl extends TransactionRepository {
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) {
     return safeCall(() async {
+      final trimmedQuery = searchQuery?.trim();
+      final effectiveQuery = (trimmedQuery == null || trimmedQuery.isEmpty) ? null : trimmedQuery;
       final dtos = await _client.getByLedgerId(
         ledgerId: ledgerId,
         startAt: startAt,
         endAt: endAt,
         dateBasis: dateBasis,
+        searchQuery: effectiveQuery,
       );
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });

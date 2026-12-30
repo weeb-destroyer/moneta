@@ -17,6 +17,9 @@ enum LedgerOperation {
   /// Switching between transaction date and incurred date views.
   changeDateBasis,
 
+  /// Filtering monthly transactions by description and note content.
+  searchTransactions,
+
   /// Creating a new transaction.
   createTransaction,
 
@@ -81,6 +84,9 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Transactions belonging to [selectedLedgerId] within [selectedMonth].
     @Default(<Transaction>[]) List<Transaction> transactions,
+
+    /// Trimmed search query filtering monthly transactions by description and note content.
+    @Default('') String searchQuery,
 
     /// Active counterparty contacts available for split-bill forms.
     @Default(<Contact>[]) List<Contact> contacts,
@@ -199,6 +205,9 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
   /// Net cash flow (`income - expense`) in base-currency minor units, excluding transfers.
   int get netBaseMinor => totalIncomeBaseMinor - totalExpenseBaseMinor;
+
+  /// Whether a non-empty transaction content search filter is currently active.
+  bool get hasSearchQuery => searchQuery.trim().isNotEmpty;
 
   /// Whether a transaction or split-expense creation request is currently in flight.
   bool get isCreatingTransaction =>

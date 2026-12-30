@@ -189,12 +189,14 @@ class MockTransactionApiClient extends _i1.Mock
     required DateTime? startAt,
     required DateTime? endAt,
     _i8.TransactionDateBasis? dateBasis = _i8.TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getAll, [], {
               #startAt: startAt,
               #endAt: endAt,
               #dateBasis: dateBasis,
+              #searchQuery: searchQuery,
             }),
             returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
               <_i3.TransactionDto>[],
@@ -212,6 +214,7 @@ class MockTransactionApiClient extends _i1.Mock
     required DateTime? startAt,
     required DateTime? endAt,
     _i8.TransactionDateBasis? dateBasis = _i8.TransactionDateBasis.transactedAt,
+    String? searchQuery,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [], {
@@ -219,6 +222,7 @@ class MockTransactionApiClient extends _i1.Mock
               #startAt: startAt,
               #endAt: endAt,
               #dateBasis: dateBasis,
+              #searchQuery: searchQuery,
             }),
             returnValue: _i4.Future<List<_i3.TransactionDto>>.value(
               <_i3.TransactionDto>[],
