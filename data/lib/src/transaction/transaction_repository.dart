@@ -60,15 +60,29 @@ class TransactionRepositoryImpl extends TransactionRepository {
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) {
     return safeCall(() async {
       final trimmedQuery = searchQuery?.trim();
       final effectiveQuery = (trimmedQuery == null || trimmedQuery.isEmpty) ? null : trimmedQuery;
+      final trimmedWalletId = walletId?.trim();
+      final effectiveWalletId = (trimmedWalletId == null || trimmedWalletId.isEmpty) ? null : trimmedWalletId;
+      final normalizedCategoryIds = categoryIds
+          ?.map((id) => id.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList(growable: false);
+      final effectiveCategoryIds = (normalizedCategoryIds == null || normalizedCategoryIds.isEmpty)
+          ? null
+          : normalizedCategoryIds;
       final dtos = await _client.getAll(
         startAt: startAt,
         endAt: endAt,
         dateBasis: dateBasis,
         searchQuery: effectiveQuery,
+        walletId: effectiveWalletId,
+        categoryIds: effectiveCategoryIds,
       );
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });
@@ -81,16 +95,30 @@ class TransactionRepositoryImpl extends TransactionRepository {
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) {
     return safeCall(() async {
       final trimmedQuery = searchQuery?.trim();
       final effectiveQuery = (trimmedQuery == null || trimmedQuery.isEmpty) ? null : trimmedQuery;
+      final trimmedWalletId = walletId?.trim();
+      final effectiveWalletId = (trimmedWalletId == null || trimmedWalletId.isEmpty) ? null : trimmedWalletId;
+      final normalizedCategoryIds = categoryIds
+          ?.map((id) => id.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList(growable: false);
+      final effectiveCategoryIds = (normalizedCategoryIds == null || normalizedCategoryIds.isEmpty)
+          ? null
+          : normalizedCategoryIds;
       final dtos = await _client.getByLedgerId(
         ledgerId: ledgerId,
         startAt: startAt,
         endAt: endAt,
         dateBasis: dateBasis,
         searchQuery: effectiveQuery,
+        walletId: effectiveWalletId,
+        categoryIds: effectiveCategoryIds,
       );
       return dtos.map((dto) => dto.toDomain()).toList(growable: false);
     });

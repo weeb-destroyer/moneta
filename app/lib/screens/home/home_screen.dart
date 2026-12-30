@@ -115,6 +115,7 @@ class HomeScreen extends StatelessWidget {
       LedgerOperation.changeMonth ||
       LedgerOperation.changeDateBasis ||
       LedgerOperation.searchTransactions ||
+      LedgerOperation.filterTransactions ||
       LedgerOperation.loadSplitParticipants => context.l10n.ledger_loadError,
     };
   }

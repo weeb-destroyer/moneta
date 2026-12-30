@@ -67,6 +67,7 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
     null ||
     LedgerOperation.changeMonth ||
     LedgerOperation.searchTransactions ||
+    LedgerOperation.filterTransactions ||
     LedgerOperation.createContact ||
     LedgerOperation.loadSplitParticipants => false,
   };

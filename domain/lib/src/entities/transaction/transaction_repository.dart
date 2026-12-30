@@ -4,23 +4,29 @@ part of 'transaction.dart';
 abstract class TransactionRepository extends BaseRepository<TransactionFailure> {
   /// Returns transactions across all user ledgers whose [dateBasis] timestamp falls in `[startAt, endAt)`.
   ///
-  /// When [searchQuery] is non-empty, only transactions whose description or note match the query are returned.
+  /// Optional filters narrow results by normalized [searchQuery] (`description` + `note`),
+  /// [walletId] (matching either source or destination wallet), and [categoryIds].
   TaskEither<TransactionFailure, List<Transaction>> getAll({
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   });
 
   /// Returns transactions in [ledgerId] whose [dateBasis] timestamp falls in the half-open interval `[startAt, endAt)`.
   ///
-  /// When [searchQuery] is non-empty, only transactions whose description or note match the query are returned.
+  /// Optional filters narrow results by normalized [searchQuery] (`description` + `note`),
+  /// [walletId] (matching either source or destination wallet), and [categoryIds].
   TaskEither<TransactionFailure, List<Transaction>> getByLedgerId({
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   });
 
   /// Creates a new transaction in [ledgerId] and returns the persisted [Transaction].

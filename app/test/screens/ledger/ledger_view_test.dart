@@ -1174,4 +1174,60 @@ void main() {
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(matchingTx.id))), findsOneWidget);
   });
+
+  testWidgets('filters monthly transactions by wallet and category dropdowns and clears filters', (tester) async {
+    final filteredTx = currentMonthTx.copyWith(id: 'tx-filtered', description: 'Ăn trưa');
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenReturn(TaskEither.right([currentMonthTx, filteredTx]));
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+        walletId: walletCash.id,
+      ),
+    ).thenReturn(TaskEither.right([filteredTx]));
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+        walletId: walletCash.id,
+        categoryIds: [categoryFood.id],
+      ),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
+    await tester.pumpAndSettle();
+
+    final walletDropdown = tester.widget<DropdownMenu<String?>>(
+      find.descendant(of: find.byKey(Key(AppKeys.ledger.walletFilter)), matching: find.byType(DropdownMenu<String?>)),
+    );
+    walletDropdown.onSelected?.call(walletCash.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(filteredTx.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsNothing);
+
+    final categoryDropdown = tester.widget<DropdownMenu<String?>>(
+      find.descendant(of: find.byKey(Key(AppKeys.ledger.categoryFilter)), matching: find.byType(DropdownMenu<String?>)),
+    );
+    categoryDropdown.onSelected?.call(categoryFood.id);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.ledger_search_emptyTitle), findsOneWidget);
+    await tester.tap(find.byKey(Key(AppKeys.ledger.searchEmptyClearButton)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
+    expect(find.byKey(Key(AppKeys.ledger.transactionRow(filteredTx.id))), findsOneWidget);
+  });
 }

@@ -49,6 +49,9 @@ const _amountColumnWidth = 148.0;
 /// Debounce delay before dispatching a transaction content search query.
 const _searchDebounceDuration = Duration(milliseconds: 300);
 
+/// Flex factor allocated to the transaction search input relative to filter dropdowns on wide viewports.
+const _searchFieldFlex = 2;
+
 /// Opens the create-transaction modal dialog and dispatches creation on confirmation.
 Future<void> openCreateTransactionDialog(BuildContext context) async {
   final bloc = context.read<LedgerBloc>();
@@ -657,7 +660,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
               },
             ),
             AppGaps.formField,
-            const _TransactionSearchField(),
+            const _LedgerFilterBar(),
             AppGaps.contentBlock,
             Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
             BlocSelector<
@@ -671,7 +674,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 Map<String, Contact> contactById,
                 TransactionDateBasis dateBasis,
                 bool showAllLedgers,
-                bool hasSearchQuery,
+                bool hasActiveFilters,
                 bool isLoading,
               })
             >(
@@ -683,12 +686,12 @@ class _LedgerTransactionsCard extends StatelessWidget {
                 contactById: state.contactById,
                 dateBasis: state.dateBasis,
                 showAllLedgers: state.showAllLedgers,
-                hasSearchQuery: state.hasSearchQuery,
+                hasActiveFilters: state.hasActiveFilters,
                 isLoading: state.isLoading,
               ),
               builder: (context, data) {
                 if (data.transactions.isEmpty) {
-                  if (data.hasSearchQuery) {
+                  if (data.hasActiveFilters) {
                     return Padding(
                       padding: AppInsets.desktopPage,
                       child: Column(
@@ -713,10 +716,10 @@ class _LedgerTransactionsCard extends StatelessWidget {
                             variant: AppButtonVariant.secondary,
                             size: AppButtonSize.small,
                             icon: const Icon(LucideIcons.x, size: AppSize.smallIconSize),
-                            label: l10n.ledger_search_clear,
+                            label: l10n.ledger_filter_clear,
                             onPressed: data.isLoading
                                 ? null
-                                : () => context.read<LedgerBloc>().add(const LedgerEvent.searchQueryChanged('')),
+                                : () => context.read<LedgerBloc>().add(const LedgerEvent.filtersCleared()),
                           ),
                         ],
                       ),
@@ -789,6 +792,206 @@ class _LedgerTransactionsCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Adaptive filter bar hosting the content search input, wallet dropdown, and category dropdown.
+class _LedgerFilterBar extends StatelessWidget {
+  /// Creates the ledger transaction filter bar.
+  const _LedgerFilterBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final isCompact = context.windowSize.isCompact;
+
+    if (isCompact) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _TransactionSearchField(),
+          AppGaps.formField,
+          _WalletFilterDropdown(),
+          AppGaps.formField,
+          _CategoryFilterDropdown(),
+        ],
+      );
+    }
+
+    return const Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(flex: _searchFieldFlex, child: _TransactionSearchField()),
+        AppGaps.inlineControl,
+        Expanded(child: _WalletFilterDropdown()),
+        AppGaps.inlineControl,
+        Expanded(child: _CategoryFilterDropdown()),
+      ],
+    );
+  }
+}
+
+/// Dropdown filtering monthly transactions by source or destination wallet.
+class _WalletFilterDropdown extends StatelessWidget {
+  /// Creates the wallet filter dropdown.
+  const _WalletFilterDropdown();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return BlocSelector<LedgerBloc, LedgerState, ({List<Wallet> wallets, String? selectedWalletId, bool isLoading})>(
+      selector: (state) =>
+          (wallets: state.wallets, selectedWalletId: state.selectedWalletId, isLoading: state.isLoading),
+      builder: (context, view) {
+        final effectiveSelection =
+            view.selectedWalletId != null && view.wallets.any((w) => w.id == view.selectedWalletId)
+            ? view.selectedWalletId
+            : null;
+
+        return KeyedSubtree(
+          key: Key(AppKeys.ledger.walletFilter),
+          child: DropdownMenu<String?>(
+            key: ValueKey((effectiveSelection, view.wallets.length)),
+            expandedInsets: EdgeInsets.zero,
+            initialSelection: effectiveSelection,
+            menuHeight: AppSize.dropdownMenuMaxHeight,
+            requestFocusOnTap: false,
+            enableFilter: false,
+            enableSearch: false,
+            enabled: !view.isLoading,
+            label: Text(l10n.ledger_form_walletLabel),
+            inputDecorationTheme: const InputDecorationTheme(isDense: true, border: OutlineInputBorder()),
+            dropdownMenuEntries: [
+              DropdownMenuEntry<String?>(value: null, label: l10n.ledger_filter_allWallets),
+              for (final wallet in view.wallets) DropdownMenuEntry<String?>(value: wallet.id, label: wallet.name),
+            ],
+            onSelected: (value) {
+              if (value == view.selectedWalletId) return;
+              context.read<LedgerBloc>().add(LedgerEvent.walletFilterChanged(value));
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Dropdown filtering monthly transactions by category (selecting a parent category includes its subcategories).
+class _CategoryFilterDropdown extends StatelessWidget {
+  /// Creates the category filter dropdown.
+  const _CategoryFilterDropdown();
+
+  /// Builds ordered dropdown entries grouping child categories beneath their parent category.
+  List<DropdownMenuEntry<String?>> _buildEntries({
+    required String allLabel,
+    required List<Category> categories,
+    required Map<String, Ledger> ledgerById,
+    required bool includeLedgerSuffix,
+  }) {
+    final parents = categories.where((c) => c.parentId == null).toList(growable: false);
+    final childrenByParent = <String, List<Category>>{};
+    final parentIds = <String>{for (final parent in parents) parent.id};
+    final orphans = <Category>[];
+
+    for (final category in categories) {
+      final parentId = category.parentId;
+      if (parentId == null) continue;
+      if (parentIds.contains(parentId)) {
+        childrenByParent.putIfAbsent(parentId, () => <Category>[]).add(category);
+      } else {
+        orphans.add(category);
+      }
+    }
+
+    String formatLabel(Category category, {Category? parent}) {
+      final base = parent != null ? '${parent.name}$_subcategorySeparator${category.name}' : category.name;
+      if (!includeLedgerSuffix) return base;
+      final ledgerName = ledgerById[category.ledgerId]?.name;
+      if (ledgerName == null || ledgerName.isEmpty) return base;
+      return '$base ($ledgerName)';
+    }
+
+    final entries = <DropdownMenuEntry<String?>>[DropdownMenuEntry<String?>(value: null, label: allLabel)];
+
+    for (final parent in parents) {
+      entries.add(DropdownMenuEntry<String?>(value: parent.id, label: formatLabel(parent)));
+      final children = childrenByParent[parent.id];
+      if (children != null) {
+        for (final child in children) {
+          entries.add(
+            DropdownMenuEntry<String?>(
+              value: child.id,
+              label: formatLabel(child, parent: parent),
+            ),
+          );
+        }
+      }
+    }
+    for (final orphan in orphans) {
+      entries.add(DropdownMenuEntry<String?>(value: orphan.id, label: formatLabel(orphan)));
+    }
+    return entries;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return BlocSelector<
+      LedgerBloc,
+      LedgerState,
+      ({
+        List<Category> categories,
+        Map<String, Ledger> ledgerById,
+        bool showAllLedgers,
+        int ledgerCount,
+        String? selectedCategoryId,
+        bool isLoading,
+      })
+    >(
+      selector: (state) => (
+        categories: state.categories,
+        ledgerById: state.ledgerById,
+        showAllLedgers: state.showAllLedgers,
+        ledgerCount: state.ledgers.length,
+        selectedCategoryId: state.selectedCategoryId,
+        isLoading: state.isLoading,
+      ),
+      builder: (context, view) {
+        final effectiveSelection =
+            view.selectedCategoryId != null && view.categories.any((c) => c.id == view.selectedCategoryId)
+            ? view.selectedCategoryId
+            : null;
+        final entries = _buildEntries(
+          allLabel: l10n.ledger_filter_allCategories,
+          categories: view.categories,
+          ledgerById: view.ledgerById,
+          includeLedgerSuffix: view.showAllLedgers && view.ledgerCount > 1,
+        );
+
+        return KeyedSubtree(
+          key: Key(AppKeys.ledger.categoryFilter),
+          child: DropdownMenu<String?>(
+            key: ValueKey((effectiveSelection, view.categories.length, view.showAllLedgers)),
+            expandedInsets: EdgeInsets.zero,
+            initialSelection: effectiveSelection,
+            menuHeight: AppSize.dropdownMenuMaxHeight,
+            requestFocusOnTap: false,
+            enableFilter: false,
+            enableSearch: false,
+            enabled: !view.isLoading,
+            label: Text(l10n.ledger_form_categoryLabel),
+            inputDecorationTheme: const InputDecorationTheme(isDense: true, border: OutlineInputBorder()),
+            dropdownMenuEntries: entries,
+            onSelected: (value) {
+              if (value == view.selectedCategoryId) return;
+              context.read<LedgerBloc>().add(LedgerEvent.categoryFilterChanged(value));
+            },
+          ),
+        );
+      },
     );
   }
 }

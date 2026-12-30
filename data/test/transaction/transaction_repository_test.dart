@@ -138,6 +138,39 @@ void main() {
       verify(client.getAll(startAt: startAt, endAt: endAt)).called(1);
     });
 
+    test('getByLedgerId forwards normalized walletId and deduplicated categoryIds', () async {
+      when(
+        client.getByLedgerId(
+          ledgerId: 'ledger-1',
+          startAt: startAt,
+          endAt: endAt,
+          walletId: 'wallet-1',
+          categoryIds: const ['cat-1', 'cat-2'],
+        ),
+      ).thenAnswer((_) async => [expenseDto]);
+
+      final result = await repository
+          .getByLedgerId(
+            ledgerId: 'ledger-1',
+            startAt: startAt,
+            endAt: endAt,
+            walletId: '  wallet-1  ',
+            categoryIds: const ['cat-1', ' ', 'cat-2', 'cat-1'],
+          )
+          .run();
+
+      expect(result.isRight(), isTrue);
+      verify(
+        client.getByLedgerId(
+          ledgerId: 'ledger-1',
+          startAt: startAt,
+          endAt: endAt,
+          walletId: 'wallet-1',
+          categoryIds: const ['cat-1', 'cat-2'],
+        ),
+      ).called(1);
+    });
+
     test('getByLedgerId delegates range and maps DTOs to domain entities', () async {
       when(
         client.getByLedgerId(ledgerId: 'ledger-1', startAt: startAt, endAt: endAt),

@@ -991,6 +991,8 @@ class MockTransactionRepository extends _i1.Mock
     _i14.TransactionDateBasis? dateBasis =
         _i14.TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getAll, [], {
@@ -998,6 +1000,8 @@ class MockTransactionRepository extends _i1.Mock
               #endAt: endAt,
               #dateBasis: dateBasis,
               #searchQuery: searchQuery,
+              #walletId: walletId,
+              #categoryIds: categoryIds,
             }),
             returnValue: _i12
                 .dummyValue<
@@ -1009,6 +1013,8 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                     #dateBasis: dateBasis,
                     #searchQuery: searchQuery,
+                    #walletId: walletId,
+                    #categoryIds: categoryIds,
                   }),
                 ),
             returnValueForMissingStub: _i12
@@ -1021,6 +1027,8 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                     #dateBasis: dateBasis,
                     #searchQuery: searchQuery,
+                    #walletId: walletId,
+                    #categoryIds: categoryIds,
                   }),
                 ),
           )
@@ -1034,6 +1042,8 @@ class MockTransactionRepository extends _i1.Mock
     _i14.TransactionDateBasis? dateBasis =
         _i14.TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#getByLedgerId, [], {
@@ -1042,6 +1052,8 @@ class MockTransactionRepository extends _i1.Mock
               #endAt: endAt,
               #dateBasis: dateBasis,
               #searchQuery: searchQuery,
+              #walletId: walletId,
+              #categoryIds: categoryIds,
             }),
             returnValue: _i12
                 .dummyValue<
@@ -1054,6 +1066,8 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                     #dateBasis: dateBasis,
                     #searchQuery: searchQuery,
+                    #walletId: walletId,
+                    #categoryIds: categoryIds,
                   }),
                 ),
             returnValueForMissingStub: _i12
@@ -1067,6 +1081,8 @@ class MockTransactionRepository extends _i1.Mock
                     #endAt: endAt,
                     #dateBasis: dateBasis,
                     #searchQuery: searchQuery,
+                    #walletId: walletId,
+                    #categoryIds: categoryIds,
                   }),
                 ),
           )

@@ -1117,4 +1117,92 @@ void main() {
           .having((s) => s.transactions, 'transactions', [expenseTx]),
     ],
   );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'walletFilterChanged and categoryFilterChanged (including subcategories) filter transactions and filtersCleared resets all',
+    build: () {
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+          walletId: walletCash.id,
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+          walletId: walletCash.id,
+          categoryIds: [categoryFood.id, 'cat-child-coffee'],
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      when(
+        transactionRepo.getByLedgerId(
+          ledgerId: ledger1.id,
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right([expenseTx]));
+      return buildBloc();
+    },
+    seed: () {
+      final childCoffee = Category(
+        id: 'cat-child-coffee',
+        ledgerId: ledger1.id,
+        parentId: categoryFood.id,
+        name: 'Cà phê',
+        type: CategoryType.expense,
+        sortOrder: 2,
+        isSystem: false,
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      return LedgerState(
+        status: AppStatus.success,
+        selectedMonth: dec2026,
+        ledgers: [ledger1],
+        selectedLedgerId: ledger1.id,
+        showAllLedgers: false,
+        categories: [categoryFood, childCoffee],
+        wallets: [walletCash],
+      );
+    },
+    act: (bloc) async {
+      bloc.add(LedgerEvent.walletFilterChanged(walletCash.id));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(LedgerEvent.categoryFilterChanged(categoryFood.id));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const LedgerEvent.filtersCleared());
+    },
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.filterTransactions)
+          .having((s) => s.selectedWalletId, 'walletId', walletCash.id),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.selectedWalletId, 'walletId', walletCash.id),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.selectedWalletId, 'walletId', walletCash.id)
+          .having((s) => s.selectedCategoryId, 'categoryId', categoryFood.id),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.selectedCategoryId, 'categoryId', categoryFood.id),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.searchQuery, 'searchQuery', isEmpty)
+          .having((s) => s.selectedWalletId, 'walletId', isNull)
+          .having((s) => s.selectedCategoryId, 'categoryId', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.hasActiveFilters, 'hasActiveFilters', isFalse),
+    ],
+  );
 }

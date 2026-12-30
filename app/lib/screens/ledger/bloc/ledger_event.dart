@@ -24,6 +24,15 @@ abstract class LedgerEvent with _$LedgerEvent {
   /// Updates the transaction content search query (`description` + `note`) and reloads monthly transactions.
   const factory LedgerEvent.searchQueryChanged(String query) = _LedgerSearchQueryChanged;
 
+  /// Filters monthly transactions by [walletId] (`null` shows all wallets) and reloads transactions.
+  const factory LedgerEvent.walletFilterChanged(String? walletId) = _LedgerWalletFilterChanged;
+
+  /// Filters monthly transactions by [categoryId] (`null` shows all categories) and reloads transactions.
+  const factory LedgerEvent.categoryFilterChanged(String? categoryId) = _LedgerCategoryFilterChanged;
+
+  /// Clears active search query, wallet filter, and category filter, then reloads monthly transactions.
+  const factory LedgerEvent.filtersCleared() = _LedgerFiltersCleared;
+
   /// Persists a newly created transaction and refreshes the active ledger state.
   const factory LedgerEvent.transactionCreated({
     required String ledgerId,

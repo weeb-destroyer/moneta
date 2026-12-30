@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../base/base.dart';
@@ -42,6 +43,9 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerMonthChanged>(_onMonthChanged);
     on<_LedgerDateBasisChanged>(_onDateBasisChanged);
     on<_LedgerSearchQueryChanged>(_onSearchQueryChanged);
+    on<_LedgerWalletFilterChanged>(_onWalletFilterChanged);
+    on<_LedgerCategoryFilterChanged>(_onCategoryFilterChanged);
+    on<_LedgerFiltersCleared>(_onFiltersCleared);
     on<_LedgerTransactionCreated>(_onTransactionCreated);
     on<_LedgerTransactionUpdated>(_onTransactionUpdated);
     on<_LedgerTransactionDeleted>(_onTransactionDeleted);
@@ -80,12 +84,18 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     if (selectAll && state.showAllLedgers) return;
     if (!selectAll && !state.showAllLedgers && state.selectedLedgerId == event.ledgerId) return;
 
+    final keepCategoryFilter =
+        selectAll ||
+        (state.selectedCategoryId != null && state.categoryById[state.selectedCategoryId]?.ledgerId == event.ledgerId);
+    final nextCategoryId = keepCategoryFilter ? state.selectedCategoryId : null;
+
     emit(
       state.copyWith(
         status: AppStatus.loading,
         activeOperation: LedgerOperation.selectLedger,
         showAllLedgers: selectAll,
         selectedLedgerId: selectAll ? state.selectedLedgerId : event.ledgerId,
+        selectedCategoryId: nextCategoryId,
         error: null,
       ),
     );
@@ -117,25 +127,15 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       ),
     );
 
-    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
-    final transactionsResult = state.showAllLedgers
-        ? await _transactionRepository
-              .getAll(
-                startAt: event.month.startAt,
-                endAt: event.month.endAt,
-                dateBasis: state.dateBasis,
-                searchQuery: activeQuery,
-              )
-              .run()
-        : await _transactionRepository
-              .getByLedgerId(
-                ledgerId: activeLedgerId!,
-                startAt: event.month.startAt,
-                endAt: event.month.endAt,
-                dateBasis: state.dateBasis,
-                searchQuery: activeQuery,
-              )
-              .run();
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: event.month,
+      dateBasis: state.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: state.selectedWalletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
 
     transactionsResult.fold(
       (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
@@ -162,25 +162,15 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       ),
     );
 
-    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
-    final transactionsResult = state.showAllLedgers
-        ? await _transactionRepository
-              .getAll(
-                startAt: state.selectedMonth.startAt,
-                endAt: state.selectedMonth.endAt,
-                dateBasis: event.dateBasis,
-                searchQuery: activeQuery,
-              )
-              .run()
-        : await _transactionRepository
-              .getByLedgerId(
-                ledgerId: activeLedgerId!,
-                startAt: state.selectedMonth.startAt,
-                endAt: state.selectedMonth.endAt,
-                dateBasis: event.dateBasis,
-                searchQuery: activeQuery,
-              )
-              .run();
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: state.selectedMonth,
+      dateBasis: event.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: state.selectedWalletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
 
     transactionsResult.fold(
       (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
@@ -208,30 +198,159 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       ),
     );
 
-    final effectiveQuery = normalizedQuery.isEmpty ? null : normalizedQuery;
-    final transactionsResult = state.showAllLedgers
-        ? await _transactionRepository
-              .getAll(
-                startAt: state.selectedMonth.startAt,
-                endAt: state.selectedMonth.endAt,
-                dateBasis: state.dateBasis,
-                searchQuery: effectiveQuery,
-              )
-              .run()
-        : await _transactionRepository
-              .getByLedgerId(
-                ledgerId: activeLedgerId!,
-                startAt: state.selectedMonth.startAt,
-                endAt: state.selectedMonth.endAt,
-                dateBasis: state.dateBasis,
-                searchQuery: effectiveQuery,
-              )
-              .run();
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: state.selectedMonth,
+      dateBasis: state.dateBasis,
+      searchQuery: normalizedQuery.isEmpty ? null : normalizedQuery,
+      walletId: state.selectedWalletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
 
     transactionsResult.fold(
       (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
       (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
     );
+  }
+
+  /// Updates the active wallet filter and reloads monthly transactions.
+  Future<void> _onWalletFilterChanged(_LedgerWalletFilterChanged event, Emitter<LedgerState> emit) async {
+    if (state.isLoading || event.walletId == state.selectedWalletId) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(selectedWalletId: event.walletId));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.filterTransactions,
+        selectedWalletId: event.walletId,
+        error: null,
+      ),
+    );
+
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: state.selectedMonth,
+      dateBasis: state.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: event.walletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Updates the active category filter and reloads monthly transactions.
+  Future<void> _onCategoryFilterChanged(_LedgerCategoryFilterChanged event, Emitter<LedgerState> emit) async {
+    if (state.isLoading || event.categoryId == state.selectedCategoryId) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(selectedCategoryId: event.categoryId));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.filterTransactions,
+        selectedCategoryId: event.categoryId,
+        error: null,
+      ),
+    );
+
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: state.selectedMonth,
+      dateBasis: state.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: state.selectedWalletId,
+      categoryIds: LedgerState.resolveFilterCategoryIds(event.categoryId, state.categories),
+    );
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Clears search query, wallet filter, and category filter, then reloads monthly transactions.
+  Future<void> _onFiltersCleared(_LedgerFiltersCleared event, Emitter<LedgerState> emit) async {
+    if (state.isLoading || !state.hasActiveFilters) return;
+
+    final activeLedgerId = state.selectedLedgerId;
+    if (!state.showAllLedgers && activeLedgerId == null) {
+      emit(state.copyWith(searchQuery: '', selectedWalletId: null, selectedCategoryId: null));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: AppStatus.loading,
+        activeOperation: LedgerOperation.filterTransactions,
+        searchQuery: '',
+        selectedWalletId: null,
+        selectedCategoryId: null,
+        error: null,
+      ),
+    );
+
+    final transactionsResult = await _fetchMonthlyTransactions(
+      showAllLedgers: state.showAllLedgers,
+      ledgerId: activeLedgerId,
+      month: state.selectedMonth,
+      dateBasis: state.dateBasis,
+    );
+
+    transactionsResult.fold(
+      (failure) => emit(state.copyWith(status: AppStatus.failure, error: failure.toAppError())),
+      (transactions) => emit(state.copyWith(status: AppStatus.success, error: null, transactions: transactions)),
+    );
+  }
+
+  /// Fetches monthly transactions for either all ledgers or [ledgerId] with optional search, wallet, and category filters.
+  Future<Either<TransactionFailure, List<Transaction>>> _fetchMonthlyTransactions({
+    required bool showAllLedgers,
+    required String? ledgerId,
+    required LedgerMonth month,
+    required TransactionDateBasis dateBasis,
+    String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
+  }) {
+    if (showAllLedgers) {
+      return _transactionRepository
+          .getAll(
+            startAt: month.startAt,
+            endAt: month.endAt,
+            dateBasis: dateBasis,
+            searchQuery: searchQuery,
+            walletId: walletId,
+            categoryIds: categoryIds,
+          )
+          .run();
+    }
+    return _transactionRepository
+        .getByLedgerId(
+          ledgerId: ledgerId!,
+          startAt: month.startAt,
+          endAt: month.endAt,
+          dateBasis: dateBasis,
+          searchQuery: searchQuery,
+          walletId: walletId,
+          categoryIds: categoryIds,
+        )
+        .run();
   }
 
   /// Persists a new transaction and reloads affected ledger wallets and current-month transactions.
@@ -598,16 +717,16 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     final nextLastWalletId = lastWalletId ?? state.lastWalletId;
 
     if (state.showAllLedgers) {
-      final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
       final walletsFuture = _walletRepository.getAll().run();
-      final transactionsFuture = _transactionRepository
-          .getAll(
-            startAt: state.selectedMonth.startAt,
-            endAt: state.selectedMonth.endAt,
-            dateBasis: state.dateBasis,
-            searchQuery: activeQuery,
-          )
-          .run();
+      final transactionsFuture = _fetchMonthlyTransactions(
+        showAllLedgers: true,
+        ledgerId: null,
+        month: state.selectedMonth,
+        dateBasis: state.dateBasis,
+        searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+        walletId: state.selectedWalletId,
+        categoryIds: state.activeFilterCategoryIds,
+      );
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
 
@@ -627,17 +746,16 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
 
     final activeLedgerId = state.selectedLedgerId;
     if (activeLedgerId != null && (affectedLedgerId == null || affectedLedgerId == activeLedgerId)) {
-      final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
       final walletsFuture = _walletRepository.getAll().run();
-      final transactionsFuture = _transactionRepository
-          .getByLedgerId(
-            ledgerId: activeLedgerId,
-            startAt: state.selectedMonth.startAt,
-            endAt: state.selectedMonth.endAt,
-            dateBasis: state.dateBasis,
-            searchQuery: activeQuery,
-          )
-          .run();
+      final transactionsFuture = _fetchMonthlyTransactions(
+        showAllLedgers: false,
+        ledgerId: activeLedgerId,
+        month: state.selectedMonth,
+        dateBasis: state.dateBasis,
+        searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+        walletId: state.selectedWalletId,
+        categoryIds: state.activeFilterCategoryIds,
+      );
       final walletsResult = await walletsFuture;
       final transactionsResult = await transactionsFuture;
 
@@ -736,13 +854,18 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     required LedgerMonth month,
     required List<Ledger> ledgers,
   }) async {
-    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final categoriesFuture = _categoryRepository.getAll().run();
     final walletsFuture = _walletRepository.getAll().run();
     final contactsFuture = _contactRepository.getAll().run();
-    final transactionsFuture = _transactionRepository
-        .getAll(startAt: month.startAt, endAt: month.endAt, dateBasis: state.dateBasis, searchQuery: activeQuery)
-        .run();
+    final transactionsFuture = _fetchMonthlyTransactions(
+      showAllLedgers: true,
+      ledgerId: null,
+      month: month,
+      dateBasis: state.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: state.selectedWalletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
 
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;
@@ -814,19 +937,18 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     required LedgerMonth month,
     required List<Ledger> ledgers,
   }) async {
-    final activeQuery = state.hasSearchQuery ? state.searchQuery : null;
     final categoriesFuture = _categoryRepository.getByLedgerId(ledgerId).run();
     final walletsFuture = _walletRepository.getAll().run();
     final contactsFuture = _contactRepository.getAll().run();
-    final transactionsFuture = _transactionRepository
-        .getByLedgerId(
-          ledgerId: ledgerId,
-          startAt: month.startAt,
-          endAt: month.endAt,
-          dateBasis: state.dateBasis,
-          searchQuery: activeQuery,
-        )
-        .run();
+    final transactionsFuture = _fetchMonthlyTransactions(
+      showAllLedgers: false,
+      ledgerId: ledgerId,
+      month: month,
+      dateBasis: state.dateBasis,
+      searchQuery: state.hasSearchQuery ? state.searchQuery : null,
+      walletId: state.selectedWalletId,
+      categoryIds: state.activeFilterCategoryIds,
+    );
 
     final categoriesResult = await categoriesFuture;
     final walletsResult = await walletsFuture;

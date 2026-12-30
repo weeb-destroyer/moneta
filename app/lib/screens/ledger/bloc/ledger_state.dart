@@ -20,6 +20,9 @@ enum LedgerOperation {
   /// Filtering monthly transactions by description and note content.
   searchTransactions,
 
+  /// Filtering monthly transactions by wallet, category, or clearing filters.
+  filterTransactions,
+
   /// Creating a new transaction.
   createTransaction,
 
@@ -87,6 +90,12 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
     /// Trimmed search query filtering monthly transactions by description and note content.
     @Default('') String searchQuery,
+
+    /// Optional wallet ID filtering monthly transactions (matches source or destination wallet).
+    String? selectedWalletId,
+
+    /// Optional category ID filtering monthly transactions (parent selection also includes its subcategories).
+    String? selectedCategoryId,
 
     /// Active counterparty contacts available for split-bill forms.
     @Default(<Contact>[]) List<Contact> contacts,
@@ -208,6 +217,22 @@ abstract class LedgerState with _$LedgerState, AppStatusMixin {
 
   /// Whether a non-empty transaction content search filter is currently active.
   bool get hasSearchQuery => searchQuery.trim().isNotEmpty;
+
+  /// Whether any search query, wallet filter, or category filter is currently active.
+  bool get hasActiveFilters => hasSearchQuery || selectedWalletId != null || selectedCategoryId != null;
+
+  /// Category IDs to match for [selectedCategoryId], including child categories when a parent is selected.
+  List<String>? get activeFilterCategoryIds => resolveFilterCategoryIds(selectedCategoryId, categories);
+
+  /// Resolves [categoryId] into a list of matching category IDs (including child categories), or `null` when unset.
+  static List<String>? resolveFilterCategoryIds(String? categoryId, List<Category> categories) {
+    if (categoryId == null) return null;
+    return <String>[
+      categoryId,
+      for (final category in categories)
+        if (category.parentId == categoryId) category.id,
+    ];
+  }
 
   /// Whether a transaction or split-expense creation request is currently in flight.
   bool get isCreatingTransaction =>

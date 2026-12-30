@@ -225,7 +225,13 @@ class _LedgerKeys {
   /// Identifies the clear button inside the transaction content search input field.
   String get searchClearButton => 'ledgerSearchClearButton';
 
-  /// Identifies the clear-search button shown in the search empty state.
+  /// Identifies the wallet filter dropdown inside the transactions card.
+  String get walletFilter => 'ledgerWalletFilter';
+
+  /// Identifies the category filter dropdown inside the transactions card.
+  String get categoryFilter => 'ledgerCategoryFilter';
+
+  /// Identifies the clear-filters button shown in the filtered empty state.
   String get searchEmptyClearButton => 'ledgerSearchEmptyClearButton';
 
   /// Identifies the previous-month navigation icon button.

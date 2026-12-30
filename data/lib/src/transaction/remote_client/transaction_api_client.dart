@@ -29,6 +29,15 @@ class TransactionApiClient extends RemoteClient {
   /// Generated normalized search column combining `description` and `note`.
   static const _searchTextColumn = 'search_text';
 
+  /// Source wallet foreign-key column.
+  static const _walletIdColumn = 'wallet_id';
+
+  /// Destination wallet foreign-key column for transfer transactions.
+  static const _destinationWalletIdColumn = 'destination_wallet_id';
+
+  /// Category foreign-key column for expense and income transactions.
+  static const _categoryIdColumn = 'category_id';
+
   /// Primary key column used as a deterministic tie-breaker when timestamps match.
   static const _idColumn = 'id';
 
@@ -70,12 +79,15 @@ class TransactionApiClient extends RemoteClient {
 
   /// Returns transactions across all accessible ledgers whose [dateBasis] timestamp lies in `[startAt, endAt)`.
   ///
-  /// When [searchQuery] is non-empty, filters rows against the normalized `search_text` column (`description` + `note`).
+  /// Optional filters narrow results by normalized [searchQuery] (`description` + `note`),
+  /// [walletId] (matching either `wallet_id` or `destination_wallet_id`), and [categoryIds].
   Future<List<TransactionDto>> getAll({
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) => run(() async {
     final dateColumn = _columnForDateBasis(dateBasis);
     var query = client
@@ -87,19 +99,37 @@ class TransactionApiClient extends RemoteClient {
     if (likePattern != null) {
       query = query.like(_searchTextColumn, likePattern);
     }
+    final trimmedWalletId = walletId?.trim();
+    if (trimmedWalletId != null && trimmedWalletId.isNotEmpty) {
+      query = query.or('$_walletIdColumn.eq.$trimmedWalletId,$_destinationWalletIdColumn.eq.$trimmedWalletId');
+    }
+    final normalizedCategoryIds = categoryIds
+        ?.map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toList(growable: false);
+    if (normalizedCategoryIds != null && normalizedCategoryIds.isNotEmpty) {
+      if (normalizedCategoryIds.length == 1) {
+        query = query.eq(_categoryIdColumn, normalizedCategoryIds.first);
+      } else {
+        query = query.inFilter(_categoryIdColumn, normalizedCategoryIds);
+      }
+    }
     final rows = await query.order(dateColumn, ascending: false).order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
   });
 
   /// Returns transactions for [ledgerId] whose [dateBasis] timestamp lies in `[startAt, endAt)`.
   ///
-  /// When [searchQuery] is non-empty, filters rows against the normalized `search_text` column (`description` + `note`).
+  /// Optional filters narrow results by normalized [searchQuery] (`description` + `note`),
+  /// [walletId] (matching either `wallet_id` or `destination_wallet_id`), and [categoryIds].
   Future<List<TransactionDto>> getByLedgerId({
     required String ledgerId,
     required DateTime startAt,
     required DateTime endAt,
     TransactionDateBasis dateBasis = TransactionDateBasis.transactedAt,
     String? searchQuery,
+    String? walletId,
+    List<String>? categoryIds,
   }) => run(() async {
     final dateColumn = _columnForDateBasis(dateBasis);
     var query = client
@@ -111,6 +141,21 @@ class TransactionApiClient extends RemoteClient {
     final likePattern = _buildSearchLikePattern(searchQuery);
     if (likePattern != null) {
       query = query.like(_searchTextColumn, likePattern);
+    }
+    final trimmedWalletId = walletId?.trim();
+    if (trimmedWalletId != null && trimmedWalletId.isNotEmpty) {
+      query = query.or('$_walletIdColumn.eq.$trimmedWalletId,$_destinationWalletIdColumn.eq.$trimmedWalletId');
+    }
+    final normalizedCategoryIds = categoryIds
+        ?.map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toList(growable: false);
+    if (normalizedCategoryIds != null && normalizedCategoryIds.isNotEmpty) {
+      if (normalizedCategoryIds.length == 1) {
+        query = query.eq(_categoryIdColumn, normalizedCategoryIds.first);
+      } else {
+        query = query.inFilter(_categoryIdColumn, normalizedCategoryIds);
+      }
     }
     final rows = await query.order(dateColumn, ascending: false).order(_idColumn, ascending: false);
     return rows.map(TransactionDto.fromJson).toList(growable: false);
