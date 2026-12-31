@@ -449,6 +449,33 @@ class TransactionRepositoryImpl extends TransactionRepository {
   }
 
   @override
+  TaskEither<TransactionFailure, int> importTransactions(List<TransactionImportItem> items) {
+    return safeCall(() async {
+      if (items.isEmpty) return 0;
+      final payload = <Map<String, dynamic>>[
+        for (final item in items)
+          <String, dynamic>{
+            'ledger_id': item.ledgerId,
+            'type': encodeTransactionType(item.type),
+            'transacted_at': item.transactedAt.toUtc().toIso8601String(),
+            'incurred_at': item.incurredAt.toUtc().toIso8601String(),
+            'wallet_id': item.walletId,
+            'amount_minor': item.amountMinor,
+            'currency_code': item.currencyCode.trim().toUpperCase(),
+            'base_amount_minor': item.baseAmountMinor,
+            'category_id': item.categoryId,
+            if (item.description != null && item.description!.trim().isNotEmpty)
+              'description': item.description!.trim(),
+            if (item.note != null && item.note!.trim().isNotEmpty) 'note': item.note!.trim(),
+            if (_normalizeTagContactIds(item.type, item.contactIds).isNotEmpty)
+              'contact_ids': _normalizeTagContactIds(item.type, item.contactIds),
+          },
+      ];
+      return _client.importTransactions(payload);
+    });
+  }
+
+  @override
   TransactionFailure provideDefaultFailure(Object error) {
     if (error is DatabaseException) {
       final message = error.message;

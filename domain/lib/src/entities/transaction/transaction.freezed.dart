@@ -393,6 +393,327 @@ as ReminderStatus?,
 }
 
 /// @nodoc
+mixin _$TransactionImportItem {
+
+/// Owning ledger identifier (UUID).
+ String get ledgerId;/// Financial direction of this entry (`expense` or `income`).
+ TransactionType get type;/// Cash-basis timestamp when money moved into or out of the wallet.
+ DateTime get transactedAt;/// Accrual-basis timestamp when the underlying activity occurred.
+ DateTime get incurredAt;/// Source wallet identifier (UUID).
+ String get walletId;/// Positive transaction amount in minor units of [currencyCode].
+ int get amountMinor;/// Three-letter ISO 4217 currency code matching the source wallet.
+ String get currencyCode;/// Positive transaction amount in minor units of the ledger's base currency.
+ int get baseAmountMinor;/// Category identifier (UUID) belonging to [ledgerId] and matching [type].
+ String get categoryId;/// Optional short human-readable description of the transaction.
+ String? get description;/// Optional free-form user note.
+ String? get note;/// Optional identifiers of contacts tagged on this transaction.
+ List<String> get contactIds;
+/// Create a copy of TransactionImportItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionImportItemCopyWith<TransactionImportItem> get copyWith => _$TransactionImportItemCopyWithImpl<TransactionImportItem>(this as TransactionImportItem, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionImportItem&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.contactIds, contactIds));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,baseAmountMinor,categoryId,description,note,const DeepCollectionEquality().hash(contactIds));
+
+@override
+String toString() {
+  return 'TransactionImportItem(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, description: $description, note: $note, contactIds: $contactIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionImportItemCopyWith<$Res>  {
+  factory $TransactionImportItemCopyWith(TransactionImportItem value, $Res Function(TransactionImportItem) _then) = _$TransactionImportItemCopyWithImpl;
+@useResult
+$Res call({
+ String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, int baseAmountMinor, String categoryId, String? description, String? note, List<String> contactIds
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransactionImportItemCopyWithImpl<$Res>
+    implements $TransactionImportItemCopyWith<$Res> {
+  _$TransactionImportItemCopyWithImpl(this._self, this._then);
+
+  final TransactionImportItem _self;
+  final $Res Function(TransactionImportItem) _then;
+
+/// Create a copy of TransactionImportItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? baseAmountMinor = null,Object? categoryId = null,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
+  return _then(_self.copyWith(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,contactIds: null == contactIds ? _self.contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TransactionImportItem].
+extension TransactionImportItemPatterns on TransactionImportItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionImportItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransactionImportItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionImportItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionImportItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionImportItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionImportItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  int baseAmountMinor,  String categoryId,  String? description,  String? note,  List<String> contactIds)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransactionImportItem() when $default != null:
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.baseAmountMinor,_that.categoryId,_that.description,_that.note,_that.contactIds);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  int baseAmountMinor,  String categoryId,  String? description,  String? note,  List<String> contactIds)  $default,) {final _that = this;
+switch (_that) {
+case _TransactionImportItem():
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.baseAmountMinor,_that.categoryId,_that.description,_that.note,_that.contactIds);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  int baseAmountMinor,  String categoryId,  String? description,  String? note,  List<String> contactIds)?  $default,) {final _that = this;
+switch (_that) {
+case _TransactionImportItem() when $default != null:
+return $default(_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.baseAmountMinor,_that.categoryId,_that.description,_that.note,_that.contactIds);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _TransactionImportItem implements TransactionImportItem {
+  const _TransactionImportItem({required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.baseAmountMinor, required this.categoryId, this.description, this.note, final  List<String> contactIds = const <String>[]}): _contactIds = contactIds;
+  
+
+/// Owning ledger identifier (UUID).
+@override final  String ledgerId;
+/// Financial direction of this entry (`expense` or `income`).
+@override final  TransactionType type;
+/// Cash-basis timestamp when money moved into or out of the wallet.
+@override final  DateTime transactedAt;
+/// Accrual-basis timestamp when the underlying activity occurred.
+@override final  DateTime incurredAt;
+/// Source wallet identifier (UUID).
+@override final  String walletId;
+/// Positive transaction amount in minor units of [currencyCode].
+@override final  int amountMinor;
+/// Three-letter ISO 4217 currency code matching the source wallet.
+@override final  String currencyCode;
+/// Positive transaction amount in minor units of the ledger's base currency.
+@override final  int baseAmountMinor;
+/// Category identifier (UUID) belonging to [ledgerId] and matching [type].
+@override final  String categoryId;
+/// Optional short human-readable description of the transaction.
+@override final  String? description;
+/// Optional free-form user note.
+@override final  String? note;
+/// Optional identifiers of contacts tagged on this transaction.
+ final  List<String> _contactIds;
+/// Optional identifiers of contacts tagged on this transaction.
+@override@JsonKey() List<String> get contactIds {
+  if (_contactIds is EqualUnmodifiableListView) return _contactIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_contactIds);
+}
+
+
+/// Create a copy of TransactionImportItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransactionImportItemCopyWith<_TransactionImportItem> get copyWith => __$TransactionImportItemCopyWithImpl<_TransactionImportItem>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionImportItem&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,baseAmountMinor,categoryId,description,note,const DeepCollectionEquality().hash(_contactIds));
+
+@override
+String toString() {
+  return 'TransactionImportItem(ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, baseAmountMinor: $baseAmountMinor, categoryId: $categoryId, description: $description, note: $note, contactIds: $contactIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransactionImportItemCopyWith<$Res> implements $TransactionImportItemCopyWith<$Res> {
+  factory _$TransactionImportItemCopyWith(_TransactionImportItem value, $Res Function(_TransactionImportItem) _then) = __$TransactionImportItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, int baseAmountMinor, String categoryId, String? description, String? note, List<String> contactIds
+});
+
+
+
+
+}
+/// @nodoc
+class __$TransactionImportItemCopyWithImpl<$Res>
+    implements _$TransactionImportItemCopyWith<$Res> {
+  __$TransactionImportItemCopyWithImpl(this._self, this._then);
+
+  final _TransactionImportItem _self;
+  final $Res Function(_TransactionImportItem) _then;
+
+/// Create a copy of TransactionImportItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? baseAmountMinor = null,Object? categoryId = null,Object? description = freezed,Object? note = freezed,Object? contactIds = null,}) {
+  return _then(_TransactionImportItem(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,incurredAt: null == incurredAt ? _self.incurredAt : incurredAt // ignore: cast_nullable_to_non_nullable
+as DateTime,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$SplitExpenseParticipant {
 
 /// Identifier of the linked receivable [Debt].

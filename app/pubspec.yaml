@@ -9,9 +9,11 @@ resolution: workspace
 dependencies:
   auto_route: ^11.1.0
   collection: any
+  csv: ^6.0.0
   dependency_injection: any
   domain_shared: any
   domain: any
+  file_selector: ^1.0.3
   flutter_bloc: ^9.1.1
   flutter_secure_storage: ^10.3.4
   flutter_localizations:

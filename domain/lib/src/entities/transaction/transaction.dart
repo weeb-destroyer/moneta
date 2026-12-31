@@ -6,6 +6,7 @@ import '../base/base.dart';
 
 part 'transaction.freezed.dart';
 part 'transaction_failure.dart';
+part 'transaction_import.dart';
 part 'transaction_repository.dart';
 part 'transaction_split.dart';
 

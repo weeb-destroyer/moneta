@@ -123,4 +123,8 @@ abstract class TransactionRepository extends BaseRepository<TransactionFailure> 
 
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt rows.
   TaskEither<TransactionFailure, Unit> deleteSplitExpense(String transactionId);
+
+  /// Bulk-imports [items] (`expense` and `income` transactions with optional tagged contacts)
+  /// and returns the total number of imported transactions.
+  TaskEither<TransactionFailure, int> importTransactions(List<TransactionImportItem> items);
 }

@@ -14,6 +14,7 @@ import '../../layout/layout.dart';
 import '../../models/models.dart';
 import '../../widgets/widgets.dart';
 import 'bloc/ledger_bloc.dart';
+import 'import/csv_import_dialog.dart';
 import 'models/models.dart';
 import 'widgets/month_picker_dialog.dart';
 import 'widgets/transaction_delete_dialog.dart';
@@ -412,12 +413,34 @@ class _LedgerHeaderControls extends StatelessWidget {
           ),
         );
 
+        final importButton = AppButton(
+          key: Key(AppKeys.ledger.importCsvButton),
+          label: l10n.ledger_import_button,
+          variant: AppButtonVariant.secondary,
+          size: AppButtonSize.small,
+          icon: const Icon(LucideIcons.upload, size: AppSize.smallIconSize),
+          onPressed: view.isLoading
+              ? null
+              : () async {
+                  final bloc = context.read<LedgerBloc>();
+                  final imported = await showCsvImportDialog(context);
+                  if (imported && !bloc.isClosed) {
+                    bloc.add(const LedgerEvent.refreshed());
+                  }
+                },
+        );
+
         if (isCompact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (view.ledgers.isNotEmpty) ...[ledgerDropdown, AppGaps.formField],
-              Align(alignment: AlignmentDirectional.centerStart, child: monthControls),
+              Wrap(
+                spacing: AppGapSize.inlineControl,
+                runSpacing: AppGapSize.inlineItems,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [monthControls, importButton],
+              ),
             ],
           );
         }
@@ -427,6 +450,8 @@ class _LedgerHeaderControls extends StatelessWidget {
           children: [
             if (view.ledgers.isNotEmpty) ...[ledgerDropdown, AppGaps.inlineGroup],
             const Spacer(),
+            importButton,
+            AppGaps.inlineControl,
             monthControls,
           ],
         );

@@ -59,6 +59,12 @@ class TransactionApiClient extends RemoteClient {
   /// RPC atomically upserting or clearing the linked event reminder for an expense transaction.
   static const _setTransactionReminderRpc = 'set_transaction_reminder';
 
+  /// RPC atomically bulk-importing expense and income transactions with optional tagged contacts.
+  static const _importTransactionsRpc = 'import_transactions';
+
+  /// Maximum number of rows sent per `import_transactions` RPC call.
+  static const _importBatchSize = 300;
+
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
 
@@ -300,5 +306,18 @@ class TransactionApiClient extends RemoteClient {
         'p_note': note?.trim(),
       },
     );
+  });
+
+  /// Calls `import_transactions` in chunks of [_importBatchSize] and returns the total inserted row count.
+  Future<int> importTransactions(List<Map<String, dynamic>> rows) => run(() async {
+    if (rows.isEmpty) return 0;
+    var totalInserted = 0;
+    for (var start = 0; start < rows.length; start += _importBatchSize) {
+      final end = (start + _importBatchSize).clamp(0, rows.length);
+      final batch = rows.sublist(start, end);
+      final inserted = await client.rpc<int>(_importTransactionsRpc, params: <String, dynamic>{'p_rows': batch});
+      totalInserted += inserted;
+    }
+    return totalInserted;
   });
 }

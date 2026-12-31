@@ -394,6 +394,21 @@ class _LedgerKeys {
 
   /// Identifies the rendered reminder chip on transaction row [transactionId].
   String transactionReminderChip(String transactionId) => 'ledgerTransactionReminderChip_$transactionId';
+
+  /// Identifies the button opening the CSV import wizard on the ledger screen.
+  String get importCsvButton => 'ledgerImportCsvButton';
+
+  /// Identifies the file-picker button inside the CSV import dialog.
+  String get importPickFileButton => 'ledgerImportPickFileButton';
+
+  /// Identifies the continue button moving from entity resolution to preview.
+  String get importContinueButton => 'ledgerImportContinueButton';
+
+  /// Identifies the final confirm-import button in the CSV import preview step.
+  String get importConfirmButton => 'ledgerImportConfirmButton';
+
+  /// Identifies the close/done button on the CSV import completion step.
+  String get importDoneButton => 'ledgerImportDoneButton';
 }
 
 /// Stable identities for the loans and debts screen and dialogs.

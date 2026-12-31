@@ -1528,6 +1528,25 @@ class MockTransactionRepository extends _i1.Mock
           as _i11.TaskEither<_i7.TransactionFailure, _i11.Unit>);
 
   @override
+  _i11.TaskEither<_i7.TransactionFailure, int> importTransactions(
+    List<_i7.TransactionImportItem>? items,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#importTransactions, [items]),
+            returnValue: _i12
+                .dummyValue<_i11.TaskEither<_i7.TransactionFailure, int>>(
+                  this,
+                  Invocation.method(#importTransactions, [items]),
+                ),
+            returnValueForMissingStub: _i12
+                .dummyValue<_i11.TaskEither<_i7.TransactionFailure, int>>(
+                  this,
+                  Invocation.method(#importTransactions, [items]),
+                ),
+          )
+          as _i11.TaskEither<_i7.TransactionFailure, int>);
+
+  @override
   _i7.TransactionFailure provideDefaultFailure(Object? error) =>
       (super.noSuchMethod(
             Invocation.method(#provideDefaultFailure, [error]),

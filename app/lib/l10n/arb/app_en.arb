@@ -725,5 +725,117 @@
   "reminders_saveError": "Could not save the event reminder. Please try again.",
   "reminders_deleteError": "Could not delete the event reminder. Please try again.",
   "reminders_error_invalidTransaction": "Only expense transactions can be linked to an event reminder.",
-  "home_overview_reportsTitle": "Income & expense reports"
+  "home_overview_reportsTitle": "Income & expense reports",
+  "ledger_import_button": "Import CSV",
+  "ledger_import_dialogTitle": "Import transactions from CSV (VND)",
+  "ledger_import_stepSelectFile": "1. Select file",
+  "ledger_import_stepResolve": "2. Resolve items",
+  "ledger_import_stepPreview": "3. Preview",
+  "ledger_import_pickFileButton": "Choose CSV file",
+  "ledger_import_pickAnotherFile": "Choose another file",
+  "ledger_import_formatTitle": "Expected 9-column CSV format (UTF-8, VND only):",
+  "ledger_import_formatColumns": "Date, Amount (+/-), Description, Category, Subcategory, Ledger, Contacts, Wallet, Note",
+  "ledger_import_formatHint": "Negative amounts are imported as expenses; positive amounts as income. Separate multiple contacts with commas or semicolons. Invalid rows are skipped with row numbers and reasons.",
+  "ledger_import_copySampleButton": "Copy sample CSV",
+  "ledger_import_sampleCopied": "Sample CSV copied to clipboard.",
+  "ledger_import_defaultLedgerLabel": "Default ledger (when blank)",
+  "ledger_import_defaultWalletLabel": "Default wallet (when blank)",
+  "ledger_import_resolveSubtitle": "Some items in your CSV were not found in Moneta. Choose whether to create them or map them to existing ones.",
+  "ledger_import_sectionLedgers": "New ledgers ({count})",
+  "@ledger_import_sectionLedgers": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionWallets": "New wallets ({count})",
+  "@ledger_import_sectionWallets": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionCategories": "New categories ({count})",
+  "@ledger_import_sectionCategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionSubcategories": "New subcategories ({count})",
+  "@ledger_import_sectionSubcategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionContacts": "New tagged contacts ({count})",
+  "@ledger_import_sectionContacts": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_rowsCount": "{count} rows",
+  "@ledger_import_rowsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_actionCreateNew": "Create new",
+  "ledger_import_actionMapExisting": "Map to existing",
+  "ledger_import_actionSkipContact": "Skip tag",
+  "ledger_import_actionUseParentCategory": "Use parent category",
+  "ledger_import_selectExistingPlaceholder": "Select existing...",
+  "ledger_import_continueButton": "Continue to preview",
+  "ledger_import_backButton": "Back",
+  "ledger_import_confirmButton": "Import {count} transactions",
+  "@ledger_import_confirmButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_validRowsLabel": "Valid rows",
+  "ledger_import_skippedRowsLabel": "Skipped rows",
+  "ledger_import_skippedSectionTitle": "Skipped rows ({count}) — will not be imported",
+  "@ledger_import_skippedSectionTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_rowErrorLine": "Row {rowNumber}: {reason}",
+  "@ledger_import_rowErrorLine": {
+    "placeholders": {
+      "rowNumber": { "type": "int" },
+      "reason": { "type": "String" }
+    }
+  },
+  "ledger_import_error_invalidDate": "Invalid or missing date",
+  "ledger_import_error_invalidAmount": "Invalid VND amount",
+  "ledger_import_error_zeroAmount": "Amount cannot be 0",
+  "ledger_import_error_descriptionTooLong": "Description exceeds 200 characters",
+  "ledger_import_error_subcategoryWithoutParent": "Subcategory provided without parent category",
+  "ledger_import_error_missingLedger": "Ledger is blank and no default VND ledger is selected",
+  "ledger_import_error_missingWallet": "Wallet is blank and no default VND wallet is selected",
+  "ledger_import_previewTableTitle": "Preview ({showing} of {total} valid rows)",
+  "@ledger_import_previewTableTitle": {
+    "placeholders": {
+      "showing": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "ledger_import_noValidRows": "No valid rows found to import.",
+  "ledger_import_doneTitle": "Import complete",
+  "ledger_import_doneSummary": "Imported {imported} transactions ({skipped} invalid rows skipped).",
+  "@ledger_import_doneSummary": {
+    "placeholders": {
+      "imported": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  },
+  "ledger_import_doneCreatedEntities": "Created {count} new items (ledgers, wallets, categories, or contacts).",
+  "@ledger_import_doneCreatedEntities": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_doneButton": "Done",
+  "ledger_import_fileReadError": "Could not read the CSV file. Make sure it is saved as UTF-8 CSV.",
+  "ledger_import_newTag": "new",
+  "ledger_import_fallbackCategory": "Other"
 }

@@ -37,6 +37,7 @@ void setUpTestMocks() {
   _registerTask<WalletFailure, Wallet>(const WalletDefaultFailure());
   _registerTask<WalletFailure, List<Wallet>>(const WalletDefaultFailure());
   _registerTask<TransactionFailure, Unit>(const TransactionDefaultFailure());
+  _registerTask<TransactionFailure, int>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, Transaction>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, List<Transaction>>(const TransactionDefaultFailure());
   _registerTask<TransactionFailure, List<SplitExpenseParticipant>>(const TransactionDefaultFailure());

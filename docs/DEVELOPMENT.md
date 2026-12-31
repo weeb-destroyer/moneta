@@ -62,9 +62,13 @@ Firebase Hosting is configured in `app/firebase.json` and `app/.firebaserc` (pro
 From `app/`:
 
 ```sh
+flutter clean
+flutter pub get
 flutter build web --release --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
 firebase deploy --only hosting
 ```
+
+Run `flutter clean` before `flutter build web` whenever web plugins are added or updated so Flutter regenerates `web_plugin_registrant.dart` instead of reusing a stale cached registrant.
 
 Ensure every production and custom domain (for example `https://moneta-b40ec.web.app/**` and `https://moneta-b40ec.firebaseapp.com/**`) is listed under **Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs** so Google OAuth sign-in redirects back to the deployed origin.
 

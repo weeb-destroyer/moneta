@@ -504,6 +504,15 @@ class MockTransactionApiClient extends _i1.Mock
           as _i4.Future<void>);
 
   @override
+  _i4.Future<int> importTransactions(List<Map<String, dynamic>>? rows) =>
+      (super.noSuchMethod(
+            Invocation.method(#importTransactions, [rows]),
+            returnValue: _i4.Future<int>.value(0),
+            returnValueForMissingStub: _i4.Future<int>.value(0),
+          )
+          as _i4.Future<int>);
+
+  @override
   _i4.Future<T> run<T>(_i4.Future<T> Function()? action) =>
       (super.noSuchMethod(
             Invocation.method(#run, [action]),

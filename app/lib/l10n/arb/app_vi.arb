@@ -725,5 +725,117 @@
   "reminders_saveError": "Không thể lưu sự kiện. Vui lòng thử lại.",
   "reminders_deleteError": "Không thể xóa sự kiện. Vui lòng thử lại.",
   "reminders_error_invalidTransaction": "Chỉ giao dịch chi tiêu mới có thể gắn lịch nhắc sự kiện.",
-  "home_overview_reportsTitle": "Báo cáo thu chi"
+  "home_overview_reportsTitle": "Báo cáo thu chi",
+  "ledger_import_button": "Import CSV",
+  "ledger_import_dialogTitle": "Import giao dịch từ file CSV (VND)",
+  "ledger_import_stepSelectFile": "1. Chọn file",
+  "ledger_import_stepResolve": "2. Xử lý mục mới",
+  "ledger_import_stepPreview": "3. Xem trước",
+  "ledger_import_pickFileButton": "Chọn file CSV",
+  "ledger_import_pickAnotherFile": "Chọn file khác",
+  "ledger_import_formatTitle": "Định dạng CSV 9 cột (UTF-8, chỉ dùng VND):",
+  "ledger_import_formatColumns": "ngày, số tiền (âm/dương), nội dung, danh mục, danh mục con, sổ cái, người gắn kèm, ví, ghi chú",
+  "ledger_import_formatHint": "Số tiền âm là Chi tiêu, số tiền dương là Thu nhập. Nhiều người gắn kèm phân tách bằng dấu phẩy hoặc chấm phẩy. Các dòng lỗi sẽ tự động bỏ qua kèm số dòng và lý do.",
+  "ledger_import_copySampleButton": "Sao chép CSV mẫu",
+  "ledger_import_sampleCopied": "Đã sao chép nội dung CSV mẫu.",
+  "ledger_import_defaultLedgerLabel": "Sổ cái mặc định (khi cột sổ cái trống)",
+  "ledger_import_defaultWalletLabel": "Ví mặc định (khi cột ví trống)",
+  "ledger_import_resolveSubtitle": "Một số tên trong file CSV chưa có trong Moneta. Chọn tạo mới hoặc ánh xạ sang mục có sẵn.",
+  "ledger_import_sectionLedgers": "Sổ cái mới ({count})",
+  "@ledger_import_sectionLedgers": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionWallets": "Ví mới ({count})",
+  "@ledger_import_sectionWallets": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionCategories": "Danh mục mới ({count})",
+  "@ledger_import_sectionCategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionSubcategories": "Danh mục con mới ({count})",
+  "@ledger_import_sectionSubcategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_sectionContacts": "Người gắn kèm mới ({count})",
+  "@ledger_import_sectionContacts": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_rowsCount": "{count} dòng",
+  "@ledger_import_rowsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_actionCreateNew": "Tạo mới",
+  "ledger_import_actionMapExisting": "Ánh xạ có sẵn",
+  "ledger_import_actionSkipContact": "Bỏ qua thẻ",
+  "ledger_import_actionUseParentCategory": "Dùng danh mục cha",
+  "ledger_import_selectExistingPlaceholder": "Chọn mục có sẵn...",
+  "ledger_import_continueButton": "Tiếp tục xem trước",
+  "ledger_import_backButton": "Quay lại",
+  "ledger_import_confirmButton": "Import {count} giao dịch",
+  "@ledger_import_confirmButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_validRowsLabel": "Dòng hợp lệ",
+  "ledger_import_skippedRowsLabel": "Dòng lỗi (bỏ qua)",
+  "ledger_import_skippedSectionTitle": "Danh sách dòng lỗi ({count}) — sẽ bị bỏ qua",
+  "@ledger_import_skippedSectionTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_rowErrorLine": "Dòng {rowNumber}: {reason}",
+  "@ledger_import_rowErrorLine": {
+    "placeholders": {
+      "rowNumber": { "type": "int" },
+      "reason": { "type": "String" }
+    }
+  },
+  "ledger_import_error_invalidDate": "Ngày không hợp lệ hoặc bị trống",
+  "ledger_import_error_invalidAmount": "Số tiền VND không hợp lệ",
+  "ledger_import_error_zeroAmount": "Số tiền không được bằng 0",
+  "ledger_import_error_descriptionTooLong": "Nội dung vượt quá 200 ký tự",
+  "ledger_import_error_subcategoryWithoutParent": "Có danh mục con nhưng thiếu danh mục cha",
+  "ledger_import_error_missingLedger": "Thiếu sổ cái và chưa chọn sổ cái mặc định",
+  "ledger_import_error_missingWallet": "Thiếu ví và chưa chọn ví mặc định",
+  "ledger_import_previewTableTitle": "Xem trước ({showing}/{total} dòng hợp lệ)",
+  "@ledger_import_previewTableTitle": {
+    "placeholders": {
+      "showing": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "ledger_import_noValidRows": "Không có dòng hợp lệ nào để import.",
+  "ledger_import_doneTitle": "Import hoàn tất",
+  "ledger_import_doneSummary": "Đã import thành công {imported} giao dịch (bỏ qua {skipped} dòng lỗi).",
+  "@ledger_import_doneSummary": {
+    "placeholders": {
+      "imported": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  },
+  "ledger_import_doneCreatedEntities": "Đã tự động tạo {count} mục mới (sổ cái, ví, danh mục hoặc người gắn kèm).",
+  "@ledger_import_doneCreatedEntities": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "ledger_import_doneButton": "Hoàn tất",
+  "ledger_import_fileReadError": "Không thể đọc file CSV. Vui lòng lưu file dưới định dạng CSV UTF-8.",
+  "ledger_import_newTag": "mới",
+  "ledger_import_fallbackCategory": "Khác"
 }
