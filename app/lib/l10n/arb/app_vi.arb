@@ -466,6 +466,7 @@
   "transaction_type_repayIn": "Thu nợ",
   "transaction_type_repayOut": "Trả nợ",
   "ledger_debtTransactionLockedTooltip": "Giao dịch liên kết khoản vay. Hãy quản lý tại mục Khoản vay.",
+  "ledger_action_more": "Thao tác",
   "ledger_action_moveToTopOfDay": "Đưa lên đầu",
   "loans_title": "Khoản vay & Sổ nợ",
   "loans_createAction": "Thêm khoản nợ",

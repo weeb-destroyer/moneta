@@ -509,6 +509,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.ledger.editTransactionButton(currentMonthTx.id))));
     await tester.pumpAndSettle();
 
@@ -545,6 +547,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
     await tester.pumpAndSettle();
 
@@ -568,6 +572,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(currentMonthTx.id))));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(currentMonthTx.id))));
     await tester.pumpAndSettle();
 
@@ -600,12 +606,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Cho vay tiền nhà'), findsOneWidget);
-    final editButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.ledger.editTransactionButton(debtTx.id))));
-    final deleteButton = tester.widget<IconButton>(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(debtTx.id))));
-    expect(editButton.onPressed, isNull);
-    expect(deleteButton.onPressed, isNull);
-    expect(editButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
-    expect(deleteButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
+    final actionsButton = tester.widget<PopupMenuButton<dynamic>>(
+      find.byKey(Key(AppKeys.ledger.transactionActionsButton(debtTx.id))),
+    );
+    expect(actionsButton.enabled, isFalse);
+    expect(actionsButton.tooltip, l10n.ledger_debtTransactionLockedTooltip);
   });
 
   testWidgets('groups transactions by day and renders wallet in a separate column', (tester) async {
@@ -894,6 +899,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(settledSplitTx.id))));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(AppKeys.ledger.deleteTransactionButton(settledSplitTx.id))));
     await tester.pumpAndSettle();
 
@@ -1287,14 +1294,21 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
     await tester.pumpAndSettle();
 
-    final latestMoveButton = tester.widget<IconButton>(
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(latestTx.id))));
+    await tester.pumpAndSettle();
+    final latestMoveItem = tester.widget<PopupMenuItem<dynamic>>(
       find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(latestTx.id))),
     );
-    final earlierMoveButton = tester.widget<IconButton>(
+    expect(latestMoveItem.enabled, isFalse);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(earlierTx.id))));
+    await tester.pumpAndSettle();
+    final earlierMoveItem = tester.widget<PopupMenuItem<dynamic>>(
       find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))),
     );
-    expect(latestMoveButton.onPressed, isNull);
-    expect(earlierMoveButton.onPressed, isNotNull);
+    expect(earlierMoveItem.enabled, isTrue);
 
     await tester.tap(find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))));
     await tester.pumpAndSettle();
@@ -1322,9 +1336,11 @@ void main() {
       ),
     ).called(1);
 
-    final updatedEarlierButton = tester.widget<IconButton>(
+    await tester.tap(find.byKey(Key(AppKeys.ledger.transactionActionsButton(earlierTx.id))));
+    await tester.pumpAndSettle();
+    final updatedEarlierItem = tester.widget<PopupMenuItem<dynamic>>(
       find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))),
     );
-    expect(updatedEarlierButton.onPressed, isNull);
+    expect(updatedEarlierItem.enabled, isFalse);
   });
 }

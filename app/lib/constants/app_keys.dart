@@ -274,13 +274,16 @@ class _LedgerKeys {
   /// Identifies the dedicated wallet column for transaction [id].
   String transactionWalletColumn(String id) => 'ledgerTransactionWallet_$id';
 
-  /// Identifies the move-to-top-of-day icon button for transaction [id].
+  /// Identifies the overflow actions menu button for transaction [id].
+  String transactionActionsButton(String id) => 'ledgerTransactionActionsButton_$id';
+
+  /// Identifies the move-to-top-of-day menu action for transaction [id].
   String moveTransactionToTopButton(String id) => 'ledgerMoveTransactionToTopButton_$id';
 
-  /// Identifies the edit icon button for transaction [id].
+  /// Identifies the edit menu action for transaction [id].
   String editTransactionButton(String id) => 'ledgerEditTransactionButton_$id';
 
-  /// Identifies the delete icon button for transaction [id].
+  /// Identifies the delete menu action for transaction [id].
   String deleteTransactionButton(String id) => 'ledgerDeleteTransactionButton_$id';
 
   /// Identifies the cancel button in the delete-transaction confirmation dialog.

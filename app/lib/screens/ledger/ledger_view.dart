@@ -1227,6 +1227,18 @@ class _DayGroupHeader extends StatelessWidget {
   }
 }
 
+/// Actions available inside a transaction row's overflow menu.
+enum _TransactionRowAction {
+  /// Move the transaction to the top of its local calendar day.
+  moveToTopOfDay,
+
+  /// Open the edit transaction modal dialog.
+  edit,
+
+  /// Open the delete transaction confirmation dialog.
+  delete,
+}
+
 /// Single transaction row showing direction badge, category or description, dedicated wallet column, amount, and actions.
 class _TransactionListRow extends StatelessWidget {
   /// Creates a transaction row.
@@ -1467,30 +1479,58 @@ class _TransactionListRow extends StatelessWidget {
       style: context.textTheme.titleSmall?.semiBold.copyWith(color: amountColor, fontFamily: AppFontFamily.mono),
     );
 
-    final actionButtons = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
+    final actionButtons = PopupMenuButton<_TransactionRowAction>(
+      key: Key(AppKeys.ledger.transactionActionsButton(transaction.id)),
+      tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.ledger_action_more,
+      enabled: !isBusy && !isDebtTx,
+      icon: const Icon(LucideIcons.ellipsisVertical, size: AppSize.smallIconSize),
+      onSelected: (action) {
+        switch (action) {
+          case _TransactionRowAction.moveToTopOfDay:
+            context.read<LedgerBloc>().add(LedgerEvent.transactionMovedToTopOfDay(transaction));
+          case _TransactionRowAction.edit:
+            unawaited(openEditTransactionDialog(context, transaction));
+          case _TransactionRowAction.delete:
+            unawaited(openDeleteTransactionDialog(context, transaction: transaction, title: title));
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<_TransactionRowAction>(
           key: Key(AppKeys.ledger.moveTransactionToTopButton(transaction.id)),
-          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.ledger_action_moveToTopOfDay,
-          onPressed: (isBusy || isDebtTx || isTopOfDay)
-              ? null
-              : () => context.read<LedgerBloc>().add(LedgerEvent.transactionMovedToTopOfDay(transaction)),
-          icon: const Icon(LucideIcons.arrowUpToLine, size: AppSize.smallIconSize),
+          value: _TransactionRowAction.moveToTopOfDay,
+          enabled: !isTopOfDay,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(LucideIcons.arrowUpToLine, size: AppSize.smallIconSize),
+              AppGaps.inlineItems,
+              Text(l10n.ledger_action_moveToTopOfDay),
+            ],
+          ),
         ),
-        IconButton(
+        PopupMenuItem<_TransactionRowAction>(
           key: Key(AppKeys.ledger.editTransactionButton(transaction.id)),
-          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.settings_action_edit,
-          onPressed: (isBusy || isDebtTx) ? null : () => openEditTransactionDialog(context, transaction),
-          icon: const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+          value: _TransactionRowAction.edit,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(LucideIcons.pencil, size: AppSize.smallIconSize),
+              AppGaps.inlineItems,
+              Text(l10n.settings_action_edit),
+            ],
+          ),
         ),
-        IconButton(
+        PopupMenuItem<_TransactionRowAction>(
           key: Key(AppKeys.ledger.deleteTransactionButton(transaction.id)),
-          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.settings_action_delete,
-          onPressed: (isBusy || isDebtTx)
-              ? null
-              : () => openDeleteTransactionDialog(context, transaction: transaction, title: title),
-          icon: const Icon(LucideIcons.trash2, size: AppSize.smallIconSize),
+          value: _TransactionRowAction.delete,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.trash2, size: AppSize.smallIconSize, color: colors.error),
+              AppGaps.inlineItems,
+              Text(l10n.settings_action_delete, style: TextStyle(color: colors.error)),
+            ],
+          ),
         ),
       ],
     );
