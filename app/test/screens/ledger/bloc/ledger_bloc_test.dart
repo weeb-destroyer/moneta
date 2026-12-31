@@ -1284,4 +1284,155 @@ void main() {
           .having((s) => s.contacts.map((c) => c.name), 'contacts', contains('Không xác định')),
     ],
   );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionMovedToTopOfDay advances timestamp 1 second past latest entry in same day and reloads',
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      wallets: [walletCash],
+      categories: [categoryFood],
+      transactions: [
+        expenseTx.copyWith(
+          id: 'tx-latest',
+          transactedAt: DateTime(2026, 12, 20, 18, 30, 10),
+          incurredAt: DateTime(2026, 12, 20, 18, 30, 10),
+        ),
+        expenseTx,
+      ],
+    ),
+    build: () {
+      final expectedTime = DateTime(2026, 12, 20, 18, 30, 11);
+      final movedTx = expenseTx.copyWith(transactedAt: expectedTime, incurredAt: expectedTime);
+      when(
+        transactionRepo.update(
+          id: expenseTx.id,
+          type: expenseTx.type,
+          transactedAt: expectedTime,
+          incurredAt: expectedTime,
+          walletId: expenseTx.walletId,
+          amountMinor: expenseTx.amountMinor,
+          currencyCode: expenseTx.currencyCode,
+          exchangeRate: expenseTx.exchangeRate,
+          baseAmountMinor: expenseTx.baseAmountMinor,
+          categoryId: expenseTx.categoryId,
+          destinationWalletId: expenseTx.destinationWalletId,
+          destinationAmountMinor: expenseTx.destinationAmountMinor,
+          destinationCurrencyCode: expenseTx.destinationCurrencyCode,
+          description: expenseTx.description,
+          note: expenseTx.note,
+          contactIds: expenseTx.contactIds,
+          reminderAt: expenseTx.reminderAt,
+          reminderTitle: expenseTx.reminderTitle,
+        ),
+      ).thenReturn(TaskEither.right(movedTx));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(
+        TaskEither.right([
+          movedTx,
+          expenseTx.copyWith(
+            id: 'tx-latest',
+            transactedAt: DateTime(2026, 12, 20, 18, 30, 10),
+            incurredAt: DateTime(2026, 12, 20, 18, 30, 10),
+          ),
+        ]),
+      );
+      return buildBloc();
+    },
+    act: (bloc) => bloc.add(LedgerEvent.transactionMovedToTopOfDay(expenseTx)),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.updateTransaction)
+          .having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.transactions.first.id, 'top tx id', expenseTx.id)
+          .having((s) => s.transactions.first.incurredAt, 'top tx time', DateTime(2026, 12, 20, 18, 30, 11)),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'transactionMovedToTopOfDay emits failure with mapped AppError when update fails and clears stale error on retry',
+    seed: () => LedgerState(
+      status: AppStatus.success,
+      selectedMonth: dec2026,
+      ledgers: [ledger1],
+      selectedLedgerId: ledger1.id,
+      wallets: [walletCash],
+      categories: [categoryFood],
+      transactions: [
+        expenseTx.copyWith(
+          id: 'tx-latest',
+          transactedAt: DateTime(2026, 12, 20, 18, 30, 10),
+          incurredAt: DateTime(2026, 12, 20, 18, 30, 10),
+        ),
+        expenseTx,
+      ],
+    ),
+    build: () {
+      var attempts = 0;
+      final expectedTime = DateTime(2026, 12, 20, 18, 30, 11);
+      final movedTx = expenseTx.copyWith(transactedAt: expectedTime, incurredAt: expectedTime);
+      when(
+        transactionRepo.update(
+          id: anyNamed('id'),
+          type: anyNamed('type'),
+          transactedAt: anyNamed('transactedAt'),
+          incurredAt: anyNamed('incurredAt'),
+          walletId: anyNamed('walletId'),
+          amountMinor: anyNamed('amountMinor'),
+          currencyCode: anyNamed('currencyCode'),
+          exchangeRate: anyNamed('exchangeRate'),
+          baseAmountMinor: anyNamed('baseAmountMinor'),
+          categoryId: anyNamed('categoryId'),
+          destinationWalletId: anyNamed('destinationWalletId'),
+          destinationAmountMinor: anyNamed('destinationAmountMinor'),
+          destinationCurrencyCode: anyNamed('destinationCurrencyCode'),
+          description: anyNamed('description'),
+          note: anyNamed('note'),
+          contactIds: anyNamed('contactIds'),
+          reminderAt: anyNamed('reminderAt'),
+          reminderTitle: anyNamed('reminderTitle'),
+        ),
+      ).thenAnswer((_) {
+        attempts++;
+        if (attempts == 1) {
+          return TaskEither.left(const TransactionArchivedCategoryFailure());
+        }
+        return TaskEither.right(movedTx);
+      });
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getAll(
+          startAt: dec2026.startAt,
+          endAt: dec2026.endAt,
+          dateBasis: TransactionDateBasis.incurredAt,
+        ),
+      ).thenReturn(TaskEither.right([movedTx]));
+      return buildBloc();
+    },
+    act: (bloc) async {
+      final event = LedgerEvent.transactionMovedToTopOfDay(expenseTx);
+      bloc.add(event);
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(event);
+    },
+    expect: () => [
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.failure)
+          .having((s) => s.error?.code, 'errorCode', TransactionArchivedCategoryFailure.failureCode),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.loading).having((s) => s.error, 'error', isNull),
+      isA<LedgerState>().having((s) => s.status, 'status', AppStatus.success).having((s) => s.error, 'error', isNull),
+    ],
+  );
 }

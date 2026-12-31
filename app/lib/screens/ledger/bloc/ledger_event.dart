@@ -80,6 +80,10 @@ abstract class LedgerEvent with _$LedgerEvent {
   /// Permanently deletes the transaction identified by [id] and refreshes the active ledger state.
   const factory LedgerEvent.transactionDeleted(String id) = _LedgerTransactionDeleted;
 
+  /// Moves [transaction] to the top of its local calendar day by advancing its active timestamp
+  /// 1 second past the latest other transaction on that day.
+  const factory LedgerEvent.transactionMovedToTopOfDay(Transaction transaction) = _LedgerTransactionMovedToTopOfDay;
+
   /// Creates a new contact owned by the signed-in user for inline split-bill selection.
   const factory LedgerEvent.contactCreated({required String name}) = _LedgerContactCreated;
 

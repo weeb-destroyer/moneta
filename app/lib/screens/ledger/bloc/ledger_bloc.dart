@@ -61,6 +61,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerTransactionCreated>(_onTransactionCreated);
     on<_LedgerTransactionUpdated>(_onTransactionUpdated);
     on<_LedgerTransactionDeleted>(_onTransactionDeleted);
+    on<_LedgerTransactionMovedToTopOfDay>(_onTransactionMovedToTopOfDay);
     on<_LedgerContactCreated>(_onContactCreated);
     on<_LedgerSplitParticipantsRequested>(_onSplitParticipantsRequested);
     on<_LedgerSplitExpenseCreated>(_onSplitExpenseCreated);
@@ -487,6 +488,74 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     await _reloadAfterTransactionMutation(
       emit: emit,
       affectedLedgerId: state.selectedLedgerId,
+      fallbackTransactions: fallbackTransactions,
+    );
+  }
+
+  /// Moves a transaction to the top of its local calendar day by setting its active timestamp
+  /// to 1 second past the latest other transaction on that day.
+  Future<void> _onTransactionMovedToTopOfDay(_LedgerTransactionMovedToTopOfDay event, Emitter<LedgerState> emit) async {
+    final tx = event.transaction;
+    if (state.isLoading || tx.type.isDebtCashFlow) return;
+
+    final nextTimestamp = LedgerDayGroup.resolveMoveToTopTimestamp(
+      transaction: tx,
+      existingTransactions: state.transactions,
+      dateBasis: state.dateBasis,
+    );
+    if (nextTimestamp == null) return;
+
+    final syncBoth = tx.type == TransactionType.transfer || tx.transactedAt == tx.incurredAt;
+    final nextTransactedAt = (syncBoth || state.dateBasis == TransactionDateBasis.transactedAt)
+        ? nextTimestamp
+        : tx.transactedAt;
+    final nextIncurredAt = (syncBoth || state.dateBasis == TransactionDateBasis.incurredAt)
+        ? nextTimestamp
+        : tx.incurredAt;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.updateTransaction, error: null));
+
+    final updateResult = await _transactionRepository
+        .update(
+          id: tx.id,
+          type: tx.type,
+          transactedAt: nextTransactedAt,
+          incurredAt: nextIncurredAt,
+          walletId: tx.walletId,
+          amountMinor: tx.amountMinor,
+          currencyCode: tx.currencyCode,
+          exchangeRate: tx.exchangeRate,
+          baseAmountMinor: tx.baseAmountMinor,
+          categoryId: tx.categoryId,
+          destinationWalletId: tx.destinationWalletId,
+          destinationAmountMinor: tx.destinationAmountMinor,
+          destinationCurrencyCode: tx.destinationCurrencyCode,
+          description: tx.description,
+          note: tx.note,
+          contactIds: tx.contactIds,
+          reminderAt: tx.reminderAt,
+          reminderTitle: tx.reminderTitle,
+        )
+        .run();
+
+    final updateFailure = updateResult.fold((failure) => failure, (_) => null);
+    if (updateFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: updateFailure.toAppError()));
+      return;
+    }
+
+    final updated = updateResult.fold((_) => null, (value) => value)!;
+    final inCurrentMonth = state.selectedMonth.contains(_activeTimestamp(updated));
+    final fallbackTransactions = inCurrentMonth
+        ? [
+            for (final item in state.transactions)
+              if (item.id == updated.id) updated else item,
+          ]
+        : state.transactions.where((item) => item.id != updated.id).toList(growable: false);
+
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: updated.ledgerId,
       fallbackTransactions: fallbackTransactions,
     );
   }

@@ -274,6 +274,9 @@ class _LedgerKeys {
   /// Identifies the dedicated wallet column for transaction [id].
   String transactionWalletColumn(String id) => 'ledgerTransactionWallet_$id';
 
+  /// Identifies the move-to-top-of-day icon button for transaction [id].
+  String moveTransactionToTopButton(String id) => 'ledgerMoveTransactionToTopButton_$id';
+
   /// Identifies the edit icon button for transaction [id].
   String editTransactionButton(String id) => 'ledgerEditTransactionButton_$id';
 

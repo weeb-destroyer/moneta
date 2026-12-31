@@ -1230,4 +1230,101 @@ void main() {
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(currentMonthTx.id))), findsOneWidget);
     expect(find.byKey(Key(AppKeys.ledger.transactionRow(filteredTx.id))), findsOneWidget);
   });
+
+  testWidgets('moves a transaction to the top of its day when tapping the move-to-top button', (tester) async {
+    final latestTx = currentMonthTx.copyWith(
+      id: 'tx-latest',
+      description: 'Cà phê chiều',
+      transactedAt: DateTime(now.year, now.month, now.day, 15, 0, 0),
+      incurredAt: DateTime(now.year, now.month, now.day, 15, 0, 0),
+    );
+    final earlierTx = currentMonthTx.copyWith(
+      id: 'tx-earlier',
+      description: 'Ăn sáng',
+      transactedAt: DateTime(now.year, now.month, now.day, 8, 0, 0),
+      incurredAt: DateTime(now.year, now.month, now.day, 8, 0, 0),
+    );
+    final expectedTopTime = DateTime(now.year, now.month, now.day, 15, 0, 1);
+    final movedTx = earlierTx.copyWith(transactedAt: expectedTopTime, incurredAt: expectedTopTime);
+
+    var moved = false;
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: TransactionDateBasis.incurredAt,
+      ),
+    ).thenAnswer((_) => TaskEither.right(moved ? [movedTx, latestTx] : [latestTx, earlierTx]));
+    when(
+      transactionRepo.update(
+        id: earlierTx.id,
+        type: earlierTx.type,
+        transactedAt: expectedTopTime,
+        incurredAt: expectedTopTime,
+        walletId: earlierTx.walletId,
+        amountMinor: earlierTx.amountMinor,
+        currencyCode: earlierTx.currencyCode,
+        exchangeRate: earlierTx.exchangeRate,
+        baseAmountMinor: earlierTx.baseAmountMinor,
+        categoryId: earlierTx.categoryId,
+        destinationWalletId: earlierTx.destinationWalletId,
+        destinationAmountMinor: earlierTx.destinationAmountMinor,
+        destinationCurrencyCode: earlierTx.destinationCurrencyCode,
+        description: earlierTx.description,
+        note: earlierTx.note,
+        contactIds: earlierTx.contactIds,
+        reminderAt: earlierTx.reminderAt,
+        reminderTitle: earlierTx.reminderTitle,
+      ),
+    ).thenAnswer((_) {
+      moved = true;
+      return TaskEither.right(movedTx);
+    });
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
+    await tester.pumpAndSettle();
+
+    final latestMoveButton = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(latestTx.id))),
+    );
+    final earlierMoveButton = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))),
+    );
+    expect(latestMoveButton.onPressed, isNull);
+    expect(earlierMoveButton.onPressed, isNotNull);
+
+    await tester.tap(find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))));
+    await tester.pumpAndSettle();
+
+    verify(
+      transactionRepo.update(
+        id: earlierTx.id,
+        type: earlierTx.type,
+        transactedAt: expectedTopTime,
+        incurredAt: expectedTopTime,
+        walletId: earlierTx.walletId,
+        amountMinor: earlierTx.amountMinor,
+        currencyCode: earlierTx.currencyCode,
+        exchangeRate: earlierTx.exchangeRate,
+        baseAmountMinor: earlierTx.baseAmountMinor,
+        categoryId: earlierTx.categoryId,
+        destinationWalletId: earlierTx.destinationWalletId,
+        destinationAmountMinor: earlierTx.destinationAmountMinor,
+        destinationCurrencyCode: earlierTx.destinationCurrencyCode,
+        description: earlierTx.description,
+        note: earlierTx.note,
+        contactIds: earlierTx.contactIds,
+        reminderAt: earlierTx.reminderAt,
+        reminderTitle: earlierTx.reminderTitle,
+      ),
+    ).called(1);
+
+    final updatedEarlierButton = tester.widget<IconButton>(
+      find.byKey(Key(AppKeys.ledger.moveTransactionToTopButton(earlierTx.id))),
+    );
+    expect(updatedEarlierButton.onPressed, isNull);
+  });
 }

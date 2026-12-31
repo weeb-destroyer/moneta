@@ -63,6 +63,41 @@ class LedgerDayGroup {
     return next.isAfter(endOfDay) ? endOfDay : next;
   }
 
+  /// Resolves the timestamp needed to move [transaction] to the top of its local calendar day
+  /// under [dateBasis], advancing 1 second past the latest other transaction on that day
+  /// (clamped to `23:59:59`).
+  ///
+  /// Returns `null` when [transaction] is already strictly the latest transaction on its day
+  /// or when no later timestamp is available within the same calendar day.
+  static DateTime? resolveMoveToTopTimestamp({
+    required Transaction transaction,
+    required List<Transaction> existingTransactions,
+    required TransactionDateBasis dateBasis,
+  }) {
+    final currentLocal = _timestampFor(transaction, dateBasis).toLocal();
+    final targetDay = DateTime(currentLocal.year, currentLocal.month, currentLocal.day);
+
+    DateTime? latestOtherInDay;
+    for (final tx in existingTransactions) {
+      if (tx.id == transaction.id) continue;
+      final local = _timestampFor(tx, dateBasis).toLocal();
+      if (local.year == targetDay.year && local.month == targetDay.month && local.day == targetDay.day) {
+        if (latestOtherInDay == null || local.isAfter(latestOtherInDay)) {
+          latestOtherInDay = local;
+        }
+      }
+    }
+
+    if (latestOtherInDay == null || currentLocal.isAfter(latestOtherInDay)) {
+      return null;
+    }
+
+    final endOfDay = DateTime(targetDay.year, targetDay.month, targetDay.day, 23, 59, 59);
+    final next = latestOtherInDay.add(const Duration(seconds: 1));
+    final resolved = next.isAfter(endOfDay) ? endOfDay : next;
+    return resolved.isAfter(currentLocal) ? resolved : null;
+  }
+
   /// Groups [transactions] by local calendar day of [dateBasis], sorted newest day first.
   static List<LedgerDayGroup> groupTransactions(
     List<Transaction> transactions, {

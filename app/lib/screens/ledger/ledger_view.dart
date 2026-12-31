@@ -823,6 +823,7 @@ class _LedgerTransactionsCard extends StatelessWidget {
                           walletById: data.walletById,
                           contactById: data.contactById,
                           isBusy: data.isLoading,
+                          isTopOfDay: txIndex == 0,
                         ),
                         if (txIndex < dayGroups[groupIndex].transactions.length - 1)
                           Divider(height: _hairlineWidth, thickness: _hairlineWidth, color: colors.outlineVariant),
@@ -1235,6 +1236,7 @@ class _TransactionListRow extends StatelessWidget {
     required this.walletById,
     required this.contactById,
     required this.isBusy,
+    required this.isTopOfDay,
     this.ledgerName,
   });
 
@@ -1255,6 +1257,9 @@ class _TransactionListRow extends StatelessWidget {
 
   /// Whether an asynchronous ledger operation is currently in progress.
   final bool isBusy;
+
+  /// Whether [transaction] is already the topmost entry in its day group.
+  final bool isTopOfDay;
 
   @override
   Widget build(BuildContext context) {
@@ -1465,6 +1470,14 @@ class _TransactionListRow extends StatelessWidget {
     final actionButtons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        IconButton(
+          key: Key(AppKeys.ledger.moveTransactionToTopButton(transaction.id)),
+          tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.ledger_action_moveToTopOfDay,
+          onPressed: (isBusy || isDebtTx || isTopOfDay)
+              ? null
+              : () => context.read<LedgerBloc>().add(LedgerEvent.transactionMovedToTopOfDay(transaction)),
+          icon: const Icon(LucideIcons.arrowUpToLine, size: AppSize.smallIconSize),
+        ),
         IconButton(
           key: Key(AppKeys.ledger.editTransactionButton(transaction.id)),
           tooltip: isDebtTx ? l10n.ledger_debtTransactionLockedTooltip : l10n.settings_action_edit,

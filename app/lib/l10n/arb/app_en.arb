@@ -466,6 +466,7 @@
   "transaction_type_repayIn": "Debt collected",
   "transaction_type_repayOut": "Debt repaid",
   "ledger_debtTransactionLockedTooltip": "Linked to a debt. Manage this entry in the Loans section.",
+  "ledger_action_moveToTopOfDay": "Move to top",
   "loans_title": "Loans & Debts",
   "loans_createAction": "Add loan",
   "loans_loadError": "Unable to load loans. Please try again.",
