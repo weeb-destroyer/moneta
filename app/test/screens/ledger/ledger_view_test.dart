@@ -166,7 +166,7 @@ void main() {
       ..registerFactory<HomeBloc>(() => HomeBloc(sessionRepo))
       ..registerFactory<WorkspaceSettingsBloc>(() => WorkspaceSettingsBloc(ledgerRepo, categoryRepo, walletRepo))
       ..registerFactory<LedgerBloc>(
-        () => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo),
+        () => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo, MockDebtRepository()),
       );
     addTearDown(() async {
       if (getIt.isRegistered<HomeBloc>()) await getIt.unregister<HomeBloc>();

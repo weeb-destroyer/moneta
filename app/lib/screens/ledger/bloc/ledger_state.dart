@@ -46,6 +46,9 @@ enum LedgerOperation {
 
   /// Deleting a split-bill expense and linked receivable debts.
   deleteSplitExpense,
+
+  /// Creating a receivable loan and linked `lend` transaction from the "Cho vay" category.
+  createLendingDebt,
 }
 
 /// Presentation state for the transaction ledger screen and transaction creation flow.

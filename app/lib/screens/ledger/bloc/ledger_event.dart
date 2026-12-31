@@ -129,6 +129,22 @@ abstract class LedgerEvent with _$LedgerEvent {
   /// Atomically deletes a split-bill expense anchor and all linked `lend` + receivable debt entries.
   const factory LedgerEvent.splitExpenseDeleted(String transactionId) = _LedgerSplitExpenseDeleted;
 
+  /// Creates a receivable loan and its linked `lend` transaction when the user picks the "Cho vay" category.
+  ///
+  /// When [contactId] is `null`, the loan is grouped under the `"Không xác định"` contact (created if absent).
+  const factory LedgerEvent.lendingDebtCreated({
+    required String ledgerId,
+    required String walletId,
+    required DateTime transactedAt,
+    required int amountMinor,
+    required String currencyCode,
+    required double exchangeRate,
+    required int baseAmountMinor,
+    required String title,
+    String? contactId,
+    String? note,
+  }) = _LedgerLendingDebtCreated;
+
   /// Loads transactions across the last 6 calendar months for the overview cash-flow bar chart.
   const factory LedgerEvent.recentTransactionsRequested() = _LedgerRecentTransactionsRequested;
 

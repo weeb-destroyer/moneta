@@ -837,5 +837,7 @@
   "ledger_import_doneButton": "Hoàn tất",
   "ledger_import_fileReadError": "Không thể đọc file CSV. Vui lòng lưu file dưới định dạng CSV UTF-8.",
   "ledger_import_newTag": "mới",
-  "ledger_import_fallbackCategory": "Khác"
+  "ledger_import_fallbackCategory": "Khác",
+  "ledger_form_lending_label": "Người vay (tự động tạo khoản vay)",
+  "ledger_form_lending_hint": "Chọn tối đa 1 người đính kèm. Nếu để trống, khoản vay sẽ được gom vào \"Không xác định\"."
 }

@@ -837,5 +837,7 @@
   "ledger_import_doneButton": "Done",
   "ledger_import_fileReadError": "Could not read the CSV file. Make sure it is saved as UTF-8 CSV.",
   "ledger_import_newTag": "new",
-  "ledger_import_fallbackCategory": "Other"
+  "ledger_import_fallbackCategory": "Other",
+  "ledger_form_lending_label": "Borrower (auto-creates loan)",
+  "ledger_form_lending_hint": "Select 1 borrower. If left blank, this loan will be grouped under \"Không xác định\"."
 }

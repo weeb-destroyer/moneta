@@ -565,6 +565,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     required Wallet? destinationWallet,
     required String? categoryId,
     required String? categoryName,
+    required bool isLendingMode,
   }) {
     if (ledger == null || sourceWallet == null || _isSplitSettledLocked || _waitingForSplitHydration) return;
 
@@ -575,7 +576,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       type: _selectedType,
       amountInput: _amountController.text,
       transactedAt: _transactedAt,
-      incurredAt: _incurredAt,
+      incurredAt: isLendingMode ? _transactedAt : _incurredAt,
       walletId: sourceWallet.id,
       walletCurrencyCode: sourceWallet.currencyCode,
       categoryId: categoryId,
@@ -585,17 +586,22 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
       exchangeRateInput: _exchangeRateController.text,
       description: _descriptionController.text,
       note: _noteController.text,
-      isSplit: _isSplit,
+      isSplit: !isLendingMode && _isSplit,
       initiallyWasSplit: _initiallyWasSplit,
-      splitRows: [
-        for (final row in _splitRows)
-          TransactionSplitRowDraft(contactId: row.contactId, amountInput: row.amountController.text),
-      ],
+      splitRows: isLendingMode
+          ? const <TransactionSplitRowDraft>[]
+          : [
+              for (final row in _splitRows)
+                TransactionSplitRowDraft(contactId: row.contactId, amountInput: row.amountController.text),
+            ],
       fallbackSplitTitle: categoryName,
-      contactIds: _selectedTagContactIds.toList(growable: false),
-      hasReminder: _hasReminder,
-      reminderAt: _hasReminder ? _reminderAt : null,
+      contactIds: isLendingMode
+          ? _selectedTagContactIds.take(1).toList(growable: false)
+          : _selectedTagContactIds.toList(growable: false),
+      hasReminder: !isLendingMode && _hasReminder,
+      reminderAt: (!isLendingMode && _hasReminder) ? _reminderAt : null,
       reminderTitle: _reminderTitleController.text,
+      createLendingDebt: isLendingMode,
     );
 
     String? amountError;
@@ -699,13 +705,23 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
               }
             }
             final target = _pendingContactTarget;
+            final isLending =
+                !_isEditing &&
+                _selectedType == TransactionType.expense &&
+                _isLendingCategoryId(categoryId: _selectedCategoryId, categories: state.categories);
             setState(() {
               _pendingContactTarget = null;
               if (target == _ContactCreateTarget.tag) {
                 _isAddingTagContact = false;
                 _newTagContactController.clear();
                 if (created != null) {
-                  _selectedTagContactIds.add(created.id);
+                  if (isLending) {
+                    _selectedTagContactIds
+                      ..clear()
+                      ..add(created.id);
+                  } else {
+                    _selectedTagContactIds.add(created.id);
+                  }
                 }
                 return;
               }
@@ -799,7 +815,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                   destinationWallet != null &&
                   sourceWallet.currencyCode.toUpperCase() != destinationWallet.currencyCode.toUpperCase();
 
-              final isSplitActive = _isSplit && _selectedType == TransactionType.expense;
+              final isLendingMode =
+                  !_isEditing &&
+                  _selectedType == TransactionType.expense &&
+                  _isLendingCategoryId(categoryId: effectiveCategoryId, categories: view.categories);
+              final isSplitActive = _isSplit && _selectedType == TransactionType.expense && !isLendingMode;
               final draftPreview = TransactionFormDraft(
                 ledgerId: ledger?.id ?? '',
                 ledgerBaseCurrencyCode: ledger?.baseCurrencyCode ?? '',
@@ -1129,7 +1149,25 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                       ],
                                       onSelected: (value) {
                                         if (value == null) return;
-                                        setState(() => _selectedCategoryId = value);
+                                        final selectedIsLending =
+                                            !_isEditing &&
+                                            _selectedType == TransactionType.expense &&
+                                            _isLendingCategoryId(categoryId: value, categories: view.categories);
+                                        setState(() {
+                                          _selectedCategoryId = value;
+                                          if (selectedIsLending) {
+                                            _isSplit = false;
+                                            _hasReminder = false;
+                                            _splitError = null;
+                                            _reminderTitleError = null;
+                                            if (_selectedTagContactIds.length > 1) {
+                                              final first = _selectedTagContactIds.first;
+                                              _selectedTagContactIds
+                                                ..clear()
+                                                ..add(first);
+                                            }
+                                          }
+                                        });
                                       },
                                     ),
                                   ),
@@ -1167,7 +1205,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                       onPressed: view.isBusy ? null : () => _pickDate(isTransacted: true),
                                     ),
                                   ),
-                                  if (_selectedType != TransactionType.transfer) ...[
+                                  if (_selectedType != TransactionType.transfer && !isLendingMode) ...[
                                     AppGaps.inlineControl,
                                     Expanded(
                                       child: _DateFieldButton(
@@ -1195,6 +1233,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                       destinationWallet: destinationWallet,
                                       categoryId: effectiveCategoryId,
                                       categoryName: effectiveCategoryName,
+                                      isLendingMode: isLendingMode,
                                     );
                                   }
                                 },
@@ -1212,9 +1251,10 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                                   contacts: view.contacts,
                                   isBusy: view.isBusy,
                                   isCreatingContact: view.isCreatingContact,
+                                  isSingleLendingBorrower: isLendingMode,
                                 ),
                               ],
-                              if (_selectedType == TransactionType.expense) ...[
+                              if (_selectedType == TransactionType.expense && !isLendingMode) ...[
                                 AppGaps.contentBlock,
                                 _buildReminderCard(context: context, dateFormat: dateFormat, isBusy: view.isBusy),
                                 AppGaps.contentBlock,
@@ -1250,6 +1290,7 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                             destinationWallet: destinationWallet,
                             categoryId: effectiveCategoryId,
                             categoryName: effectiveCategoryName,
+                            isLendingMode: isLendingMode,
                           )
                         : null,
                   ),
@@ -1369,21 +1410,49 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     );
   }
 
-  /// Renders the optional contact-tagging card for `expense` and `income` transactions.
+  /// Returns `true` when [categoryId] resolves to the `"Cho vay"` category (or one of its subcategories).
+  bool _isLendingCategoryId({required String? categoryId, required List<Category> categories}) {
+    if (categoryId == null) return false;
+    Category? selected;
+    for (final category in categories) {
+      if (category.id == categoryId) {
+        selected = category;
+        break;
+      }
+    }
+    if (selected == null || selected.type != CategoryType.expense) return false;
+    String? parentName;
+    if (selected.parentId != null) {
+      for (final category in categories) {
+        if (category.id == selected.parentId) {
+          parentName = category.name;
+          break;
+        }
+      }
+    }
+    return TransactionFormDraft.isLendingCategoryName(categoryName: selected.name, parentCategoryName: parentName);
+  }
+
+  /// Renders the optional contact-tagging card (or single-borrower picker when creating a `"Cho vay"` loan).
   Widget _buildTagContactsCard({
     required BuildContext context,
     required List<Contact> contacts,
     required bool isBusy,
     required bool isCreatingContact,
+    required bool isSingleLendingBorrower,
   }) {
     final l10n = context.l10n;
     final colors = context.colorScheme;
+    final effectiveSelectedIds = isSingleLendingBorrower
+        ? _selectedTagContactIds.take(1).toSet()
+        : _selectedTagContactIds;
     final availableContacts = contacts
-        .where((contact) => !_selectedTagContactIds.contains(contact.id))
+        .where((contact) => !effectiveSelectedIds.contains(contact.id))
         .toList(growable: false);
     final selectedContacts = contacts
-        .where((contact) => _selectedTagContactIds.contains(contact.id))
+        .where((contact) => effectiveSelectedIds.contains(contact.id))
         .toList(growable: false);
+    final showDropdown = availableContacts.isNotEmpty && (!isSingleLendingBorrower || selectedContacts.isEmpty);
 
     return DecoratedBox(
       key: Key(AppKeys.ledger.formTagContactsSection),
@@ -1408,11 +1477,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        l10n.ledger_form_tags_label,
+                        isSingleLendingBorrower ? l10n.ledger_form_lending_label : l10n.ledger_form_tags_label,
                         style: context.textTheme.titleSmall?.semiBold.copyWith(color: colors.onSurface),
                       ),
                       Text(
-                        l10n.ledger_form_tags_hint,
+                        isSingleLendingBorrower ? l10n.ledger_form_lending_hint : l10n.ledger_form_tags_hint,
                         style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
@@ -1471,11 +1540,11 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                 style: context.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               )
             else ...[
-              if (availableContacts.isNotEmpty)
+              if (showDropdown)
                 KeyedSubtree(
                   key: Key(AppKeys.ledger.formTagContactDropdown),
                   child: DropdownMenu<String>(
-                    key: ValueKey((availableContacts.length, _selectedTagContactIds.length)),
+                    key: ValueKey((availableContacts.length, effectiveSelectedIds.length, isSingleLendingBorrower)),
                     expandedInsets: EdgeInsets.zero,
                     menuHeight: AppSize.dropdownMenuMaxHeight,
                     requestFocusOnTap: false,
@@ -1490,12 +1559,20 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                     ],
                     onSelected: (value) {
                       if (value == null) return;
-                      setState(() => _selectedTagContactIds.add(value));
+                      setState(() {
+                        if (isSingleLendingBorrower) {
+                          _selectedTagContactIds
+                            ..clear()
+                            ..add(value);
+                        } else {
+                          _selectedTagContactIds.add(value);
+                        }
+                      });
                     },
                   ),
                 ),
               if (selectedContacts.isNotEmpty) ...[
-                if (availableContacts.isNotEmpty) AppGaps.items,
+                if (showDropdown) AppGaps.items,
                 Wrap(
                   spacing: AppGapSize.inlineItems,
                   runSpacing: AppGapSize.textPair,

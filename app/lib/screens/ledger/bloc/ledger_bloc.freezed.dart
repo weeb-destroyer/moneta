@@ -55,7 +55,7 @@ extension LedgerEventPatterns on LedgerEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LedgerStarted value)?  started,TResult Function( _LedgerRetryRequested value)?  retryRequested,TResult Function( _LedgerRefreshed value)?  refreshed,TResult Function( _LedgerSelected value)?  ledgerSelected,TResult Function( _LedgerMonthChanged value)?  monthChanged,TResult Function( _LedgerDateBasisChanged value)?  dateBasisChanged,TResult Function( _LedgerSearchQueryChanged value)?  searchQueryChanged,TResult Function( _LedgerWalletFilterChanged value)?  walletFilterChanged,TResult Function( _LedgerCategoryFilterChanged value)?  categoryFilterChanged,TResult Function( _LedgerFiltersCleared value)?  filtersCleared,TResult Function( _LedgerTransactionCreated value)?  transactionCreated,TResult Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult Function( _LedgerTransactionDeleted value)?  transactionDeleted,TResult Function( _LedgerContactCreated value)?  contactCreated,TResult Function( _LedgerSplitParticipantsRequested value)?  splitParticipantsRequested,TResult Function( _LedgerSplitExpenseCreated value)?  splitExpenseCreated,TResult Function( _LedgerSplitExpenseUpdated value)?  splitExpenseUpdated,TResult Function( _LedgerSplitExpenseDeleted value)?  splitExpenseDeleted,TResult Function( _LedgerRecentTransactionsRequested value)?  recentTransactionsRequested,TResult Function( _LedgerOverviewLedgerSelected value)?  overviewLedgerSelected,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LedgerStarted value)?  started,TResult Function( _LedgerRetryRequested value)?  retryRequested,TResult Function( _LedgerRefreshed value)?  refreshed,TResult Function( _LedgerSelected value)?  ledgerSelected,TResult Function( _LedgerMonthChanged value)?  monthChanged,TResult Function( _LedgerDateBasisChanged value)?  dateBasisChanged,TResult Function( _LedgerSearchQueryChanged value)?  searchQueryChanged,TResult Function( _LedgerWalletFilterChanged value)?  walletFilterChanged,TResult Function( _LedgerCategoryFilterChanged value)?  categoryFilterChanged,TResult Function( _LedgerFiltersCleared value)?  filtersCleared,TResult Function( _LedgerTransactionCreated value)?  transactionCreated,TResult Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult Function( _LedgerTransactionDeleted value)?  transactionDeleted,TResult Function( _LedgerContactCreated value)?  contactCreated,TResult Function( _LedgerSplitParticipantsRequested value)?  splitParticipantsRequested,TResult Function( _LedgerSplitExpenseCreated value)?  splitExpenseCreated,TResult Function( _LedgerSplitExpenseUpdated value)?  splitExpenseUpdated,TResult Function( _LedgerSplitExpenseDeleted value)?  splitExpenseDeleted,TResult Function( _LedgerLendingDebtCreated value)?  lendingDebtCreated,TResult Function( _LedgerRecentTransactionsRequested value)?  recentTransactionsRequested,TResult Function( _LedgerOverviewLedgerSelected value)?  overviewLedgerSelected,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
@@ -76,7 +76,8 @@ return contactCreated(_that);case _LedgerSplitParticipantsRequested() when split
 return splitParticipantsRequested(_that);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
 return splitExpenseCreated(_that);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
 return splitExpenseUpdated(_that);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
-return splitExpenseDeleted(_that);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
+return splitExpenseDeleted(_that);case _LedgerLendingDebtCreated() when lendingDebtCreated != null:
+return lendingDebtCreated(_that);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
 return recentTransactionsRequested(_that);case _LedgerOverviewLedgerSelected() when overviewLedgerSelected != null:
 return overviewLedgerSelected(_that);case _:
   return orElse();
@@ -96,7 +97,7 @@ return overviewLedgerSelected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LedgerStarted value)  started,required TResult Function( _LedgerRetryRequested value)  retryRequested,required TResult Function( _LedgerRefreshed value)  refreshed,required TResult Function( _LedgerSelected value)  ledgerSelected,required TResult Function( _LedgerMonthChanged value)  monthChanged,required TResult Function( _LedgerDateBasisChanged value)  dateBasisChanged,required TResult Function( _LedgerSearchQueryChanged value)  searchQueryChanged,required TResult Function( _LedgerWalletFilterChanged value)  walletFilterChanged,required TResult Function( _LedgerCategoryFilterChanged value)  categoryFilterChanged,required TResult Function( _LedgerFiltersCleared value)  filtersCleared,required TResult Function( _LedgerTransactionCreated value)  transactionCreated,required TResult Function( _LedgerTransactionUpdated value)  transactionUpdated,required TResult Function( _LedgerTransactionDeleted value)  transactionDeleted,required TResult Function( _LedgerContactCreated value)  contactCreated,required TResult Function( _LedgerSplitParticipantsRequested value)  splitParticipantsRequested,required TResult Function( _LedgerSplitExpenseCreated value)  splitExpenseCreated,required TResult Function( _LedgerSplitExpenseUpdated value)  splitExpenseUpdated,required TResult Function( _LedgerSplitExpenseDeleted value)  splitExpenseDeleted,required TResult Function( _LedgerRecentTransactionsRequested value)  recentTransactionsRequested,required TResult Function( _LedgerOverviewLedgerSelected value)  overviewLedgerSelected,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LedgerStarted value)  started,required TResult Function( _LedgerRetryRequested value)  retryRequested,required TResult Function( _LedgerRefreshed value)  refreshed,required TResult Function( _LedgerSelected value)  ledgerSelected,required TResult Function( _LedgerMonthChanged value)  monthChanged,required TResult Function( _LedgerDateBasisChanged value)  dateBasisChanged,required TResult Function( _LedgerSearchQueryChanged value)  searchQueryChanged,required TResult Function( _LedgerWalletFilterChanged value)  walletFilterChanged,required TResult Function( _LedgerCategoryFilterChanged value)  categoryFilterChanged,required TResult Function( _LedgerFiltersCleared value)  filtersCleared,required TResult Function( _LedgerTransactionCreated value)  transactionCreated,required TResult Function( _LedgerTransactionUpdated value)  transactionUpdated,required TResult Function( _LedgerTransactionDeleted value)  transactionDeleted,required TResult Function( _LedgerContactCreated value)  contactCreated,required TResult Function( _LedgerSplitParticipantsRequested value)  splitParticipantsRequested,required TResult Function( _LedgerSplitExpenseCreated value)  splitExpenseCreated,required TResult Function( _LedgerSplitExpenseUpdated value)  splitExpenseUpdated,required TResult Function( _LedgerSplitExpenseDeleted value)  splitExpenseDeleted,required TResult Function( _LedgerLendingDebtCreated value)  lendingDebtCreated,required TResult Function( _LedgerRecentTransactionsRequested value)  recentTransactionsRequested,required TResult Function( _LedgerOverviewLedgerSelected value)  overviewLedgerSelected,}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted():
@@ -117,7 +118,8 @@ return contactCreated(_that);case _LedgerSplitParticipantsRequested():
 return splitParticipantsRequested(_that);case _LedgerSplitExpenseCreated():
 return splitExpenseCreated(_that);case _LedgerSplitExpenseUpdated():
 return splitExpenseUpdated(_that);case _LedgerSplitExpenseDeleted():
-return splitExpenseDeleted(_that);case _LedgerRecentTransactionsRequested():
+return splitExpenseDeleted(_that);case _LedgerLendingDebtCreated():
+return lendingDebtCreated(_that);case _LedgerRecentTransactionsRequested():
 return recentTransactionsRequested(_that);case _LedgerOverviewLedgerSelected():
 return overviewLedgerSelected(_that);case _:
   throw StateError('Unexpected subclass');
@@ -136,7 +138,7 @@ return overviewLedgerSelected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LedgerStarted value)?  started,TResult? Function( _LedgerRetryRequested value)?  retryRequested,TResult? Function( _LedgerRefreshed value)?  refreshed,TResult? Function( _LedgerSelected value)?  ledgerSelected,TResult? Function( _LedgerMonthChanged value)?  monthChanged,TResult? Function( _LedgerDateBasisChanged value)?  dateBasisChanged,TResult? Function( _LedgerSearchQueryChanged value)?  searchQueryChanged,TResult? Function( _LedgerWalletFilterChanged value)?  walletFilterChanged,TResult? Function( _LedgerCategoryFilterChanged value)?  categoryFilterChanged,TResult? Function( _LedgerFiltersCleared value)?  filtersCleared,TResult? Function( _LedgerTransactionCreated value)?  transactionCreated,TResult? Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult? Function( _LedgerTransactionDeleted value)?  transactionDeleted,TResult? Function( _LedgerContactCreated value)?  contactCreated,TResult? Function( _LedgerSplitParticipantsRequested value)?  splitParticipantsRequested,TResult? Function( _LedgerSplitExpenseCreated value)?  splitExpenseCreated,TResult? Function( _LedgerSplitExpenseUpdated value)?  splitExpenseUpdated,TResult? Function( _LedgerSplitExpenseDeleted value)?  splitExpenseDeleted,TResult? Function( _LedgerRecentTransactionsRequested value)?  recentTransactionsRequested,TResult? Function( _LedgerOverviewLedgerSelected value)?  overviewLedgerSelected,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LedgerStarted value)?  started,TResult? Function( _LedgerRetryRequested value)?  retryRequested,TResult? Function( _LedgerRefreshed value)?  refreshed,TResult? Function( _LedgerSelected value)?  ledgerSelected,TResult? Function( _LedgerMonthChanged value)?  monthChanged,TResult? Function( _LedgerDateBasisChanged value)?  dateBasisChanged,TResult? Function( _LedgerSearchQueryChanged value)?  searchQueryChanged,TResult? Function( _LedgerWalletFilterChanged value)?  walletFilterChanged,TResult? Function( _LedgerCategoryFilterChanged value)?  categoryFilterChanged,TResult? Function( _LedgerFiltersCleared value)?  filtersCleared,TResult? Function( _LedgerTransactionCreated value)?  transactionCreated,TResult? Function( _LedgerTransactionUpdated value)?  transactionUpdated,TResult? Function( _LedgerTransactionDeleted value)?  transactionDeleted,TResult? Function( _LedgerContactCreated value)?  contactCreated,TResult? Function( _LedgerSplitParticipantsRequested value)?  splitParticipantsRequested,TResult? Function( _LedgerSplitExpenseCreated value)?  splitExpenseCreated,TResult? Function( _LedgerSplitExpenseUpdated value)?  splitExpenseUpdated,TResult? Function( _LedgerSplitExpenseDeleted value)?  splitExpenseDeleted,TResult? Function( _LedgerLendingDebtCreated value)?  lendingDebtCreated,TResult? Function( _LedgerRecentTransactionsRequested value)?  recentTransactionsRequested,TResult? Function( _LedgerOverviewLedgerSelected value)?  overviewLedgerSelected,}){
 final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
@@ -157,7 +159,8 @@ return contactCreated(_that);case _LedgerSplitParticipantsRequested() when split
 return splitParticipantsRequested(_that);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
 return splitExpenseCreated(_that);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
 return splitExpenseUpdated(_that);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
-return splitExpenseDeleted(_that);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
+return splitExpenseDeleted(_that);case _LedgerLendingDebtCreated() when lendingDebtCreated != null:
+return lendingDebtCreated(_that);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
 return recentTransactionsRequested(_that);case _LedgerOverviewLedgerSelected() when overviewLedgerSelected != null:
 return overviewLedgerSelected(_that);case _:
   return null;
@@ -176,7 +179,7 @@ return overviewLedgerSelected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult Function( String query)?  searchQueryChanged,TResult Function( String? walletId)?  walletFilterChanged,TResult Function( String? categoryId)?  categoryFilterChanged,TResult Function()?  filtersCleared,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionCreated,TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionUpdated,TResult Function( String id)?  transactionDeleted,TResult Function( String name)?  contactCreated,TResult Function( String transactionId)?  splitParticipantsRequested,TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseCreated,TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseUpdated,TResult Function( String transactionId)?  splitExpenseDeleted,TResult Function()?  recentTransactionsRequested,TResult Function( String? ledgerId)?  overviewLedgerSelected,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LedgerMonth? initialMonth)?  started,TResult Function()?  retryRequested,TResult Function()?  refreshed,TResult Function( String? ledgerId)?  ledgerSelected,TResult Function( LedgerMonth month)?  monthChanged,TResult Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult Function( String query)?  searchQueryChanged,TResult Function( String? walletId)?  walletFilterChanged,TResult Function( String? categoryId)?  categoryFilterChanged,TResult Function()?  filtersCleared,TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionCreated,TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionUpdated,TResult Function( String id)?  transactionDeleted,TResult Function( String name)?  contactCreated,TResult Function( String transactionId)?  splitParticipantsRequested,TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseCreated,TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseUpdated,TResult Function( String transactionId)?  splitExpenseDeleted,TResult Function( String ledgerId,  String walletId,  DateTime transactedAt,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String title,  String? contactId,  String? note)?  lendingDebtCreated,TResult Function()?  recentTransactionsRequested,TResult Function( String? ledgerId)?  overviewLedgerSelected,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -196,7 +199,8 @@ return contactCreated(_that.name);case _LedgerSplitParticipantsRequested() when 
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
 return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
 return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
-return splitExpenseDeleted(_that.transactionId);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
+return splitExpenseDeleted(_that.transactionId);case _LedgerLendingDebtCreated() when lendingDebtCreated != null:
+return lendingDebtCreated(_that.ledgerId,_that.walletId,_that.transactedAt,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.title,_that.contactId,_that.note);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
 return recentTransactionsRequested();case _LedgerOverviewLedgerSelected() when overviewLedgerSelected != null:
 return overviewLedgerSelected(_that.ledgerId);case _:
   return orElse();
@@ -216,7 +220,7 @@ return overviewLedgerSelected(_that.ledgerId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( TransactionDateBasis dateBasis)  dateBasisChanged,required TResult Function( String query)  searchQueryChanged,required TResult Function( String? walletId)  walletFilterChanged,required TResult Function( String? categoryId)  categoryFilterChanged,required TResult Function()  filtersCleared,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  transactionCreated,required TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  transactionUpdated,required TResult Function( String id)  transactionDeleted,required TResult Function( String name)  contactCreated,required TResult Function( String transactionId)  splitParticipantsRequested,required TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  splitExpenseCreated,required TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  splitExpenseUpdated,required TResult Function( String transactionId)  splitExpenseDeleted,required TResult Function()  recentTransactionsRequested,required TResult Function( String? ledgerId)  overviewLedgerSelected,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LedgerMonth? initialMonth)  started,required TResult Function()  retryRequested,required TResult Function()  refreshed,required TResult Function( String? ledgerId)  ledgerSelected,required TResult Function( LedgerMonth month)  monthChanged,required TResult Function( TransactionDateBasis dateBasis)  dateBasisChanged,required TResult Function( String query)  searchQueryChanged,required TResult Function( String? walletId)  walletFilterChanged,required TResult Function( String? categoryId)  categoryFilterChanged,required TResult Function()  filtersCleared,required TResult Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  transactionCreated,required TResult Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  transactionUpdated,required TResult Function( String id)  transactionDeleted,required TResult Function( String name)  contactCreated,required TResult Function( String transactionId)  splitParticipantsRequested,required TResult Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  splitExpenseCreated,required TResult Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)  splitExpenseUpdated,required TResult Function( String transactionId)  splitExpenseDeleted,required TResult Function( String ledgerId,  String walletId,  DateTime transactedAt,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String title,  String? contactId,  String? note)  lendingDebtCreated,required TResult Function()  recentTransactionsRequested,required TResult Function( String? ledgerId)  overviewLedgerSelected,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted():
 return started(_that.initialMonth);case _LedgerRetryRequested():
@@ -236,7 +240,8 @@ return contactCreated(_that.name);case _LedgerSplitParticipantsRequested():
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated():
 return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseUpdated():
 return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseDeleted():
-return splitExpenseDeleted(_that.transactionId);case _LedgerRecentTransactionsRequested():
+return splitExpenseDeleted(_that.transactionId);case _LedgerLendingDebtCreated():
+return lendingDebtCreated(_that.ledgerId,_that.walletId,_that.transactedAt,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.title,_that.contactId,_that.note);case _LedgerRecentTransactionsRequested():
 return recentTransactionsRequested();case _LedgerOverviewLedgerSelected():
 return overviewLedgerSelected(_that.ledgerId);case _:
   throw StateError('Unexpected subclass');
@@ -255,7 +260,7 @@ return overviewLedgerSelected(_that.ledgerId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult? Function( String query)?  searchQueryChanged,TResult? Function( String? walletId)?  walletFilterChanged,TResult? Function( String? categoryId)?  categoryFilterChanged,TResult? Function()?  filtersCleared,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionCreated,TResult? Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionUpdated,TResult? Function( String id)?  transactionDeleted,TResult? Function( String name)?  contactCreated,TResult? Function( String transactionId)?  splitParticipantsRequested,TResult? Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseCreated,TResult? Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseUpdated,TResult? Function( String transactionId)?  splitExpenseDeleted,TResult? Function()?  recentTransactionsRequested,TResult? Function( String? ledgerId)?  overviewLedgerSelected,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LedgerMonth? initialMonth)?  started,TResult? Function()?  retryRequested,TResult? Function()?  refreshed,TResult? Function( String? ledgerId)?  ledgerSelected,TResult? Function( LedgerMonth month)?  monthChanged,TResult? Function( TransactionDateBasis dateBasis)?  dateBasisChanged,TResult? Function( String query)?  searchQueryChanged,TResult? Function( String? walletId)?  walletFilterChanged,TResult? Function( String? categoryId)?  categoryFilterChanged,TResult? Function()?  filtersCleared,TResult? Function( String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionCreated,TResult? Function( String id,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  transactionUpdated,TResult? Function( String id)?  transactionDeleted,TResult? Function( String name)?  contactCreated,TResult? Function( String transactionId)?  splitParticipantsRequested,TResult? Function( String ledgerId,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  String title,  List<SplitExpenseShareInput> splits,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseCreated,TResult? Function( String id,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  String categoryId,  int myAmountMinor,  String currencyCode,  double exchangeRate,  int baseMyAmountMinor,  List<SplitExpenseShareInput> splits,  String? title,  String? description,  String? note,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle)?  splitExpenseUpdated,TResult? Function( String transactionId)?  splitExpenseDeleted,TResult? Function( String ledgerId,  String walletId,  DateTime transactedAt,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String title,  String? contactId,  String? note)?  lendingDebtCreated,TResult? Function()?  recentTransactionsRequested,TResult? Function( String? ledgerId)?  overviewLedgerSelected,}) {final _that = this;
 switch (_that) {
 case _LedgerStarted() when started != null:
 return started(_that.initialMonth);case _LedgerRetryRequested() when retryRequested != null:
@@ -275,7 +280,8 @@ return contactCreated(_that.name);case _LedgerSplitParticipantsRequested() when 
 return splitParticipantsRequested(_that.transactionId);case _LedgerSplitExpenseCreated() when splitExpenseCreated != null:
 return splitExpenseCreated(_that.ledgerId,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.title,_that.splits,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseUpdated() when splitExpenseUpdated != null:
 return splitExpenseUpdated(_that.id,_that.transactedAt,_that.incurredAt,_that.walletId,_that.categoryId,_that.myAmountMinor,_that.currencyCode,_that.exchangeRate,_that.baseMyAmountMinor,_that.splits,_that.title,_that.description,_that.note,_that.contactIds,_that.reminderAt,_that.reminderTitle);case _LedgerSplitExpenseDeleted() when splitExpenseDeleted != null:
-return splitExpenseDeleted(_that.transactionId);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
+return splitExpenseDeleted(_that.transactionId);case _LedgerLendingDebtCreated() when lendingDebtCreated != null:
+return lendingDebtCreated(_that.ledgerId,_that.walletId,_that.transactedAt,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.title,_that.contactId,_that.note);case _LedgerRecentTransactionsRequested() when recentTransactionsRequested != null:
 return recentTransactionsRequested();case _LedgerOverviewLedgerSelected() when overviewLedgerSelected != null:
 return overviewLedgerSelected(_that.ledgerId);case _:
   return null;
@@ -1529,6 +1535,90 @@ class __$LedgerSplitExpenseDeletedCopyWithImpl<$Res>
   return _then(_LedgerSplitExpenseDeleted(
 null == transactionId ? _self.transactionId : transactionId // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _LedgerLendingDebtCreated implements LedgerEvent {
+  const _LedgerLendingDebtCreated({required this.ledgerId, required this.walletId, required this.transactedAt, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, required this.title, this.contactId, this.note});
+  
+
+ final  String ledgerId;
+ final  String walletId;
+ final  DateTime transactedAt;
+ final  int amountMinor;
+ final  String currencyCode;
+ final  double exchangeRate;
+ final  int baseAmountMinor;
+ final  String title;
+ final  String? contactId;
+ final  String? note;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerLendingDebtCreatedCopyWith<_LedgerLendingDebtCreated> get copyWith => __$LedgerLendingDebtCreatedCopyWithImpl<_LedgerLendingDebtCreated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerLendingDebtCreated&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.title, title) || other.title == title)&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.note, note) || other.note == note));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,ledgerId,walletId,transactedAt,amountMinor,currencyCode,exchangeRate,baseAmountMinor,title,contactId,note);
+
+@override
+String toString() {
+  return 'LedgerEvent.lendingDebtCreated(ledgerId: $ledgerId, walletId: $walletId, transactedAt: $transactedAt, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, title: $title, contactId: $contactId, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerLendingDebtCreatedCopyWith<$Res> implements $LedgerEventCopyWith<$Res> {
+  factory _$LedgerLendingDebtCreatedCopyWith(_LedgerLendingDebtCreated value, $Res Function(_LedgerLendingDebtCreated) _then) = __$LedgerLendingDebtCreatedCopyWithImpl;
+@useResult
+$Res call({
+ String ledgerId, String walletId, DateTime transactedAt, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String title, String? contactId, String? note
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerLendingDebtCreatedCopyWithImpl<$Res>
+    implements _$LedgerLendingDebtCreatedCopyWith<$Res> {
+  __$LedgerLendingDebtCreatedCopyWithImpl(this._self, this._then);
+
+  final _LedgerLendingDebtCreated _self;
+  final $Res Function(_LedgerLendingDebtCreated) _then;
+
+/// Create a copy of LedgerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? ledgerId = null,Object? walletId = null,Object? transactedAt = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? title = null,Object? contactId = freezed,Object? note = freezed,}) {
+  return _then(_LedgerLendingDebtCreated(
+ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
+as String,walletId: null == walletId ? _self.walletId : walletId // ignore: cast_nullable_to_non_nullable
+as String,transactedAt: null == transactedAt ? _self.transactedAt : transactedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,amountMinor: null == amountMinor ? _self.amountMinor : amountMinor // ignore: cast_nullable_to_non_nullable
+as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
+as String,exchangeRate: null == exchangeRate ? _self.exchangeRate : exchangeRate // ignore: cast_nullable_to_non_nullable
+as double,baseAmountMinor: null == baseAmountMinor ? _self.baseAmountMinor : baseAmountMinor // ignore: cast_nullable_to_non_nullable
+as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,contactId: freezed == contactId ? _self.contactId : contactId // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

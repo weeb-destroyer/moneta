@@ -82,17 +82,14 @@ void main() {
     final walletRepo = MockWalletRepository();
     final transactionRepo = MockTransactionRepository();
     final contactRepo = MockContactRepository();
+    final debtRepo = MockDebtRepository();
     when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger]));
     when(categoryRepo.getAll()).thenReturn(TaskEither.right(const <Category>[]));
     when(categoryRepo.getByLedgerId(sampleLedger.id)).thenReturn(TaskEither.right(const <Category>[]));
     when(walletRepo.getAll()).thenReturn(TaskEither.right(wallets ?? [includedWallet, excludedWallet]));
     when(contactRepo.getAll()).thenReturn(TaskEither.right(const <Contact>[]));
     when(
-      transactionRepo.getAll(
-        startAt: anyNamed('startAt'),
-        endAt: anyNamed('endAt'),
-        dateBasis: anyNamed('dateBasis'),
-      ),
+      transactionRepo.getAll(startAt: anyNamed('startAt'), endAt: anyNamed('endAt'), dateBasis: anyNamed('dateBasis')),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
     when(
       transactionRepo.getByLedgerId(
@@ -102,7 +99,7 @@ void main() {
         dateBasis: anyNamed('dateBasis'),
       ),
     ).thenReturn(TaskEither.right(const <Transaction>[]));
-    return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo);
+    return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo, debtRepo);
   }
 
   for (final locale in ['en', 'vi']) {
@@ -374,6 +371,7 @@ void main() {
         final walletRepo = MockWalletRepository();
         final transactionRepo = MockTransactionRepository();
         final contactRepo = MockContactRepository();
+        final debtRepo = MockDebtRepository();
         when(ledgerRepo.getAll()).thenReturn(TaskEither.right([sampleLedger, ledger2]));
         when(categoryRepo.getAll()).thenReturn(TaskEither.right([catPersonal, catWork]));
         when(walletRepo.getAll()).thenReturn(TaskEither.right([includedWallet]));
@@ -385,7 +383,7 @@ void main() {
             dateBasis: anyNamed('dateBasis'),
           ),
         ).thenReturn(TaskEither.right([txPersonal, txWork]));
-        return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo);
+        return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo, debtRepo);
       },
     );
 

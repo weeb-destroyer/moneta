@@ -59,6 +59,24 @@ Future<void> openCreateTransactionDialog(BuildContext context) async {
   final result = await showTransactionFormDialog(context);
   if (result == null || bloc.isClosed) return;
 
+  if (result.createLendingDebt) {
+    bloc.add(
+      LedgerEvent.lendingDebtCreated(
+        ledgerId: result.ledgerId,
+        walletId: result.walletId,
+        transactedAt: result.transactedAt,
+        amountMinor: result.amountMinor,
+        currencyCode: result.currencyCode,
+        exchangeRate: result.exchangeRate,
+        baseAmountMinor: result.baseAmountMinor,
+        title: result.lendingTitle ?? result.description ?? '',
+        contactId: result.contactIds.isEmpty ? null : result.contactIds.first,
+        note: result.note,
+      ),
+    );
+    return;
+  }
+
   if (result.splitShares.isNotEmpty) {
     bloc.add(
       LedgerEvent.splitExpenseCreated(

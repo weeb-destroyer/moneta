@@ -18,6 +18,7 @@ void main() {
   late MockWalletRepository walletRepo;
   late MockTransactionRepository transactionRepo;
   late MockContactRepository contactRepo;
+  late MockDebtRepository debtRepo;
 
   final timestamp = DateTime.utc(2026, 12, 20, 9);
   const dec2026 = LedgerMonth(year: 2026, month: 12);
@@ -95,10 +96,11 @@ void main() {
     walletRepo = MockWalletRepository();
     transactionRepo = MockTransactionRepository();
     contactRepo = MockContactRepository();
+    debtRepo = MockDebtRepository();
     when(contactRepo.getAll()).thenReturn(TaskEither.right(const <Contact>[]));
   });
 
-  LedgerBloc buildBloc() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo);
+  LedgerBloc buildBloc() => LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo, debtRepo);
 
   test('defaults selectedMonth to the current local calendar month and dateBasis to incurredAt', () {
     final bloc = buildBloc();
@@ -1203,6 +1205,83 @@ void main() {
       isA<LedgerState>()
           .having((s) => s.status, 'status', AppStatus.success)
           .having((s) => s.hasActiveFilters, 'hasActiveFilters', isFalse),
+    ],
+  );
+
+  blocTest<LedgerBloc, LedgerState>(
+    'lendingDebtCreated auto-creates "Không xác định" contact when no borrower is selected and creates receivable debt',
+    build: () {
+      final unknownContact = Contact(
+        id: 'contact-unknown',
+        ownerId: 'uid-1',
+        name: 'Không xác định',
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      final createdDebt = Debt(
+        id: 'debt-1',
+        ownerId: 'uid-1',
+        contactId: unknownContact.id,
+        direction: DebtDirection.receivable,
+        title: 'Cho vay tiền nhà',
+        currencyCode: 'VND',
+        principalMinor: 500000,
+        remainingMinor: 500000,
+        status: DebtStatus.open,
+        issuedAt: timestamp,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+      when(contactRepo.create(name: 'Không xác định')).thenReturn(TaskEither.right(unknownContact));
+      when(
+        debtRepo.create(
+          contactId: unknownContact.id,
+          direction: DebtDirection.receivable,
+          title: 'Cho vay tiền nhà',
+          currencyCode: 'VND',
+          principalMinor: 500000,
+          issuedAt: timestamp,
+          recordTransaction: true,
+          ledgerId: ledger1.id,
+          walletId: walletCash.id,
+          exchangeRate: 1.0,
+          baseAmountMinor: 500000,
+          note: null,
+        ),
+      ).thenReturn(TaskEither.right(createdDebt));
+      when(walletRepo.getAll()).thenReturn(TaskEither.right([walletCash]));
+      when(
+        transactionRepo.getAll(
+          startAt: anyNamed('startAt'),
+          endAt: anyNamed('endAt'),
+          dateBasis: anyNamed('dateBasis'),
+          searchQuery: anyNamed('searchQuery'),
+          walletId: anyNamed('walletId'),
+          categoryIds: anyNamed('categoryIds'),
+        ),
+      ).thenReturn(TaskEither.right(const <Transaction>[]));
+      return buildBloc();
+    },
+    act: (bloc) => bloc.add(
+      LedgerEvent.lendingDebtCreated(
+        ledgerId: ledger1.id,
+        walletId: walletCash.id,
+        transactedAt: timestamp,
+        amountMinor: 500000,
+        currencyCode: 'VND',
+        exchangeRate: 1.0,
+        baseAmountMinor: 500000,
+        title: 'Cho vay tiền nhà',
+      ),
+    ),
+    expect: () => [
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.loading)
+          .having((s) => s.activeOperation, 'op', LedgerOperation.createLendingDebt),
+      isA<LedgerState>()
+          .having((s) => s.status, 'status', AppStatus.success)
+          .having((s) => s.contacts.map((c) => c.name), 'contacts', contains('Không xác định')),
     ],
   );
 }

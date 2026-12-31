@@ -106,6 +106,7 @@ class HomeScreen extends StatelessWidget {
       LedgerOperation.updateTransaction ||
       LedgerOperation.createSplitExpense ||
       LedgerOperation.updateSplitExpense ||
+      LedgerOperation.createLendingDebt ||
       LedgerOperation.createContact => context.l10n.ledger_saveError,
       LedgerOperation.deleteTransaction || LedgerOperation.deleteSplitExpense => context.l10n.ledger_deleteError,
       null ||

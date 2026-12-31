@@ -1,4 +1,5 @@
 import 'package:domain_shared/domain_shared.dart';
+import 'package:shared/shared.dart';
 
 import '../../../models/models.dart';
 
@@ -60,7 +61,17 @@ class TransactionFormDraft {
     this.hasReminder = false,
     this.reminderAt,
     this.reminderTitle = '',
+    this.createLendingDebt = false,
   });
+
+  /// Normalized category name that triggers automatic receivable loan creation.
+  static const String lendingCategoryKey = 'cho vay';
+
+  /// Returns `true` when [categoryName] or its parent [parentCategoryName] represents the `"Cho vay"` category.
+  static bool isLendingCategoryName({required String? categoryName, String? parentCategoryName}) {
+    if (categoryName?.normalizeForSearch() == lendingCategoryKey) return true;
+    return parentCategoryName?.normalizeForSearch() == lendingCategoryKey;
+  }
 
   /// Maximum allowed character count for [description] after trimming.
   static const int maxDescriptionLength = 200;
@@ -139,6 +150,9 @@ class TransactionFormDraft {
 
   /// Optional custom reminder title entered by the user (falls back to [description] or [fallbackSplitTitle]).
   final String reminderTitle;
+
+  /// Whether saving this expense should automatically create a receivable loan (`create_debt` RPC).
+  final bool createLendingDebt;
 
   /// Adds [months] calendar months to [base], clamping the day of month to the target month's last day.
   static DateTime addCalendarMonths(DateTime base, int months) {
@@ -379,6 +393,38 @@ class TransactionFormDraft {
       return null;
     }
 
+    if (createLendingDebt && type == TransactionType.expense) {
+      final baseAmountMinor = computeBaseAmountMinor(
+        amountMinor: amountMinor,
+        sourceCurrencyCode: resolvedWalletCurrency,
+        baseCurrencyCode: ledgerBaseCurrencyCode,
+        exchangeRate: exchangeRate,
+      );
+      final rawTitle = normalizedDescription ?? fallbackSplitTitle?.trim() ?? '';
+      final resolvedTitle = rawTitle.length > maxSplitTitleLength
+          ? rawTitle.substring(0, maxSplitTitleLength).trim()
+          : rawTitle;
+      final singleContactIds = _normalizedContactIds.take(1).toList(growable: false);
+
+      return TransactionFormResult(
+        ledgerId: ledgerId,
+        type: type,
+        transactedAt: transactedAt,
+        incurredAt: transactedAt,
+        walletId: resolvedWalletId,
+        amountMinor: amountMinor,
+        currencyCode: resolvedWalletCurrency,
+        exchangeRate: exchangeRate,
+        baseAmountMinor: baseAmountMinor,
+        categoryId: resolvedCategoryId,
+        description: normalizedDescription,
+        note: normalizedNote,
+        contactIds: singleContactIds,
+        createLendingDebt: true,
+        lendingTitle: resolvedTitle.isEmpty ? 'Cho vay' : resolvedTitle,
+      );
+    }
+
     if (isSplitActive) {
       if (!isSplitValid) return null;
       final myShareMinor = parsedMyShareMinor!;
@@ -486,6 +532,8 @@ class TransactionFormResult {
     this.contactIds = const <String>[],
     this.reminderAt,
     this.reminderTitle,
+    this.createLendingDebt = false,
+    this.lendingTitle,
   });
 
   /// Owning ledger identifier.
@@ -550,6 +598,12 @@ class TransactionFormResult {
 
   /// Optional resolved event reminder title attached to this `expense` transaction.
   final String? reminderTitle;
+
+  /// Whether this submission should create a receivable loan (`create_debt` RPC) instead of a plain expense.
+  final bool createLendingDebt;
+
+  /// Resolved title for the automatically created receivable loan when [createLendingDebt] is `true`.
+  final String? lendingTitle;
 
   /// Whether this submission targets the atomic split-expense RPCs.
   bool get requiresSplitRpc => splitShares.isNotEmpty || initiallyWasSplit;

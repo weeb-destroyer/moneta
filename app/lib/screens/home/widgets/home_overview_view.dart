@@ -63,7 +63,8 @@ class _HomeOverviewViewState extends State<HomeOverviewView> {
     LedgerOperation.deleteTransaction ||
     LedgerOperation.createSplitExpense ||
     LedgerOperation.updateSplitExpense ||
-    LedgerOperation.deleteSplitExpense => true,
+    LedgerOperation.deleteSplitExpense ||
+    LedgerOperation.createLendingDebt => true,
     null ||
     LedgerOperation.changeMonth ||
     LedgerOperation.searchTransactions ||

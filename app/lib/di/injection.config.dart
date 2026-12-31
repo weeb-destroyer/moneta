@@ -74,6 +74,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.WalletRepository>(),
         gh<_i494.TransactionRepository>(),
         gh<_i494.ContactRepository>(),
+        gh<_i494.DebtRepository>(),
       ),
     );
     gh.factory<_i1055.CsvImportBloc>(

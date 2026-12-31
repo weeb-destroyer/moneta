@@ -1,8 +1,10 @@
+import 'package:collection/collection.dart';
 import 'package:domain/domain.dart';
 import 'package:domain_shared/domain_shared.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:shared/shared.dart';
 
 import '../../../base/base.dart';
 import '../models/models.dart';
@@ -10,6 +12,12 @@ import '../models/models.dart';
 part 'ledger_event.dart';
 part 'ledger_state.dart';
 part 'ledger_bloc.freezed.dart';
+
+/// Default contact display name used when creating a lending debt without choosing a borrower.
+const _unknownBorrowerContactName = 'Không xác định';
+
+/// Normalized search key matching [_unknownBorrowerContactName].
+const _unknownBorrowerNormalizedKey = 'khong xac dinh';
 
 /// Manages ledger selection, monthly transaction listing, and transaction creation, editing, and deletion.
 class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
@@ -25,8 +33,11 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
   /// Repository for reading, creating, updating, and deleting transactions in the active ledger.
   final TransactionRepository _transactionRepository;
 
-  /// Repository for reading and quickly creating contacts for split-bill expenses.
+  /// Repository for reading and quickly creating contacts for split-bill expenses and lending debts.
   final ContactRepository _contactRepository;
+
+  /// Repository for creating receivable loans directly from the "Cho vay" category flow.
+  final DebtRepository _debtRepository;
 
   /// Creates the ledger BLoC defaulting to the current calendar month.
   LedgerBloc(
@@ -35,6 +46,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     this._walletRepository,
     this._transactionRepository,
     this._contactRepository,
+    this._debtRepository,
   ) : super(LedgerState(selectedMonth: LedgerMonth.current())) {
     on<_LedgerStarted>(_onStarted);
     on<_LedgerRetryRequested>(_onRetryRequested);
@@ -54,6 +66,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     on<_LedgerSplitExpenseCreated>(_onSplitExpenseCreated);
     on<_LedgerSplitExpenseUpdated>(_onSplitExpenseUpdated);
     on<_LedgerSplitExpenseDeleted>(_onSplitExpenseDeleted);
+    on<_LedgerLendingDebtCreated>(_onLendingDebtCreated);
     on<_LedgerRecentTransactionsRequested>(_onRecentTransactionsRequested);
     on<_LedgerOverviewLedgerSelected>(_onOverviewLedgerSelected);
   }
@@ -703,15 +716,78 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
     return {...state.lastCategoryIds, LedgerState.lastCategoryKey(ledgerId: ledgerId, type: type): categoryId};
   }
 
+  /// Creates a receivable loan and its linked `lend` transaction, falling back to `"Không xác định"` when no borrower is selected.
+  Future<void> _onLendingDebtCreated(_LedgerLendingDebtCreated event, Emitter<LedgerState> emit) async {
+    if (state.isLoading) return;
+
+    emit(state.copyWith(status: AppStatus.loading, activeOperation: LedgerOperation.createLendingDebt, error: null));
+
+    var updatedContacts = state.contacts;
+    var resolvedContactId = event.contactId?.trim();
+    if (resolvedContactId == null || resolvedContactId.isEmpty) {
+      final existingUnknown = updatedContacts.firstWhereOrNull(
+        (contact) => !contact.isArchived && contact.name.normalizeForSearch() == _unknownBorrowerNormalizedKey,
+      );
+      if (existingUnknown != null) {
+        resolvedContactId = existingUnknown.id;
+      } else {
+        final createContactResult = await _contactRepository.create(name: _unknownBorrowerContactName).run();
+        final contactFailure = createContactResult.fold((failure) => failure, (_) => null);
+        if (contactFailure != null) {
+          emit(state.copyWith(status: AppStatus.failure, error: contactFailure.toAppError()));
+          return;
+        }
+        final createdContact = createContactResult.fold((_) => null, (value) => value)!;
+        updatedContacts = [...updatedContacts, createdContact]
+          ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        resolvedContactId = createdContact.id;
+      }
+    }
+
+    final debtResult = await _debtRepository
+        .create(
+          contactId: resolvedContactId,
+          direction: DebtDirection.receivable,
+          title: event.title,
+          currencyCode: event.currencyCode,
+          principalMinor: event.amountMinor,
+          issuedAt: event.transactedAt,
+          recordTransaction: true,
+          ledgerId: event.ledgerId,
+          walletId: event.walletId,
+          exchangeRate: event.exchangeRate,
+          baseAmountMinor: event.baseAmountMinor,
+          note: event.note,
+        )
+        .run();
+
+    final debtFailure = debtResult.fold((failure) => failure, (_) => null);
+    if (debtFailure != null) {
+      emit(state.copyWith(status: AppStatus.failure, error: debtFailure.toAppError(), contacts: updatedContacts));
+      return;
+    }
+
+    await _reloadAfterTransactionMutation(
+      emit: emit,
+      affectedLedgerId: event.ledgerId,
+      fallbackTransactions: state.transactions,
+      contacts: updatedContacts,
+      lastTransactedAt: event.transactedAt,
+      lastWalletId: event.walletId,
+    );
+  }
+
   /// Reloads wallets and (when relevant to the active view) current-month transactions after a mutation.
   Future<void> _reloadAfterTransactionMutation({
     required Emitter<LedgerState> emit,
     required String? affectedLedgerId,
     required List<Transaction> fallbackTransactions,
+    List<Contact>? contacts,
     Map<String, String>? lastCategoryIds,
     DateTime? lastTransactedAt,
     String? lastWalletId,
   }) async {
+    final nextContacts = contacts ?? state.contacts;
     final nextLastCategoryIds = lastCategoryIds ?? state.lastCategoryIds;
     final nextLastTransactedAt = lastTransactedAt ?? state.lastTransactedAt;
     final nextLastWalletId = lastWalletId ?? state.lastWalletId;
@@ -734,6 +810,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
         state.copyWith(
           status: AppStatus.success,
           error: null,
+          contacts: nextContacts,
           wallets: walletsResult.fold((_) => state.wallets, (value) => value),
           transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
           lastCategoryIds: nextLastCategoryIds,
@@ -763,6 +840,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
         state.copyWith(
           status: AppStatus.success,
           error: null,
+          contacts: nextContacts,
           wallets: walletsResult.fold((_) => state.wallets, (value) => value),
           transactions: transactionsResult.fold((_) => fallbackTransactions, (value) => value),
           lastCategoryIds: nextLastCategoryIds,
@@ -778,6 +856,7 @@ class LedgerBloc extends Bloc<LedgerEvent, LedgerState> {
       state.copyWith(
         status: AppStatus.success,
         error: null,
+        contacts: nextContacts,
         wallets: walletsResult.fold((_) => state.wallets, (value) => value),
         lastCategoryIds: nextLastCategoryIds,
         lastTransactedAt: nextLastTransactedAt,

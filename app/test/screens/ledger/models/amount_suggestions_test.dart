@@ -34,10 +34,7 @@ void main() {
     });
 
     test('returns preset amounts when USD input is empty and none while typing', () {
-      expect(
-        suggestAmountsMinor(rawInput: '', currencyCode: 'USD'),
-        equals(const [1000, 2000, 5000, 10000]),
-      );
+      expect(suggestAmountsMinor(rawInput: '', currencyCode: 'USD'), equals(const [1000, 2000, 5000, 10000]));
       expect(suggestAmountsMinor(rawInput: '25', currencyCode: 'USD'), isEmpty);
     });
 
