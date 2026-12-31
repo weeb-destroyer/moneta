@@ -92,11 +92,11 @@ void main() {
       bloc
         ..add(const HomeEvent.sectionSelected(HomeSection.settings))
         ..add(const HomeEvent.sectionSelected(HomeSection.settings))
-        ..add(const HomeEvent.sectionSelected(HomeSection.budgets));
+        ..add(const HomeEvent.sectionSelected(HomeSection.reports));
     },
     expect: () => [
       const HomeState(activeSection: HomeSection.settings),
-      const HomeState(activeSection: HomeSection.budgets),
+      const HomeState(activeSection: HomeSection.reports),
     ],
   );
 }

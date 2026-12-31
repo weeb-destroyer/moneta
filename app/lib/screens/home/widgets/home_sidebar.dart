@@ -67,7 +67,7 @@ String homeSectionLabel(BuildContext context, HomeSection section) {
   return switch (section) {
     HomeSection.overview => l10n.home_nav_overview,
     HomeSection.ledger => l10n.home_nav_ledger,
-    HomeSection.budgets => l10n.home_nav_budgets,
+    HomeSection.reports => l10n.home_nav_reports,
     HomeSection.loans => l10n.home_nav_loans,
     HomeSection.reminders => l10n.home_nav_reminders,
     HomeSection.settings => l10n.home_nav_settings,
@@ -169,7 +169,7 @@ class _SidebarNavItem extends StatelessWidget {
   IconData _iconForSection(HomeSection section) => switch (section) {
     HomeSection.overview => LucideIcons.layoutGrid,
     HomeSection.ledger => LucideIcons.bookOpen,
-    HomeSection.budgets => LucideIcons.pieChart,
+    HomeSection.reports => LucideIcons.pieChart,
     HomeSection.loans => LucideIcons.landmark,
     HomeSection.reminders => LucideIcons.bellRing,
     HomeSection.settings => LucideIcons.settings,

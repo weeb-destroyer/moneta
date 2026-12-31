@@ -9,6 +9,8 @@ import 'package:app/screens/home/home_screen.dart';
 import 'package:app/screens/home/widgets/home_overview_view.dart';
 import 'package:app/screens/home/widgets/home_sidebar.dart';
 import 'package:app/screens/ledger/bloc/ledger_bloc.dart';
+import 'package:app/screens/reports/bloc/reports_bloc.dart';
+import 'package:app/screens/reports/reports_view.dart';
 import 'package:app/screens/workspace_settings/bloc/workspace_settings_bloc.dart';
 import 'package:app/screens/workspace_settings/workspace_settings_view.dart';
 import 'package:app/widgets/widgets.dart';
@@ -102,6 +104,16 @@ void main() {
     return LedgerBloc(ledgerRepo, categoryRepo, walletRepo, transactionRepo, contactRepo, debtRepo);
   }
 
+  ReportsBloc createReportsBloc() {
+    final walletRepo = MockWalletRepository();
+    final transactionRepo = MockTransactionRepository();
+    when(walletRepo.getAll()).thenReturn(TaskEither.right([includedWallet, excludedWallet]));
+    when(
+      transactionRepo.getAll(startAt: anyNamed('startAt'), endAt: anyNamed('endAt'), dateBasis: anyNamed('dateBasis')),
+    ).thenReturn(TaskEither.right(const <Transaction>[]));
+    return ReportsBloc(walletRepo, transactionRepo);
+  }
+
   for (final locale in ['en', 'vi']) {
     testWidgets('renders sidebar account details, disabled currency selector, and overview total balance in $locale', (
       tester,
@@ -114,6 +126,7 @@ void main() {
         homeFactory: () => HomeBloc(repository),
         settingsFactory: createSettingsBloc,
         ledgerFactory: createLedgerBloc,
+        reportsFactory: createReportsBloc,
       );
 
       await pumpWithLanguage(
@@ -132,7 +145,7 @@ void main() {
       final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
       expect(find.text(l10n.home_nav_overview), findsNWidgets(2));
       expect(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)), findsOneWidget);
-      expect(find.text(l10n.home_nav_budgets), findsOneWidget);
+      expect(find.text(l10n.home_nav_reports), findsOneWidget);
       expect(find.text(l10n.home_nav_loans), findsOneWidget);
       expect(find.text(l10n.home_nav_reminders), findsOneWidget);
       expect(find.text(l10n.home_nav_settings), findsOneWidget);
@@ -182,6 +195,7 @@ void main() {
       homeFactory: () => HomeBloc(repository),
       settingsFactory: createSettingsBloc,
       ledgerFactory: createLedgerBloc,
+      reportsFactory: createReportsBloc,
     );
 
     await pumpWithLanguage(
@@ -204,12 +218,13 @@ void main() {
     expect(find.byType(WorkspaceSettingsView), findsOneWidget);
 
     final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
-    await tester.tap(find.text(l10n.home_nav_budgets));
+    await tester.tap(find.text(l10n.home_nav_reports));
     await tester.pumpAndSettle();
 
     expect(find.byType(WorkspaceSettingsView), findsNothing);
     expect(find.byType(HomeOverviewView), findsNothing);
-    expect(find.text(l10n.home_nav_budgets), findsNWidgets(2));
+    expect(find.byType(ReportsView), findsOneWidget);
+    expect(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_reports)), findsOneWidget);
   });
 
   testWidgets('disables sign-out icon button and displays progress indicator while signing out', (tester) async {
@@ -447,6 +462,7 @@ Future<void> _registerTestBlocs({
   required HomeBloc Function() homeFactory,
   required WorkspaceSettingsBloc Function() settingsFactory,
   required LedgerBloc Function() ledgerFactory,
+  ReportsBloc Function()? reportsFactory,
 }) async {
   if (getIt.isRegistered<HomeBloc>()) {
     await getIt.unregister<HomeBloc>();
@@ -457,10 +473,16 @@ Future<void> _registerTestBlocs({
   if (getIt.isRegistered<LedgerBloc>()) {
     await getIt.unregister<LedgerBloc>();
   }
+  if (getIt.isRegistered<ReportsBloc>()) {
+    await getIt.unregister<ReportsBloc>();
+  }
   getIt
     ..registerFactory<HomeBloc>(homeFactory)
     ..registerFactory<WorkspaceSettingsBloc>(settingsFactory)
     ..registerFactory<LedgerBloc>(ledgerFactory);
+  if (reportsFactory != null) {
+    getIt.registerFactory<ReportsBloc>(reportsFactory);
+  }
   addTearDown(() async {
     if (getIt.isRegistered<HomeBloc>()) {
       await getIt.unregister<HomeBloc>();
@@ -470,6 +492,9 @@ Future<void> _registerTestBlocs({
     }
     if (getIt.isRegistered<LedgerBloc>()) {
       await getIt.unregister<LedgerBloc>();
+    }
+    if (getIt.isRegistered<ReportsBloc>()) {
+      await getIt.unregister<ReportsBloc>();
     }
   });
 }

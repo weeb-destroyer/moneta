@@ -8,8 +8,8 @@ enum HomeSection {
   /// Transaction ledger view.
   ledger,
 
-  /// Category budgets view.
-  budgets,
+  /// Financial reports view.
+  reports,
 
   /// Loans and repayments view.
   loans,

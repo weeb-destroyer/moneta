@@ -17,6 +17,9 @@ abstract final class AppKeys {
 
   /// Widget identities for the reminders screen and form dialog.
   static const reminders = _RemindersKeys();
+
+  /// Widget identities for the financial reports screen.
+  static const reports = _ReportsKeys();
 }
 
 /// Stable identities for the login flow.
@@ -604,4 +607,34 @@ class _RemindersKeys {
 
   /// Identifies the confirm button in the delete-reminder confirmation dialog.
   String get deleteConfirmButton => 'remindersDeleteConfirmButton';
+}
+
+/// Stable identities for the financial reports screen.
+class _ReportsKeys {
+  /// Creates financial reports widget identities.
+  const _ReportsKeys();
+
+  /// Identifies the previous-month navigation icon button in the reports header.
+  String get previousMonthButton => 'reportsPreviousMonthButton';
+
+  /// Identifies the month picker trigger button in the reports header.
+  String get monthPickerButton => 'reportsMonthPickerButton';
+
+  /// Identifies the next-month navigation icon button in the reports header.
+  String get nextMonthButton => 'reportsNextMonthButton';
+
+  /// Identifies the total assets summary hero card.
+  String get totalAssetsCard => 'reportsTotalAssetsCard';
+
+  /// Identifies the button resetting temporary wallet inclusion overrides back to wallet settings defaults.
+  String get resetWalletSelectionButton => 'reportsResetWalletSelectionButton';
+
+  /// Identifies the balance row for wallet [id].
+  String walletRow(String id) => 'reportsWalletRow_$id';
+
+  /// Identifies the include-in-total switch for wallet [id].
+  String walletIncludeSwitch(String id) => 'reportsWalletIncludeSwitch_$id';
+
+  /// Identifies the button navigating from the empty wallets state to workspace settings.
+  String get manageWalletsButton => 'reportsManageWalletsButton';
 }

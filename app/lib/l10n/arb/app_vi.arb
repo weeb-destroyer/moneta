@@ -73,7 +73,7 @@
   "home_welcomeTitle": "Chào mừng trở lại",
   "home_nav_overview": "Tổng quan",
   "home_nav_ledger": "Sổ cái",
-  "home_nav_budgets": "Ngân sách",
+  "home_nav_reports": "Báo cáo",
   "home_nav_loans": "Khoản vay",
   "home_nav_settings": "Cài đặt",
   "home_openNavigation": "Mở điều hướng",
@@ -839,5 +839,37 @@
   "ledger_import_newTag": "mới",
   "ledger_import_fallbackCategory": "Khác",
   "ledger_form_lending_label": "Người vay (tự động tạo khoản vay)",
-  "ledger_form_lending_hint": "Chọn tối đa 1 người đính kèm. Nếu để trống, khoản vay sẽ được gom vào \"Không xác định\"."
+  "ledger_form_lending_hint": "Chọn tối đa 1 người đính kèm. Nếu để trống, khoản vay sẽ được gom vào \"Không xác định\".",
+  "reports_title": "Báo cáo",
+  "reports_subtitle": "Theo dõi số dư đầu kỳ, cuối kỳ theo từng ví và tổng tài sản.",
+  "reports_loadError": "Không thể tải dữ liệu báo cáo. Vui lòng thử lại.",
+  "reports_totalAssetsTitle": "Tổng tài sản",
+  "reports_openingBalance": "Số dư đầu kỳ",
+  "reports_closingBalance": "Số dư cuối kỳ",
+  "reports_netChange": "Biến động",
+  "reports_includeInTotalColumn": "Tính vào tổng",
+  "reports_walletColumn": "Ví",
+  "reports_walletsTitle": "Số dư theo ví",
+  "reports_walletsSubtitle": "Bật hoặc tắt để chọn các ví được tính vào tổng tài sản trong báo cáo này.",
+  "reports_noIncludedWallets": "Chưa có ví nào được tính vào tổng tài sản.",
+  "reports_emptyWallets": "Chưa có ví nào. Thêm mới trong Cài đặt để xem báo cáo số dư.",
+  "reports_resetDefaults": "Đặt lại mặc định",
+  "reports_includedWalletCount": "Đang tính {count} ví",
+  "@reports_includedWalletCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reports_excludedWalletCount": "Bỏ qua {count} ví",
+  "@reports_excludedWalletCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reports_walletToggleTooltip": "Tính ví {walletName} vào tổng tài sản",
+  "@reports_walletToggleTooltip": {
+    "placeholders": {
+      "walletName": { "type": "String" }
+    }
+  }
 }

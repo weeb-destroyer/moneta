@@ -73,7 +73,7 @@
   "home_welcomeTitle": "Welcome back",
   "home_nav_overview": "Overview",
   "home_nav_ledger": "Ledger",
-  "home_nav_budgets": "Budgets",
+  "home_nav_reports": "Reports",
   "home_nav_loans": "Loans",
   "home_nav_settings": "Settings",
   "home_openNavigation": "Open navigation",
@@ -839,5 +839,37 @@
   "ledger_import_newTag": "new",
   "ledger_import_fallbackCategory": "Other",
   "ledger_form_lending_label": "Borrower (auto-creates loan)",
-  "ledger_form_lending_hint": "Select 1 borrower. If left blank, this loan will be grouped under \"Không xác định\"."
+  "ledger_form_lending_hint": "Select 1 borrower. If left blank, this loan will be grouped under \"Không xác định\".",
+  "reports_title": "Reports",
+  "reports_subtitle": "Track opening and closing balances by wallet and total assets.",
+  "reports_loadError": "Unable to load report data. Please try again.",
+  "reports_totalAssetsTitle": "Total assets",
+  "reports_openingBalance": "Opening balance",
+  "reports_closingBalance": "Closing balance",
+  "reports_netChange": "Net change",
+  "reports_includeInTotalColumn": "In total",
+  "reports_walletColumn": "Wallet",
+  "reports_walletsTitle": "Wallet balances",
+  "reports_walletsSubtitle": "Toggle wallets to include or exclude them from total assets in this report.",
+  "reports_noIncludedWallets": "No wallets are currently included in total assets.",
+  "reports_emptyWallets": "No wallets yet. Add one in Settings to view balance reports.",
+  "reports_resetDefaults": "Reset defaults",
+  "reports_includedWalletCount": "{count, plural, =0{0 wallets included} =1{1 wallet included} other{{count} wallets included}}",
+  "@reports_includedWalletCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reports_excludedWalletCount": "{count, plural, =1{1 excluded} other{{count} excluded}}",
+  "@reports_excludedWalletCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reports_walletToggleTooltip": "Include {walletName} in total assets",
+  "@reports_walletToggleTooltip": {
+    "placeholders": {
+      "walletName": { "type": "String" }
+    }
+  }
 }

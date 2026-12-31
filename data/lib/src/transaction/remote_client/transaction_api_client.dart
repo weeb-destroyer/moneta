@@ -65,6 +65,9 @@ class TransactionApiClient extends RemoteClient {
   /// Maximum number of rows sent per `import_transactions` RPC call.
   static const _importBatchSize = 300;
 
+  /// Number of transaction rows fetched per PostgREST page to avoid the default 1000-row cap.
+  static const _queryPageSize = 1000;
+
   /// Creates a transaction API client backed by the shared Supabase [client].
   const TransactionApiClient(super.client);
 
@@ -96,32 +99,45 @@ class TransactionApiClient extends RemoteClient {
     List<String>? categoryIds,
   }) => run(() async {
     final dateColumn = _columnForDateBasis(dateBasis);
-    var query = client
-        .from(_transactionsTable)
-        .select(_transactionSelect)
-        .gte(dateColumn, startAt.toUtc().toIso8601String())
-        .lt(dateColumn, endAt.toUtc().toIso8601String());
+    final startIso = startAt.toUtc().toIso8601String();
+    final endIso = endAt.toUtc().toIso8601String();
     final likePattern = _buildSearchLikePattern(searchQuery);
-    if (likePattern != null) {
-      query = query.like(_searchTextColumn, likePattern);
-    }
     final trimmedWalletId = walletId?.trim();
-    if (trimmedWalletId != null && trimmedWalletId.isNotEmpty) {
-      query = query.or('$_walletIdColumn.eq.$trimmedWalletId,$_destinationWalletIdColumn.eq.$trimmedWalletId');
-    }
     final normalizedCategoryIds = categoryIds
         ?.map((id) => id.trim())
         .where((id) => id.isNotEmpty)
         .toList(growable: false);
-    if (normalizedCategoryIds != null && normalizedCategoryIds.isNotEmpty) {
-      if (normalizedCategoryIds.length == 1) {
-        query = query.eq(_categoryIdColumn, normalizedCategoryIds.first);
-      } else {
-        query = query.inFilter(_categoryIdColumn, normalizedCategoryIds);
+
+    final allRows = <Map<String, dynamic>>[];
+    var offset = 0;
+    while (true) {
+      var query = client
+          .from(_transactionsTable)
+          .select(_transactionSelect)
+          .gte(dateColumn, startIso)
+          .lt(dateColumn, endIso);
+      if (likePattern != null) {
+        query = query.like(_searchTextColumn, likePattern);
       }
+      if (trimmedWalletId != null && trimmedWalletId.isNotEmpty) {
+        query = query.or('$_walletIdColumn.eq.$trimmedWalletId,$_destinationWalletIdColumn.eq.$trimmedWalletId');
+      }
+      if (normalizedCategoryIds != null && normalizedCategoryIds.isNotEmpty) {
+        if (normalizedCategoryIds.length == 1) {
+          query = query.eq(_categoryIdColumn, normalizedCategoryIds.first);
+        } else {
+          query = query.inFilter(_categoryIdColumn, normalizedCategoryIds);
+        }
+      }
+      final page = await query
+          .order(dateColumn, ascending: false)
+          .order(_idColumn, ascending: false)
+          .range(offset, offset + _queryPageSize - 1);
+      allRows.addAll(page);
+      if (page.length < _queryPageSize) break;
+      offset += _queryPageSize;
     }
-    final rows = await query.order(dateColumn, ascending: false).order(_idColumn, ascending: false);
-    return rows.map(TransactionDto.fromJson).toList(growable: false);
+    return allRows.map(TransactionDto.fromJson).toList(growable: false);
   });
 
   /// Returns transactions for [ledgerId] whose [dateBasis] timestamp lies in `[startAt, endAt)`.
