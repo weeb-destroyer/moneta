@@ -10,6 +10,8 @@ import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
 import '../../../models/models.dart';
 import '../../../widgets/widgets.dart';
+import '../../ledger/bloc/ledger_bloc.dart';
+import '../../ledger/models/models.dart';
 import '../bloc/loans_bloc.dart';
 import '../models/models.dart';
 
@@ -19,11 +21,17 @@ const _noteMaxLines = 2;
 /// Opens a modal dialog for recording a principal repayment/collection (and optional interest) against [debt].
 Future<DebtSettlementFormResult?> showDebtSettlementDialog(BuildContext context, {required Debt debt}) {
   final bloc = context.read<LoansBloc>();
+  List<Transaction> existingTransactions;
+  try {
+    existingTransactions = context.read<LedgerBloc>().state.transactions;
+  } on ProviderNotFoundException {
+    existingTransactions = const <Transaction>[];
+  }
   return showDialog<DebtSettlementFormResult>(
     context: context,
     builder: (_) => BlocProvider<LoansBloc>.value(
       value: bloc,
-      child: _DebtSettlementDialog(debt: debt),
+      child: _DebtSettlementDialog(debt: debt, existingTransactions: existingTransactions),
     ),
   );
 }
@@ -31,10 +39,13 @@ Future<DebtSettlementFormResult?> showDebtSettlementDialog(BuildContext context,
 /// Stateful modal form for recording a settlement on a [Debt].
 class _DebtSettlementDialog extends StatefulWidget {
   /// Creates the settlement dialog.
-  const _DebtSettlementDialog({required this.debt});
+  const _DebtSettlementDialog({required this.debt, this.existingTransactions = const <Transaction>[]});
 
   /// Debt being repaid or collected.
   final Debt debt;
+
+  /// Existing ledger transactions used to order newly created settlement transactions after earlier entries on the same day.
+  final List<Transaction> existingTransactions;
 
   @override
   State<_DebtSettlementDialog> createState() => _DebtSettlementDialogState();
@@ -63,8 +74,16 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
   /// Selected category identifier for optional interest.
   String? _selectedInterestCategoryId;
 
-  /// Settlement date.
+  /// Settlement date resolved identically to regular transaction creation.
   DateTime _settledAt = DateTime.now();
+
+  /// Resolves [pickedDate] using [LedgerDayGroup.resolveTimestampForDate] so the settlement transaction
+  /// sorts after existing transactions on the same day, matching regular transaction creation.
+  DateTime _resolveSettledTimestamp(DateTime pickedDate) => LedgerDayGroup.resolveTimestampForDate(
+    pickedDate: pickedDate,
+    existingTransactions: widget.existingTransactions,
+    dateBasis: TransactionDateBasis.transactedAt,
+  );
 
   /// Inline validation errors.
   String? _principalError;
@@ -194,7 +213,7 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
       DebtSettlementFormResult(
         principalMinor: principalMinor!,
         interestMinor: interestMinor!,
-        settledAt: _settledAt,
+        settledAt: _resolveSettledTimestamp(_settledAt),
         recordTransaction: _recordTransaction && effectiveLedgerId != null && effectiveWalletId != null,
         ledgerId: _recordTransaction ? effectiveLedgerId : null,
         walletId: _recordTransaction ? effectiveWalletId : null,
@@ -354,7 +373,9 @@ class _DebtSettlementDialogState extends State<_DebtSettlementDialog> {
                         firstDate: DateTime(now.year - 20),
                         lastDate: DateTime(now.year + 20),
                       );
-                      if (picked != null && mounted) setState(() => _settledAt = picked);
+                      if (picked != null && mounted) {
+                        setState(() => _settledAt = _resolveSettledTimestamp(picked));
+                      }
                     },
                     icon: const Icon(LucideIcons.calendar, size: AppSize.smallIconSize),
                     label: Text('${l10n.loans_settlement_dateLabel}: ${dateFormat.format(_settledAt)}'),

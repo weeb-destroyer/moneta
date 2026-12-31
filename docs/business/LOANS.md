@@ -49,3 +49,4 @@ Migration: `supabase/migrations/20261222000001_loans_and_debts.sql` (mọi bản
 - **Bộ lọc**: `Tất cả`, `Phải thu`, `Phải trả`, `Đã tất toán`, kèm lọc theo người liên hệ.
 - **Cảnh báo hạn trả**: Nhãn **Quá hạn** (`error`) và **Sắp đến hạn** trong vòng 7 ngày (`warning`).
 - **Tạo nhanh người liên hệ**: Cho phép thêm `contact` mới ngay trong hộp thoại tạo khoản nợ.
+- **Thứ tự hiển thị trên Sổ cái**: Thời điểm ghi nhận giao dịch khi tạo khoản vay (`issued_at`) và khi thanh toán nợ (`settled_at`) sử dụng cùng cơ chế `LedgerDayGroup.resolveTimestampForDate` như giao dịch thông thường (dùng giờ hiện tại nếu là hôm nay; với ngày khác thì tự cộng `+1 phút` sau giao dịch muộn nhất trong ngày đó hoặc mặc định `12:00:00`), giúp giao dịch khoản vay luôn xếp sau các giao dịch đã có trong cùng ngày.

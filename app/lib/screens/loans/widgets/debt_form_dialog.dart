@@ -9,6 +9,8 @@ import '../../../constants/constants.dart';
 import '../../../l10n/l10n.dart';
 import '../../../layout/layout.dart';
 import '../../../widgets/widgets.dart';
+import '../../ledger/bloc/ledger_bloc.dart';
+import '../../ledger/models/models.dart';
 import '../../workspace_settings/models/models.dart';
 import '../bloc/loans_bloc.dart';
 import '../models/models.dart';
@@ -19,11 +21,17 @@ const _noteMaxLines = 2;
 /// Opens a modal dialog for creating a new debt or editing metadata on an existing [debt].
 Future<DebtFormResult?> showDebtFormDialog(BuildContext context, {required DebtFormMode mode, Debt? debt}) {
   final bloc = context.read<LoansBloc>();
+  List<Transaction> existingTransactions;
+  try {
+    existingTransactions = context.read<LedgerBloc>().state.transactions;
+  } on ProviderNotFoundException {
+    existingTransactions = const <Transaction>[];
+  }
   return showDialog<DebtFormResult>(
     context: context,
     builder: (_) => BlocProvider<LoansBloc>.value(
       value: bloc,
-      child: _DebtFormDialog(mode: mode, debt: debt),
+      child: _DebtFormDialog(mode: mode, debt: debt, existingTransactions: existingTransactions),
     ),
   );
 }
@@ -31,13 +39,16 @@ Future<DebtFormResult?> showDebtFormDialog(BuildContext context, {required DebtF
 /// Stateful modal form for creating or editing a debt.
 class _DebtFormDialog extends StatefulWidget {
   /// Creates the debt form dialog.
-  const _DebtFormDialog({required this.mode, this.debt});
+  const _DebtFormDialog({required this.mode, this.debt, this.existingTransactions = const <Transaction>[]});
 
   /// Form operation mode (`create` or `edit`).
   final DebtFormMode mode;
 
   /// Existing debt being edited, or `null` when creating.
   final Debt? debt;
+
+  /// Existing ledger transactions used to order newly created debt transactions after earlier entries on the same day.
+  final List<Transaction> existingTransactions;
 
   @override
   State<_DebtFormDialog> createState() => _DebtFormDialogState();
@@ -118,6 +129,14 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
     _dueAt = debt?.dueAt;
     _recordTransaction = debt == null;
   }
+
+  /// Resolves [pickedDate] using [LedgerDayGroup.resolveTimestampForDate] so the debt transaction
+  /// sorts after existing transactions on the same day, matching regular transaction creation.
+  DateTime _resolveIssuedTimestamp(DateTime pickedDate) => LedgerDayGroup.resolveTimestampForDate(
+    pickedDate: pickedDate,
+    existingTransactions: widget.existingTransactions,
+    dateBasis: TransactionDateBasis.transactedAt,
+  );
 
   @override
   void dispose() {
@@ -224,7 +243,7 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
         title: draft.normalizedTitle,
         currencyCode: draft.normalizedCurrency,
         principalMinor: draft.principalMinor!,
-        issuedAt: draft.issuedAt,
+        issuedAt: _resolveIssuedTimestamp(draft.issuedAt),
         dueAt: draft.dueAt,
         recordTransaction: draft.recordTransaction,
         ledgerId: draft.recordTransaction ? draft.ledgerId : null,
@@ -494,7 +513,9 @@ class _DebtFormDialogState extends State<_DebtFormDialog> {
                       key: Key(AppKeys.loans.formIssuedDateField),
                       onPressed: () async {
                         final picked = await _pickDate(context, _issuedAt);
-                        if (picked != null && mounted) setState(() => _issuedAt = picked);
+                        if (picked != null && mounted) {
+                          setState(() => _issuedAt = _resolveIssuedTimestamp(picked));
+                        }
                       },
                       icon: const Icon(LucideIcons.calendar, size: AppSize.smallIconSize),
                       label: Text('${l10n.loans_form_issuedDateLabel}: ${dateFormat.format(_issuedAt)}'),
