@@ -14,8 +14,13 @@ class TransactionApiClient extends RemoteClient {
   /// Supabase table storing ledger transactions.
   static const _transactionsTable = 'transactions';
 
-  /// PostgREST select projection embedding tagged contact IDs and optional linked reminder summary.
-  static const _transactionSelect = '*, transaction_contacts(contact_id), reminders(title, remind_at, status)';
+  /// PostgREST select projection embedding tagged contact IDs, optional linked reminder summary,
+  /// and optional linked debt counterparty metadata (from debt origination or settlements).
+  static const _transactionSelect =
+      '*, transaction_contacts(contact_id), reminders(title, remind_at, status), '
+      'origin_debts:debts!origin_transaction_id(contact_id, contact:contacts(name)), '
+      'settlement_debts:debt_settlements!transaction_id(debt:debts(contact_id, contact:contacts(name))), '
+      'settlement_interest_debts:debt_settlements!interest_transaction_id(debt:debts(contact_id, contact:contacts(name)))';
 
   /// Column filtering transactions by owning ledger.
   static const _ledgerIdColumn = 'ledger_id';

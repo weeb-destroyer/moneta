@@ -180,6 +180,18 @@ abstract class TransactionDto with _$TransactionDto {
     /// Optional embedded event reminder attached to this `expense` transaction via `public.reminders`.
     @JsonKey(name: 'reminders', fromJson: _parseEmbeddedReminder, includeToJson: false)
     TransactionReminderDto? reminder,
+
+    /// Optional embedded counterparty from `public.debts!origin_transaction_id` for `lend`/`borrow` entries.
+    @JsonKey(name: 'origin_debts', fromJson: _parseOriginDebtContact, includeToJson: false)
+    TransactionDebtContactDto? originDebtContact,
+
+    /// Optional embedded counterparty from `public.debt_settlements!transaction_id` for `repay_in`/`repay_out` entries.
+    @JsonKey(name: 'settlement_debts', fromJson: _parseSettlementDebtContact, includeToJson: false)
+    TransactionDebtContactDto? settlementDebtContact,
+
+    /// Optional embedded counterparty from `public.debt_settlements!interest_transaction_id` for interest entries.
+    @JsonKey(name: 'settlement_interest_debts', fromJson: _parseSettlementDebtContact, includeToJson: false)
+    TransactionDebtContactDto? settlementInterestDebtContact,
   }) = _TransactionDto;
 
   /// Decodes a [TransactionDto] from a JSON map.
@@ -190,6 +202,7 @@ abstract class TransactionDto with _$TransactionDto {
 extension TransactionDtoX on TransactionDto {
   /// Converts this API response to its domain [Transaction] representation.
   Transaction toDomain() {
+    final debtContact = originDebtContact ?? settlementDebtContact ?? settlementInterestDebtContact;
     return Transaction(
       id: id,
       ledgerId: ledgerId,
@@ -209,6 +222,8 @@ extension TransactionDtoX on TransactionDto {
       note: note,
       groupId: groupId,
       contactIds: contactIds,
+      debtContactId: debtContact?.contactId,
+      debtContactName: debtContact?.contactName,
       reminderAt: reminder?.remindAt,
       reminderTitle: reminder?.title,
       reminderStatus: reminder?.status,
@@ -305,6 +320,63 @@ TransactionReminderDto? _parseEmbeddedReminder(Object? raw) {
   if (remindAt == null) return null;
   final status = statusRaw == 'completed' ? ReminderStatus.completed : ReminderStatus.pending;
   return TransactionReminderDto(title: title, remindAt: remindAt, status: status);
+}
+
+/// Embedded debt counterparty snapshot parsed from linked `public.debts` or `public.debt_settlements` rows.
+class TransactionDebtContactDto {
+  /// Creates an embedded debt counterparty snapshot.
+  const TransactionDebtContactDto({required this.contactId, required this.contactName});
+
+  /// Linked counterparty contact UUID.
+  final String contactId;
+
+  /// Linked counterparty contact display name.
+  final String contactName;
+}
+
+/// Extracts a [TransactionDebtContactDto] from a debt object containing `contact_id` and embedded `contact(name)`.
+TransactionDebtContactDto? _parseDebtContactMap(Object? raw) {
+  if (raw is! Map) return null;
+  final contactId = raw['contact_id'];
+  final contactRaw = raw['contact'];
+  String? contactName;
+  if (contactRaw is Map) {
+    final name = contactRaw['name'];
+    if (name is String && name.trim().isNotEmpty) {
+      contactName = name.trim();
+    }
+  }
+  if (contactId is! String || contactId.isEmpty || contactName == null) return null;
+  return TransactionDebtContactDto(contactId: contactId, contactName: contactName);
+}
+
+/// Parses an embedded PostgREST `origin_debts:debts!origin_transaction_id(...)` object or list.
+TransactionDebtContactDto? _parseOriginDebtContact(Object? raw) {
+  if (raw is Map) return _parseDebtContactMap(raw);
+  if (raw is List) {
+    for (final item in raw) {
+      final parsed = _parseDebtContactMap(item);
+      if (parsed != null) return parsed;
+    }
+  }
+  return null;
+}
+
+/// Parses an embedded PostgREST `debt_settlements(debt:debts(contact_id, contact:contacts(name)))` object or list.
+TransactionDebtContactDto? _parseSettlementDebtContact(Object? raw) {
+  TransactionDebtContactDto? extractFromSettlement(Object? item) {
+    if (item is! Map) return null;
+    return _parseDebtContactMap(item['debt']);
+  }
+
+  if (raw is Map) return extractFromSettlement(raw);
+  if (raw is List) {
+    for (final item in raw) {
+      final parsed = extractFromSettlement(item);
+      if (parsed != null) return parsed;
+    }
+  }
+  return null;
 }
 
 /// Serialized participant row returned by the `get_split_expense_participants` RPC.

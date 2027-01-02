@@ -35,7 +35,9 @@ mixin _$Transaction {
  String? get description;/// Optional free-form user note.
  String? get note;/// Optional grouping identifier linking related entries (such as principal and interest repayments).
  String? get groupId;/// Optional identifiers of contacts tagged on this `expense` or `income` transaction.
- List<String> get contactIds;/// Optional scheduled reminder date attached to this `expense` transaction.
+ List<String> get contactIds;/// Optional counterparty contact identifier when this transaction originates or settles a debt.
+ String? get debtContactId;/// Optional counterparty contact display name when this transaction originates or settles a debt.
+ String? get debtContactName;/// Optional scheduled reminder date attached to this `expense` transaction.
  DateTime? get reminderAt;/// Optional title of the scheduled reminder attached to this `expense` transaction.
  String? get reminderTitle;/// Optional status of the scheduled reminder attached to this `expense` transaction.
  ReminderStatus? get reminderStatus;
@@ -49,16 +51,16 @@ $TransactionCopyWith<Transaction> get copyWith => _$TransactionCopyWithImpl<Tran
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&const DeepCollectionEquality().equals(other.contactIds, contactIds)&&(identical(other.reminderAt, reminderAt) || other.reminderAt == reminderAt)&&(identical(other.reminderTitle, reminderTitle) || other.reminderTitle == reminderTitle)&&(identical(other.reminderStatus, reminderStatus) || other.reminderStatus == reminderStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&const DeepCollectionEquality().equals(other.contactIds, contactIds)&&(identical(other.debtContactId, debtContactId) || other.debtContactId == debtContactId)&&(identical(other.debtContactName, debtContactName) || other.debtContactName == debtContactName)&&(identical(other.reminderAt, reminderAt) || other.reminderAt == reminderAt)&&(identical(other.reminderTitle, reminderTitle) || other.reminderTitle == reminderTitle)&&(identical(other.reminderStatus, reminderStatus) || other.reminderStatus == reminderStatus));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,groupId,const DeepCollectionEquality().hash(contactIds),reminderAt,reminderTitle,reminderStatus]);
+int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,groupId,const DeepCollectionEquality().hash(contactIds),debtContactId,debtContactName,reminderAt,reminderTitle,reminderStatus]);
 
 @override
 String toString() {
-  return 'Transaction(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, groupId: $groupId, contactIds: $contactIds, reminderAt: $reminderAt, reminderTitle: $reminderTitle, reminderStatus: $reminderStatus)';
+  return 'Transaction(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, groupId: $groupId, contactIds: $contactIds, debtContactId: $debtContactId, debtContactName: $debtContactName, reminderAt: $reminderAt, reminderTitle: $reminderTitle, reminderStatus: $reminderStatus)';
 }
 
 
@@ -69,7 +71,7 @@ abstract mixin class $TransactionCopyWith<$Res>  {
   factory $TransactionCopyWith(Transaction value, $Res Function(Transaction) _then) = _$TransactionCopyWithImpl;
 @useResult
 $Res call({
- String id, String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String createdBy, DateTime createdAt, DateTime updatedAt, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, String? groupId, List<String> contactIds, DateTime? reminderAt, String? reminderTitle, ReminderStatus? reminderStatus
+ String id, String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String createdBy, DateTime createdAt, DateTime updatedAt, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, String? groupId, List<String> contactIds, String? debtContactId, String? debtContactName, DateTime? reminderAt, String? reminderTitle, ReminderStatus? reminderStatus
 });
 
 
@@ -86,7 +88,7 @@ class _$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? groupId = freezed,Object? contactIds = null,Object? reminderAt = freezed,Object? reminderTitle = freezed,Object? reminderStatus = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? groupId = freezed,Object? contactIds = null,Object? debtContactId = freezed,Object? debtContactName = freezed,Object? reminderAt = freezed,Object? reminderTitle = freezed,Object? reminderStatus = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
@@ -109,7 +111,9 @@ as String?,description: freezed == description ? _self.description : description
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,contactIds: null == contactIds ? _self.contactIds : contactIds // ignore: cast_nullable_to_non_nullable
-as List<String>,reminderAt: freezed == reminderAt ? _self.reminderAt : reminderAt // ignore: cast_nullable_to_non_nullable
+as List<String>,debtContactId: freezed == debtContactId ? _self.debtContactId : debtContactId // ignore: cast_nullable_to_non_nullable
+as String?,debtContactName: freezed == debtContactName ? _self.debtContactName : debtContactName // ignore: cast_nullable_to_non_nullable
+as String?,reminderAt: freezed == reminderAt ? _self.reminderAt : reminderAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,reminderTitle: freezed == reminderTitle ? _self.reminderTitle : reminderTitle // ignore: cast_nullable_to_non_nullable
 as String?,reminderStatus: freezed == reminderStatus ? _self.reminderStatus : reminderStatus // ignore: cast_nullable_to_non_nullable
 as ReminderStatus?,
@@ -197,10 +201,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  String? debtContactId,  String? debtContactName,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.debtContactId,_that.debtContactName,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
   return orElse();
 
 }
@@ -218,10 +222,10 @@ return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  String? debtContactId,  String? debtContactName,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)  $default,) {final _that = this;
 switch (_that) {
 case _Transaction():
-return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.debtContactId,_that.debtContactName,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -238,10 +242,10 @@ return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String ledgerId,  TransactionType type,  DateTime transactedAt,  DateTime incurredAt,  String walletId,  int amountMinor,  String currencyCode,  double exchangeRate,  int baseAmountMinor,  String createdBy,  DateTime createdAt,  DateTime updatedAt,  String? categoryId,  String? destinationWalletId,  int? destinationAmountMinor,  String? destinationCurrencyCode,  String? description,  String? note,  String? groupId,  List<String> contactIds,  String? debtContactId,  String? debtContactName,  DateTime? reminderAt,  String? reminderTitle,  ReminderStatus? reminderStatus)?  $default,) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
+return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incurredAt,_that.walletId,_that.amountMinor,_that.currencyCode,_that.exchangeRate,_that.baseAmountMinor,_that.createdBy,_that.createdAt,_that.updatedAt,_that.categoryId,_that.destinationWalletId,_that.destinationAmountMinor,_that.destinationCurrencyCode,_that.description,_that.note,_that.groupId,_that.contactIds,_that.debtContactId,_that.debtContactName,_that.reminderAt,_that.reminderTitle,_that.reminderStatus);case _:
   return null;
 
 }
@@ -253,7 +257,7 @@ return $default(_that.id,_that.ledgerId,_that.type,_that.transactedAt,_that.incu
 
 
 class _Transaction implements Transaction {
-  const _Transaction({required this.id, required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, required this.createdBy, required this.createdAt, required this.updatedAt, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note, this.groupId, final  List<String> contactIds = const <String>[], this.reminderAt, this.reminderTitle, this.reminderStatus}): _contactIds = contactIds;
+  const _Transaction({required this.id, required this.ledgerId, required this.type, required this.transactedAt, required this.incurredAt, required this.walletId, required this.amountMinor, required this.currencyCode, required this.exchangeRate, required this.baseAmountMinor, required this.createdBy, required this.createdAt, required this.updatedAt, this.categoryId, this.destinationWalletId, this.destinationAmountMinor, this.destinationCurrencyCode, this.description, this.note, this.groupId, final  List<String> contactIds = const <String>[], this.debtContactId, this.debtContactName, this.reminderAt, this.reminderTitle, this.reminderStatus}): _contactIds = contactIds;
   
 
 /// Unique transaction identifier (UUID).
@@ -305,6 +309,10 @@ class _Transaction implements Transaction {
   return EqualUnmodifiableListView(_contactIds);
 }
 
+/// Optional counterparty contact identifier when this transaction originates or settles a debt.
+@override final  String? debtContactId;
+/// Optional counterparty contact display name when this transaction originates or settles a debt.
+@override final  String? debtContactName;
 /// Optional scheduled reminder date attached to this `expense` transaction.
 @override final  DateTime? reminderAt;
 /// Optional title of the scheduled reminder attached to this `expense` transaction.
@@ -322,16 +330,16 @@ _$TransactionCopyWith<_Transaction> get copyWith => __$TransactionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds)&&(identical(other.reminderAt, reminderAt) || other.reminderAt == reminderAt)&&(identical(other.reminderTitle, reminderTitle) || other.reminderTitle == reminderTitle)&&(identical(other.reminderStatus, reminderStatus) || other.reminderStatus == reminderStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.ledgerId, ledgerId) || other.ledgerId == ledgerId)&&(identical(other.type, type) || other.type == type)&&(identical(other.transactedAt, transactedAt) || other.transactedAt == transactedAt)&&(identical(other.incurredAt, incurredAt) || other.incurredAt == incurredAt)&&(identical(other.walletId, walletId) || other.walletId == walletId)&&(identical(other.amountMinor, amountMinor) || other.amountMinor == amountMinor)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.baseAmountMinor, baseAmountMinor) || other.baseAmountMinor == baseAmountMinor)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.destinationWalletId, destinationWalletId) || other.destinationWalletId == destinationWalletId)&&(identical(other.destinationAmountMinor, destinationAmountMinor) || other.destinationAmountMinor == destinationAmountMinor)&&(identical(other.destinationCurrencyCode, destinationCurrencyCode) || other.destinationCurrencyCode == destinationCurrencyCode)&&(identical(other.description, description) || other.description == description)&&(identical(other.note, note) || other.note == note)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&const DeepCollectionEquality().equals(other._contactIds, _contactIds)&&(identical(other.debtContactId, debtContactId) || other.debtContactId == debtContactId)&&(identical(other.debtContactName, debtContactName) || other.debtContactName == debtContactName)&&(identical(other.reminderAt, reminderAt) || other.reminderAt == reminderAt)&&(identical(other.reminderTitle, reminderTitle) || other.reminderTitle == reminderTitle)&&(identical(other.reminderStatus, reminderStatus) || other.reminderStatus == reminderStatus));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,groupId,const DeepCollectionEquality().hash(_contactIds),reminderAt,reminderTitle,reminderStatus]);
+int get hashCode => Object.hashAll([runtimeType,id,ledgerId,type,transactedAt,incurredAt,walletId,amountMinor,currencyCode,exchangeRate,baseAmountMinor,createdBy,createdAt,updatedAt,categoryId,destinationWalletId,destinationAmountMinor,destinationCurrencyCode,description,note,groupId,const DeepCollectionEquality().hash(_contactIds),debtContactId,debtContactName,reminderAt,reminderTitle,reminderStatus]);
 
 @override
 String toString() {
-  return 'Transaction(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, groupId: $groupId, contactIds: $contactIds, reminderAt: $reminderAt, reminderTitle: $reminderTitle, reminderStatus: $reminderStatus)';
+  return 'Transaction(id: $id, ledgerId: $ledgerId, type: $type, transactedAt: $transactedAt, incurredAt: $incurredAt, walletId: $walletId, amountMinor: $amountMinor, currencyCode: $currencyCode, exchangeRate: $exchangeRate, baseAmountMinor: $baseAmountMinor, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, categoryId: $categoryId, destinationWalletId: $destinationWalletId, destinationAmountMinor: $destinationAmountMinor, destinationCurrencyCode: $destinationCurrencyCode, description: $description, note: $note, groupId: $groupId, contactIds: $contactIds, debtContactId: $debtContactId, debtContactName: $debtContactName, reminderAt: $reminderAt, reminderTitle: $reminderTitle, reminderStatus: $reminderStatus)';
 }
 
 
@@ -342,7 +350,7 @@ abstract mixin class _$TransactionCopyWith<$Res> implements $TransactionCopyWith
   factory _$TransactionCopyWith(_Transaction value, $Res Function(_Transaction) _then) = __$TransactionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String createdBy, DateTime createdAt, DateTime updatedAt, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, String? groupId, List<String> contactIds, DateTime? reminderAt, String? reminderTitle, ReminderStatus? reminderStatus
+ String id, String ledgerId, TransactionType type, DateTime transactedAt, DateTime incurredAt, String walletId, int amountMinor, String currencyCode, double exchangeRate, int baseAmountMinor, String createdBy, DateTime createdAt, DateTime updatedAt, String? categoryId, String? destinationWalletId, int? destinationAmountMinor, String? destinationCurrencyCode, String? description, String? note, String? groupId, List<String> contactIds, String? debtContactId, String? debtContactName, DateTime? reminderAt, String? reminderTitle, ReminderStatus? reminderStatus
 });
 
 
@@ -359,7 +367,7 @@ class __$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? groupId = freezed,Object? contactIds = null,Object? reminderAt = freezed,Object? reminderTitle = freezed,Object? reminderStatus = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ledgerId = null,Object? type = null,Object? transactedAt = null,Object? incurredAt = null,Object? walletId = null,Object? amountMinor = null,Object? currencyCode = null,Object? exchangeRate = null,Object? baseAmountMinor = null,Object? createdBy = null,Object? createdAt = null,Object? updatedAt = null,Object? categoryId = freezed,Object? destinationWalletId = freezed,Object? destinationAmountMinor = freezed,Object? destinationCurrencyCode = freezed,Object? description = freezed,Object? note = freezed,Object? groupId = freezed,Object? contactIds = null,Object? debtContactId = freezed,Object? debtContactName = freezed,Object? reminderAt = freezed,Object? reminderTitle = freezed,Object? reminderStatus = freezed,}) {
   return _then(_Transaction(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ledgerId: null == ledgerId ? _self.ledgerId : ledgerId // ignore: cast_nullable_to_non_nullable
@@ -382,7 +390,9 @@ as String?,description: freezed == description ? _self.description : description
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,contactIds: null == contactIds ? _self._contactIds : contactIds // ignore: cast_nullable_to_non_nullable
-as List<String>,reminderAt: freezed == reminderAt ? _self.reminderAt : reminderAt // ignore: cast_nullable_to_non_nullable
+as List<String>,debtContactId: freezed == debtContactId ? _self.debtContactId : debtContactId // ignore: cast_nullable_to_non_nullable
+as String?,debtContactName: freezed == debtContactName ? _self.debtContactName : debtContactName // ignore: cast_nullable_to_non_nullable
+as String?,reminderAt: freezed == reminderAt ? _self.reminderAt : reminderAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,reminderTitle: freezed == reminderTitle ? _self.reminderTitle : reminderTitle // ignore: cast_nullable_to_non_nullable
 as String?,reminderStatus: freezed == reminderStatus ? _self.reminderStatus : reminderStatus // ignore: cast_nullable_to_non_nullable
 as ReminderStatus?,

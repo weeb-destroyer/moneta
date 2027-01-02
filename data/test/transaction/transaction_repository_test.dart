@@ -97,6 +97,73 @@ void main() {
         expect(domain.groupId, 'group-123');
       }
     });
+
+    test('parses embedded debt counterparty contact from origin_debts, settlement_debts, and interest rows', () {
+      final baseJson = <String, dynamic>{
+        'id': 'tx-debt-1',
+        'ledger_id': 'ledger-1',
+        'type': 'lend',
+        'transacted_at': transactedAt.toIso8601String(),
+        'incurred_at': transactedAt.toIso8601String(),
+        'wallet_id': 'wallet-1',
+        'amount_minor': 500000,
+        'currency_code': 'VND',
+        'exchange_rate': 1,
+        'base_amount_minor': 500000,
+        'created_by': 'uid-123',
+        'created_at': transactedAt.toIso8601String(),
+        'updated_at': transactedAt.toIso8601String(),
+      };
+
+      final fromOrigin = TransactionDto.fromJson({
+        ...baseJson,
+        'origin_debts': [
+          {
+            'contact_id': 'contact-1',
+            'contact': {'name': '  Nguyễn Văn An  '},
+          },
+        ],
+        'settlement_debts': const <Object>[],
+        'settlement_interest_debts': const <Object>[],
+      }).toDomain();
+      expect(fromOrigin.debtContactId, 'contact-1');
+      expect(fromOrigin.debtContactName, 'Nguyễn Văn An');
+
+      final fromSettlement = TransactionDto.fromJson({
+        ...baseJson,
+        'type': 'repay_in',
+        'origin_debts': const <Object>[],
+        'settlement_debts': [
+          {
+            'debt': {
+              'contact_id': 'contact-2',
+              'contact': {'name': 'Trần Bình'},
+            },
+          },
+        ],
+        'settlement_interest_debts': const <Object>[],
+      }).toDomain();
+      expect(fromSettlement.debtContactId, 'contact-2');
+      expect(fromSettlement.debtContactName, 'Trần Bình');
+
+      final fromInterest = TransactionDto.fromJson({
+        ...baseJson,
+        'type': 'income',
+        'category_id': 'cat-interest',
+        'origin_debts': const <Object>[],
+        'settlement_debts': const <Object>[],
+        'settlement_interest_debts': [
+          {
+            'debt': {
+              'contact_id': 'contact-3',
+              'contact': {'name': 'Lê Chi'},
+            },
+          },
+        ],
+      }).toDomain();
+      expect(fromInterest.debtContactId, 'contact-3');
+      expect(fromInterest.debtContactName, 'Lê Chi');
+    });
   });
 
   group('TransactionRepositoryImpl', () {

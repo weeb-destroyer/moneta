@@ -1343,4 +1343,91 @@ void main() {
     );
     expect(updatedEarlierItem.enabled, isFalse);
   });
+
+  testWidgets('displays debt counterparty name chip on loan-linked transactions', (tester) async {
+    final lendTx = Transaction(
+      id: 'tx-lend-1',
+      ledgerId: ledger.id,
+      type: TransactionType.lend,
+      transactedAt: DateTime(now.year, now.month, now.day, 14),
+      incurredAt: DateTime(now.year, now.month, now.day, 14),
+      walletId: walletCash.id,
+      amountMinor: 500000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 500000,
+      description: 'Cho vay tiền nhà',
+      debtContactId: 'contact-archived',
+      debtContactName: 'Minh Khôi',
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final repayTx = Transaction(
+      id: 'tx-repay-1',
+      ledgerId: ledger.id,
+      type: TransactionType.repayIn,
+      transactedAt: DateTime(now.year, now.month, now.day, 13),
+      incurredAt: DateTime(now.year, now.month, now.day, 13),
+      walletId: walletCash.id,
+      amountMinor: 200000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 200000,
+      description: 'Thu nợ đợt 1',
+      debtContactId: contactAn.id,
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final interestTx = Transaction(
+      id: 'tx-interest-1',
+      ledgerId: ledger.id,
+      type: TransactionType.income,
+      transactedAt: DateTime(now.year, now.month, now.day, 12),
+      incurredAt: DateTime(now.year, now.month, now.day, 12),
+      walletId: walletCash.id,
+      amountMinor: 25000,
+      currencyCode: 'VND',
+      exchangeRate: 1.0,
+      baseAmountMinor: 25000,
+      categoryId: categoryFood.id,
+      description: 'Tiền lãi',
+      contactIds: [contactAn.id, contactBinh.id],
+      debtContactId: contactAn.id,
+      debtContactName: contactAn.name,
+      createdBy: 'uid-1',
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    when(
+      transactionRepo.getAll(
+        startAt: currentMonth.startAt,
+        endAt: currentMonth.endAt,
+        dateBasis: anyNamed('dateBasis'),
+      ),
+    ).thenReturn(TaskEither.right([lendTx, repayTx, interestTx]));
+
+    await pumpHome(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
+
+    await tester.tap(find.descendant(of: find.byType(HomeSidebar), matching: find.text(l10n.home_nav_ledger)));
+    await tester.pumpAndSettle();
+
+    final lendChipFinder = find.byKey(Key(AppKeys.ledger.transactionDebtContactChip(lendTx.id)));
+    expect(lendChipFinder, findsOneWidget);
+    expect(find.descendant(of: lendChipFinder, matching: find.text('Minh Khôi')), findsOneWidget);
+
+    final repayChipFinder = find.byKey(Key(AppKeys.ledger.transactionDebtContactChip(repayTx.id)));
+    expect(repayChipFinder, findsOneWidget);
+    expect(find.descendant(of: repayChipFinder, matching: find.text(contactAn.name)), findsOneWidget);
+
+    final interestDebtChipFinder = find.byKey(Key(AppKeys.ledger.transactionDebtContactChip(interestTx.id)));
+    expect(interestDebtChipFinder, findsOneWidget);
+    expect(find.descendant(of: interestDebtChipFinder, matching: find.text(contactAn.name)), findsOneWidget);
+    // Contact already shown as debt counterparty is not duplicated as a regular tag chip.
+    expect(find.byKey(Key(AppKeys.ledger.transactionTagChip(interestTx.id, contactAn.id))), findsNothing);
+    expect(find.byKey(Key(AppKeys.ledger.transactionTagChip(interestTx.id, contactBinh.id))), findsOneWidget);
+  });
 }

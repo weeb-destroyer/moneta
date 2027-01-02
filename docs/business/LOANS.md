@@ -16,7 +16,7 @@ Moneta quản lý các khoản **cho vay (`receivable`)** và **đi vay (`payabl
 2. **Tách tiền gốc và tiền lãi**: Khi thu/trả nợ kèm tiền lãi (`interest_minor > 0`), hệ thống tạo 1 giao dịch gốc (`repay_in` / `repay_out`) và 1 giao dịch lãi (`income` / `expense`, mặc định gắn vào danh mục `"Thu nợ"` / `"Trả nợ"` — dự phòng `"Khác"` nếu chưa có) liên kết cùng `group_id`.
 3. **Hỗ trợ nợ cũ**: Có thể tắt tùy chọn **"Cập nhật số dư ví"** khi tạo khoản nợ hoặc ghi nhận thanh toán để theo dõi các khoản phát sinh trước khi dùng ứng dụng mà không làm thay đổi số dư ví thật.
 4. **Đa tiền tệ & độc lập sổ cái**: `contacts`, `debts`, và `debt_settlements` thuộc cấp người dùng (`owner_id`), không gắn cứng vào một sổ cái duy nhất. Khi các khoản đang mở dùng nhiều loại tiền tệ khác nhau, dải KPI tổng gộp được ẩn đi kèm ghi chú rõ ràng.
-5. **Bảo vệ tính nhất quán từ Sổ cái**: Giao dịch `lend`/`borrow`/`repay_in`/`repay_out` trên màn hình **Sổ cái** hiển thị rõ nhãn, dấu `+`/`-`, và **khóa nút Sửa/Xóa trực tiếp** (cùng trigger `transactions_validate_delete` ở database). Mọi thay đổi/xóa được thực hiện nguyên tử từ màn hình **Khoản vay**.
+5. **Bảo vệ tính nhất quán từ Sổ cái**: Giao dịch `lend`/`borrow`/`repay_in`/`repay_out` trên màn hình **Sổ cái** hiển thị rõ nhãn, dấu `+`/`-`, chip tên người liên quan khoản vay (kể cả trên giao dịch lãi phát sinh từ đợt thanh toán và khi người liên hệ đã lưu trữ), và **khóa nút Sửa/Xóa trực tiếp** (cùng trigger `transactions_validate_delete` ở database). Mọi thay đổi/xóa được thực hiện nguyên tử từ màn hình **Khoản vay**.
 
 ---
 

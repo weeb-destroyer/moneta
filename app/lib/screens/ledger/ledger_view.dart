@@ -1355,6 +1355,17 @@ class _TransactionListRow extends StatelessWidget {
 
     final formattedAmount = '$amountPrefix${formatMinorCurrency(transaction.amountMinor, transaction.currencyCode)}';
     final note = transaction.note?.trim();
+    final directDebtContactName = transaction.debtContactName?.trim();
+    final fallbackDebtContactName = transaction.debtContactId != null
+        ? contactById[transaction.debtContactId!]?.name.trim()
+        : null;
+    final debtContactName = (directDebtContactName != null && directDebtContactName.isNotEmpty)
+        ? directDebtContactName
+        : (fallbackDebtContactName != null && fallbackDebtContactName.isNotEmpty ? fallbackDebtContactName : null);
+    final taggedContacts = <Contact>[
+      for (final contactId in transaction.contactIds)
+        if (contactId != transaction.debtContactId) ?contactById[contactId],
+    ];
 
     final leadingBadge = SizedBox.square(
       dimension: AppSize.smallThumbnailSize,
@@ -1432,35 +1443,56 @@ class _TransactionListRow extends StatelessWidget {
             ),
           ),
         ],
-        if (transaction.contactIds.isNotEmpty) ...[
+        if (debtContactName != null || taggedContacts.isNotEmpty) ...[
           AppGaps.textPair,
           Wrap(
             spacing: AppGapSize.textPair,
             runSpacing: AppGapSize.textPair,
             children: [
-              for (final contactId in transaction.contactIds)
-                if (contactById[contactId] case final contact?)
-                  DecoratedBox(
-                    key: Key(AppKeys.ledger.transactionTagChip(transaction.id, contact.id)),
-                    decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: AppCorner.badge),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppGapSize.inlineItems,
-                        vertical: AppGapSize.textPair,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.user, size: AppSize.colorDotSize, color: colors.onSecondaryContainer),
-                          AppGaps.tightInlineItems,
-                          Text(
-                            contact.name,
-                            style: context.textTheme.labelSmall?.copyWith(color: colors.onSecondaryContainer),
-                          ),
-                        ],
-                      ),
+              if (debtContactName != null)
+                DecoratedBox(
+                  key: Key(AppKeys.ledger.transactionDebtContactChip(transaction.id)),
+                  decoration: BoxDecoration(color: colors.tertiaryContainer, borderRadius: AppCorner.badge),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppGapSize.inlineItems,
+                      vertical: AppGapSize.textPair,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(LucideIcons.user, size: AppSize.colorDotSize, color: colors.onTertiaryContainer),
+                        AppGaps.tightInlineItems,
+                        Text(
+                          debtContactName,
+                          style: context.textTheme.labelSmall?.copyWith(color: colors.onTertiaryContainer),
+                        ),
+                      ],
                     ),
                   ),
+                ),
+              for (final contact in taggedContacts)
+                DecoratedBox(
+                  key: Key(AppKeys.ledger.transactionTagChip(transaction.id, contact.id)),
+                  decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: AppCorner.badge),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppGapSize.inlineItems,
+                      vertical: AppGapSize.textPair,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(LucideIcons.user, size: AppSize.colorDotSize, color: colors.onSecondaryContainer),
+                        AppGaps.tightInlineItems,
+                        Text(
+                          contact.name,
+                          style: context.textTheme.labelSmall?.copyWith(color: colors.onSecondaryContainer),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ],

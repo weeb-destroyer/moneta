@@ -78,6 +78,12 @@ abstract class Transaction with _$Transaction {
     /// Optional identifiers of contacts tagged on this `expense` or `income` transaction.
     @Default(<String>[]) List<String> contactIds,
 
+    /// Optional counterparty contact identifier when this transaction originates or settles a debt.
+    String? debtContactId,
+
+    /// Optional counterparty contact display name when this transaction originates or settles a debt.
+    String? debtContactName,
+
     /// Optional scheduled reminder date attached to this `expense` transaction.
     DateTime? reminderAt,
 

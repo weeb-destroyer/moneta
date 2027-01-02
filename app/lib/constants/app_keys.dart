@@ -389,6 +389,9 @@ class _LedgerKeys {
   String transactionTagChip(String transactionId, String contactId) =>
       'ledgerTransactionTagChip_${transactionId}_$contactId';
 
+  /// Identifies the rendered debt counterparty contact chip on loan-linked transaction row [transactionId].
+  String transactionDebtContactChip(String transactionId) => 'ledgerTransactionDebtContactChip_$transactionId';
+
   /// Identifies the event reminder toggle switch in the transaction form dialog.
   String get formReminderToggle => 'ledgerTransactionFormReminderToggle';
 
